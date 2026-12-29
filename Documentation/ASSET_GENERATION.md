@@ -27,3 +27,7 @@ Lighting uses one directional sun, ambient light, a procedural skybox when avail
 
 Run **UAV Simulator > Generate UI** after generating aircraft and environments. The command preserves an existing `SimulatorHub.unity`, copies missing aircraft prefabs into `Assets/Resources/Aircraft`, and adds the hub first in Build Settings. Run **Validate UI** to check the eight runtime prefab copies. Existing copies are never replaced automatically, so regenerate them manually in Unity if a source aircraft prefab changes.
 
+## Licensed model previews
+
+Six downloaded FBX models with 2K textures are staged in `Assets/ThirdParty`. Choose **UAV Simulator > Generate Licensed Model Previews** to create or verify their separate material, visual prefab and Resources runtime copies. Existing preview prefabs and materials are skipped. The normal map texture import is configured by the command. During hub flights, Medium and High graphics use the camera drone, survey aircraft and VTOL visuals on their original physics bodies. Modern City replaces two procedural building renderers; Civilian Airport replaces three hangar renderers and the control tower renderer. The original colliders remain in use. Low graphics restores the original visuals. The downloaded aircraft meshes are single static meshes, so their propellers and control surfaces do not animate; their 19K triangle counts and 2K textures require Android profiling. License and source details are in `Documentation/ASSET_LICENSES.md`.
+

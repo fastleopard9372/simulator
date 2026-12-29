@@ -4,3 +4,7 @@
 *.dll -text
 *.exe -text
 *.pdb -text
+*.fbx -text
+*.glb -text
+*.fbx -text
+*.glb -text

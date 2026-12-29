@@ -4,7 +4,7 @@ namespace UAVSimulator.UI
 {
     public static class SimulatorSettings
     {
-        public static int Graphics { get { return PlayerPrefs.GetInt("sim.graphics", 0); } }
+        public static int Graphics { get { return PlayerPrefs.GetInt("sim.graphics", 1); } }
         public static string GraphicsName { get { return Graphics == 0 ? "Low (640 x 360)" : Graphics == 1 ? "Medium (960 x 540)" : "High (1280 x 720)"; } }
         public static float Volume { get { return PlayerPrefs.GetFloat("sim.volume", 0.6f); } }
         public static float FieldOfView { get { return PlayerPrefs.GetFloat("sim.fov", 65f); } }

@@ -66,3 +66,15 @@ Open the generated project in the required Unity 5.6.7f1 editor and resolve any 
 ## Git line-ending warning
 
 - Expanded `.gitattributes` to preserve LF for repository text files under Windows Git settings, including C# and Unity `.meta` files. Common binary formats are excluded. Verified Git resolves `eol: lf` for the reported files and diff output no longer shows the line-ending warning; no Unity source behavior changed. Git staging was not attempted because the repository index is read-only in this environment.
+
+## Latest task: licensed visual model library
+
+- Downloaded six CC0 civilian drone, aircraft and scenery FBX assets with 2048 x 2048 diffuse and normal textures into separate `Assets/ThirdParty` folders. Source pages and SHA-256 hashes are recorded in `Documentation/ASSET_LICENSES.md`.
+- Added a non-overwriting Unity editor command that creates six Standard material visual preview prefabs. An isolated Unity 5.6.5f1 batch import compiled with zero C# errors and created all six previews. The required 5.6.7f1 editor and visual Play Mode inspection remain untested.
+- Downloaded a seventh drone source with three LODs, but its KTX2 textures did not decode; it remains outside Unity in `SourceAssets/ThirdParty`.
+- These new static visuals are not yet connected to flight simulation, moving aircraft parts or environment scene placement. Android 7 appearance and 30 FPS performance remain unmeasured.
+
+## Latest task: runtime visual integration
+
+- Added Resources copies of the six licensed visual prefabs and a runtime visual replacement component. On Medium and High, the hub flight session displays downloaded CameraDrone, SurveyDrone or VtolDrone meshes on the existing simulated aircraft bodies; the city and airport replace selected procedural building, hangar and tower renderers while keeping their colliders. Low restores the original visuals. New installs default to Medium; saved settings remain.
+- Isolated Unity 5.6.5f1 batch import compiled with zero C# errors and generated six runtime prefab copies. An editor scene validation found one camera drone and two city buildings in ModernCity, one survey drone, three hangars and one control tower in CivilianAirport, and verified Medium/Low/Medium detail toggling. Required Unity 5.6.7f1, interactive Play Mode, model orientation, static rotor appearance and Android 7 performance remain untested.

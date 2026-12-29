@@ -57,3 +57,23 @@ No functional or performance acceptance criterion is marked passed without execu
 | Device-free keyboard or touch Play Mode | Not tested | Documented procedure; no interactive Unity Play Mode run in this task. |
 | Low/Medium/High player resolution and FPS | Not tested | Requires player build and target hardware for performance claims. |
 | PIC firmware | Blocked on board details | PIC model, oscillator, pinout and toolchain must be specified. |
+
+## Licensed models task
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Downloaded model files | Passed | Six FBX files checked for FBX signature and hashed; six color maps measured at 2048 x 2048. |
+| Geometry inspection | Passed | Blender 5.3 imported all six meshes; triangle counts recorded in `ASSET_LICENSES.md`. |
+| Unity import and preview generation | Passed in 5.6.5f1 | Isolated batch import: zero C# compiler errors, six preview prefabs created. Required 5.6.7f1 remains untested. |
+| Visual quality in scene / moving parts | Not tested | Requires scene inspection and integration; the downloaded FBX models are static. |
+| Android FPS and memory | Not tested | Requires target hardware profiling. |
+
+## Runtime model integration
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Unity compile and runtime prefab copies | Passed in 5.6.5f1 | Isolated batch import produced zero C# compiler errors and six Resources visual prefabs. |
+| City and airport replacement anchors | Passed in 5.6.5f1 editor scene validation | Found one drone and two detailed buildings in ModernCity; one aircraft, three hangars and one control tower in CivilianAirport. |
+| Medium/Low/Medium detail switch | Passed in 5.6.5f1 editor scene validation | Replacement objects became active, inactive and active again. |
+| Flight appearance and handling | Not tested | Interactive Play Mode and 5.6.7f1 remain to be checked. |
+| Android 7 performance | Not tested | No hardware profiling. |

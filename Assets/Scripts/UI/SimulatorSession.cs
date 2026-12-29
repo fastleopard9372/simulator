@@ -33,6 +33,7 @@ namespace UAVSimulator.UI
         private bool paused;
         private TouchInputProvider touchProvider;
         private GameObject touchControls;
+        private LicensedVisualIntegration licensedVisuals;
 
         private void Awake() { SceneManager.sceneLoaded += OnSceneLoaded; }
         private void OnDestroy()
@@ -59,6 +60,8 @@ namespace UAVSimulator.UI
                 scene.name == "TrainingCenter" ? new Vector3(-50f, 3f, -45f) : new Vector3(0f, 12f, -100f);
             GameObject craft = (GameObject)Instantiate(prefab, spawn, Quaternion.identity);
             aircraft = craft.GetComponent<SimulationAircraft>();
+            licensedVisuals = gameObject.AddComponent<LicensedVisualIntegration>();
+            licensedVisuals.Build(scene.name, craft, aircraftIndex);
             input = gameObject.AddComponent<ControllerInputManager>();
             aircraft.inputManager = input;
             AircraftVisualRig[] visualRigs = craft.GetComponentsInChildren<AircraftVisualRig>(true);
@@ -197,7 +200,7 @@ namespace UAVSimulator.UI
         public void NextCamera() { cameraRig.NextMode(); audioSystem.PlayUi(); }
         public void ZoomIn() { cameraRig.Zoom(-5f); SimulatorSettings.SetFieldOfView(cameraRig.fieldOfView); }
         public void ZoomOut() { cameraRig.Zoom(5f); SimulatorSettings.SetFieldOfView(cameraRig.fieldOfView); }
-        public void NextGraphics() { SimulatorSettings.SetGraphics((SimulatorSettings.Graphics + 1) % 3); EnvironmentWeather weather = FindObjectOfType<EnvironmentWeather>(); if (weather != null) { weather.graphicsPreset = (MobileGraphicsPreset)SimulatorSettings.Graphics; weather.Apply(); } }
+        public void NextGraphics() { SimulatorSettings.SetGraphics((SimulatorSettings.Graphics + 1) % 3); EnvironmentWeather weather = FindObjectOfType<EnvironmentWeather>(); if (weather != null) { weather.graphicsPreset = (MobileGraphicsPreset)SimulatorSettings.Graphics; weather.Apply(); } if (licensedVisuals != null) licensedVisuals.ApplyQuality(); }
         public void NextWeather() { EnvironmentWeather weather = FindObjectOfType<EnvironmentWeather>(); if (weather != null) weather.NextPhase(); }
         public void LessWind() { EnvironmentWeather weather = FindObjectOfType<EnvironmentWeather>(); if (weather != null) weather.DecreaseWind(); }
         public void MoreWind() { EnvironmentWeather weather = FindObjectOfType<EnvironmentWeather>(); if (weather != null) weather.IncreaseWind(); }
