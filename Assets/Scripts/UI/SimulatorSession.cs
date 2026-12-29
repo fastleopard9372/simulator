@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UAVSimulator.AudioSystem;
+using UAVSimulator.AnimationSystem;
 using UAVSimulator.Bluetooth;
 using UAVSimulator.CameraSystem;
 using UAVSimulator.EnvironmentSystem;
@@ -59,6 +60,8 @@ namespace UAVSimulator.UI
             aircraft = craft.GetComponent<SimulationAircraft>();
             input = gameObject.AddComponent<ControllerInputManager>();
             aircraft.inputManager = input;
+            AircraftVisualRig[] visualRigs = craft.GetComponentsInChildren<AircraftVisualRig>(true);
+            for (int i = 0; i < visualRigs.Length; i++) visualRigs[i].inputManager = input;
             Camera sceneCamera = Camera.main;
             if (sceneCamera == null) { GameObject obj = new GameObject("Simulator Camera"); sceneCamera = obj.AddComponent<Camera>(); obj.tag = "MainCamera"; }
             EnvironmentPreviewCamera preview = sceneCamera.GetComponent<EnvironmentPreviewCamera>();

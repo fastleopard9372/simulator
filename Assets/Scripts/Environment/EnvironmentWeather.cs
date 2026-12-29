@@ -70,6 +70,8 @@ namespace UAVSimulator.EnvironmentSystem
             QualitySettings.lodBias = graphicsPreset == MobileGraphicsPreset.Low ? 0.55f :
                 graphicsPreset == MobileGraphicsPreset.Medium ? 0.8f : 1f;
             QualitySettings.antiAliasing = graphicsPreset == MobileGraphicsPreset.High ? 2 : 0;
+            if (Camera.main != null) Camera.main.farClipPlane = graphicsPreset == MobileGraphicsPreset.Low ? 180f :
+                graphicsPreset == MobileGraphicsPreset.Medium ? 260f : 340f;
             Application.targetFrameRate = 30;
             if (emissiveRenderers != null)
                 foreach (Renderer renderer in emissiveRenderers) if (renderer != null) {
@@ -77,7 +79,10 @@ namespace UAVSimulator.EnvironmentSystem
                     renderer.SetPropertyBlock(emissionBlock);
                 }
             if (cloudRenderers != null)
-                foreach (Renderer renderer in cloudRenderers) if (renderer != null) {
+                for (int i = 0; i < cloudRenderers.Length; i++) if (cloudRenderers[i] != null) {
+                    Renderer renderer = cloudRenderers[i];
+                    renderer.enabled = graphicsPreset == MobileGraphicsPreset.High ||
+                        graphicsPreset == MobileGraphicsPreset.Medium && i % 2 == 0;
                     cloudBlock.SetColor("_Color", night ? new Color(0.25f, 0.3f, 0.4f, 0.55f) :
                         new Color(1f, 1f, 1f, 0.55f));
                     renderer.SetPropertyBlock(cloudBlock);

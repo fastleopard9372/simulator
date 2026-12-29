@@ -39,5 +39,11 @@
 | Aircraft/environment selection and runtime prefab loading | Not tested | Requires generated assets and Unity Play Mode. |
 | Flight HUD, camera, touch, Bluetooth and pause flows | Not tested | Requires Unity Play Mode and Android hardware for Bluetooth. |
 | Audio, training scoring and local result saving | Not tested | Requires Unity Play Mode. |
+| Phase 7 C# 6 syntax parse | Passed | `dotnet run --project Tools/Validation/SourceSyntax.csproj -- Assets`: 45 source files, zero syntax diagnostics. Unity type/API binding was not checked. |
+| Phase 7 Java packet tests | Passed | `java -cp Tools/Bluetooth/build PacketTest`: seven cases passed using existing compiled test classes. |
+| Phase 7 C# packet tests | Passed | `dotnet run --project Tools/Bluetooth/PacketSmoke.csproj`: four cases passed. |
+| Phase 7 Unity compilation and project validator | Not tested | Unity 5.6 editor unavailable locally; generated scenes and runtime prefabs are absent. |
+| Phase 7 Android APK build | Not tested | Unity 5.6 Android build support unavailable locally; no APK was produced. |
+| Phase 7 Android FPS, draw calls and memory | Not tested | No Android 7 ARMv7 target device profiling. |
 
 No functional or performance acceptance criterion is marked passed without execution.

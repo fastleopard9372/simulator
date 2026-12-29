@@ -45,6 +45,13 @@
 - Added procedural original motor, propeller-like, wind, ambient, collision and UI audio. These clips are generated in memory at runtime.
 - Source checks only. **No Phase 6 scene has been generated or run** because Unity 5.6 is unavailable locally. UI layout, prefab loading, audio, training and Android behavior remain untested.
 
+## Phase 7: source validation and build preparation — partial, Unity toolchain unavailable
+
+- Parsed all 45 Unity C# source files with a C# 6 parser: zero syntax errors. Re-ran seven Java and four C# packet cases successfully. This does not verify Unity type/API binding or runtime behavior.
+- Fixed aircraft visual rig input binding after runtime prefab spawn. Reduced low/medium graphics cloud visibility and far clipping distance; performance benefit is unmeasured.
+- Added **Validate Project** preflight for generated scenes, runtime aircraft prefabs, Android plugin, manifest, API 24, ARMv7 and landscape; added **Build Android APK** menu command that preserves an existing APK.
+- **Unity 5.6.7f1, compatible Android build support, and Android 7 device are unavailable locally.** No Unity compilation, generated scenes, Android APK, Bluetooth device test or device profiling was performed. No APK exists from this phase.
+
 ## Current next step
 
-Open in Unity 5.6.7f1, resolve any compiler errors, run **Generate Aircraft Models**, **Generate Environments**, then **Generate UI** and their validators. Open `Assets/Scenes/SimulatorHub.unity` and inspect every aircraft/environment, camera, input path, exercise and audio in Play Mode. Profile Android 7 ARMv7 hardware before claiming performance targets.
+Install/open Unity 5.6.7f1 with compatible Android support. Generate aircraft, environments and UI, then run **Validate Project**. Resolve Unity compiler errors and run Play Mode acceptance tests. Use **Build Android APK** and profile on Android 7 ARMv7 hardware; record actual build and performance results.

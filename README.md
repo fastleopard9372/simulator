@@ -32,5 +32,9 @@ Run **UAV Simulator > Generate Environments**, then **Validate Environments** in
 
 In Unity 5.6, run **Generate Aircraft Models**, **Generate Environments**, then **Generate UI**. Open `Assets/Scenes/SimulatorHub.unity`. Select an aircraft, environment and exercise, then start flight. The hub also opens the existing Controller Lab and Touch Test screens. The flight overlay provides camera, zoom, keyboard, touch and paired Bluetooth controls, along with pause, restart, safe resume and settings. Training results and settings use PlayerPrefs. Run **Validate UI** to check required runtime prefabs. Generation and Play Mode behavior have not been tested locally because Unity 5.6 is unavailable.
 
+## Phase 7 validation and Android build
+
+Run `dotnet run --project Tools/Validation/SourceSyntax.csproj -- Assets` for a C# 6 syntax check. In Unity 5.6.7f1, run **Validate Project**, then **Build Android APK** after generating the required assets. The local machine has no Unity editor or compatible Android build toolchain, so Unity compilation and APK creation remain untested. See [Android build instructions](Documentation/ANDROID_BUILD.md).
+
 See [PROJECT_STATUS.md](PROJECT_STATUS.md), [implementation plan](Documentation/IMPLEMENTATION_PLAN.md), and [test results](Documentation/TEST_RESULTS.md).
 
