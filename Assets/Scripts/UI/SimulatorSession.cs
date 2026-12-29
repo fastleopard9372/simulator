@@ -47,6 +47,7 @@ namespace UAVSimulator.UI
             if (scene.name == "SimulatorHub") { Destroy(gameObject); return; }
             if (scene.name != "ModernCity" && scene.name != "CivilianAirport" &&
                 scene.name != "Countryside" && scene.name != "TrainingCenter") return;
+            SimulatorSettings.ApplyGraphics();
             EnvironmentSceneSelector selector = FindObjectOfType<EnvironmentSceneSelector>();
             if (selector != null) selector.gameObject.SetActive(false);
             Canvas[] oldCanvases = FindObjectsOfType<Canvas>();
@@ -170,7 +171,8 @@ namespace UAVSimulator.UI
                 "\nHDG " + heading.ToString("F0") + " deg  BAT " + (aircraft.Battery01 * 100f).ToString("F0") +
                 "%  THR " + (input.Channels.throttle * 100f).ToString("F0") + "%" +
                 "\nTIME " + training.FlightSeconds.ToString("F0") + " s  FPS " + fps.ToString("F0") +
-                "  RC " + input.ProviderName + (input.ProviderName == "Bluetooth" ? (bluetooth.Connected ? " connected" : " disconnected") : "") +
+                "  RC " + input.ProviderName + "  PIX " + SimulatorSettings.GraphicsName +
+                (input.ProviderName == "Bluetooth" ? (bluetooth.Connected ? " connected" : " disconnected") : "") +
                 "  CP " + training.Checkpoints;
             channelText.text = "Horizon pitch " + pitch.ToString("F0") +
                 "  roll " + roll.ToString("F0") +

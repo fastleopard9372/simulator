@@ -12,11 +12,11 @@ namespace UAVSimulator.UI
         private static readonly string[] AircraftNames = { "D01 Camera Drone", "D02 FPV Racer", "D03 Inspection Drone", "D04 Training Drone", "A01 Survey Aircraft", "A02 Research Aircraft", "A03 Flying Wing", "A04 VTOL Aircraft" };
         private static readonly string[] EnvironmentNames = { "Modern City", "Civilian Airport", "Countryside", "Training Center" };
         private static readonly string[] Scenes = { "ModernCity", "CivilianAirport", "Countryside", "TrainingCenter" };
-        private void Start() { Refresh(); }
+        private void Start() { SimulatorSettings.ApplyGraphics(); Refresh(); }
         private void Refresh()
         {
             if (selection != null) selection.text = AircraftNames[aircraftIndex] + "\n" + EnvironmentNames[environmentIndex] +
-                "\nExercise: " + (Exercise)exerciseIndex + "\nGraphics: " + SimulatorSettings.Graphics +
+                "\nExercise: " + (Exercise)exerciseIndex + "\nGraphics: " + SimulatorSettings.GraphicsName +
                 "  Volume: " + SimulatorSettings.Volume.ToString("F1") +
                 "  FOV: " + SimulatorSettings.FieldOfView.ToString("F0") +
                 "  Follow: " + SimulatorSettings.FollowDistance.ToString("F0") +

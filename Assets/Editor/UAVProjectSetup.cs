@@ -223,7 +223,7 @@ public static class UAVProjectSetup
         EditorBuildSettings.scenes = scenes.ToArray();
     }
 
-    [MenuItem("UAV Simulator/Validate Project")]
+    [MenuItem("UAV Simulator/Validate Foundation")]
     public static void ValidateProject()
     {
         bool scenesExist = File.Exists(MenuPath) && File.Exists(TestPath);

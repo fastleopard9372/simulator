@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png -text
+*.jar -text
+*.dll -text
+*.exe -text
+*.pdb -text

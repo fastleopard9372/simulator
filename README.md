@@ -22,19 +22,19 @@ Run **UAV Simulator > Generate Flight Prototypes** in Unity 5.6. It creates two 
 
 ## Phase 4 aircraft assets
 
-In Unity 5.6.7f1, run **UAV Simulator > Generate Aircraft Models**, then **Validate Aircraft Assets**. The generator creates eight aircraft prefabs with UV meshes, four 512 x 512 texture maps per aircraft, materials, moving parts and three LODs. It preserves files already at generated paths. See [asset generation](Documentation/ASSET_GENERATION.md) for details and known limits. The Unity editor has not been available locally, so generated prefabs and their visual quality are not yet verified.
+Eight aircraft prefabs with UV meshes, four 512 x 512 texture maps each, materials, moving parts and three LODs were generated and validated in an isolated Unity 5.6.5f1 copy. Existing files are preserved by the generator. See [asset generation](Documentation/ASSET_GENERATION.md) for details. Visual quality and required 5.6.7f1 import remain unverified.
 
 ## Phase 5 environments
 
-Run **UAV Simulator > Generate Environments**, then **Validate Environments** in Unity 5.6. The command creates `ModernCity`, `CivilianAirport`, `Countryside`, and `TrainingCenter` scenes plus shared prop prefabs, texture atlases and UV terrain meshes. Existing assets at generated paths are preserved. Open a scene and press Play to fly the preview camera with WASD, Q/E and arrow keys; the uGUI buttons switch scenes, time of day, graphics preset and wind. Only one environment is loaded at a time. These scenes have not been generated or profiled locally.
+`ModernCity`, `CivilianAirport`, `Countryside`, and `TrainingCenter` scenes, shared prop prefabs, texture atlases and UV terrain meshes were generated and asset-validated in Unity 5.6.5f1. Open a scene and press Play to fly the preview camera with WASD, Q/E and arrow keys. The uGUI buttons switch scenes, time of day, graphics preset and wind. Only one environment loads at a time. Visuals, collisions and device performance remain untested.
 
 ## Phase 6 simulator
 
-In Unity 5.6, run **Generate Aircraft Models**, **Generate Environments**, then **Generate UI**. Open `Assets/Scenes/SimulatorHub.unity`. Select an aircraft, environment and exercise, then start flight. The hub also opens the existing Controller Lab and Touch Test screens. The flight overlay provides camera, zoom, keyboard, touch and paired Bluetooth controls, along with pause, restart, safe resume and settings. Training results and settings use PlayerPrefs. Run **Validate UI** to check required runtime prefabs. Generation and Play Mode behavior have not been tested locally because Unity 5.6 is unavailable.
+The generated `Assets/Scenes/SimulatorHub.unity` selects an aircraft, environment and exercise. The hub also opens the generated Controller Lab and Touch Test scenes. The flight overlay provides camera, zoom, keyboard, touch and paired Bluetooth controls, pause, restart, safe resume and settings. Training results and settings use PlayerPrefs. **Validate UI** passed in Unity 5.6.5f1; Play Mode behavior remains untested.
 
 ## Phase 7 validation and Android build
 
-Run `dotnet run --project Tools/Validation/SourceSyntax.csproj -- Assets` for a C# 6 syntax check. In Unity 5.6.7f1, run **Validate Project**, then **Build Android APK** after generating the required assets. The local machine has no Unity editor or compatible Android build toolchain, so Unity compilation and APK creation remain untested. See [Android build instructions](Documentation/ANDROID_BUILD.md).
+Run `dotnet run --project Tools/Validation/SourceSyntax.csproj -- Assets` for a C# 6 syntax check. Unity 5.6.5f1 batch import and all asset validators passed on an isolated copy, and generated assets were copied into the workspace. The required Unity 5.6.7f1 and Android playback module are not installed, so exact-version import and APK creation remain untested. See [Android build instructions](Documentation/ANDROID_BUILD.md).
 
 See [PROJECT_STATUS.md](PROJECT_STATUS.md), [implementation plan](Documentation/IMPLEMENTATION_PLAN.md), and [test results](Documentation/TEST_RESULTS.md).
 
