@@ -1,0 +1,90 @@
+using UnityEngine;
+
+namespace UAVSimulator.InputSystem
+{
+    public sealed class CalibrationProfile
+    {
+        private const string Prefix = "UAV.Calibration.v1.";
+        public readonly int[] minimum = new int[8];
+        public readonly int[] center = new int[8];
+        public readonly int[] maximum = new int[8];
+        public readonly int[] sourceChannel = new int[8];
+        public readonly bool[] reversed = new bool[8];
+        public float deadZone = 0.04f;
+        public float sensitivity = 1f;
+        public float smoothing = 0.12f;
+        public int layout = 2;
+        private readonly float[] filtered = new float[8];
+        private bool initialized;
+
+        public CalibrationProfile()
+        {
+            for (int i = 0; i < 8; i++) {
+                minimum[i] = 0; center[i] = 500; maximum[i] = 1000; sourceChannel[i] = i;
+            }
+        }
+
+        public void Load()
+        {
+            for (int i = 0; i < 8; i++) {
+                minimum[i] = PlayerPrefs.GetInt(Prefix + "min" + i, 0);
+                center[i] = PlayerPrefs.GetInt(Prefix + "center" + i, 500);
+                maximum[i] = PlayerPrefs.GetInt(Prefix + "max" + i, 1000);
+                sourceChannel[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "map" + i, i), 0, 7);
+                reversed[i] = PlayerPrefs.GetInt(Prefix + "reverse" + i, 0) == 1;
+            }
+            deadZone = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "deadZone", 0.04f), 0f, 0.3f);
+            sensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "sensitivity", 1f), 0.2f, 2f);
+            smoothing = Mathf.Clamp01(PlayerPrefs.GetFloat(Prefix + "smoothing", 0.12f));
+            layout = PlayerPrefs.GetInt(Prefix + "layout", 2) == 1 ? 1 : 2;
+            initialized = false;
+        }
+
+        public void Save()
+        {
+            for (int i = 0; i < 8; i++) {
+                PlayerPrefs.SetInt(Prefix + "min" + i, minimum[i]);
+                PlayerPrefs.SetInt(Prefix + "center" + i, center[i]);
+                PlayerPrefs.SetInt(Prefix + "max" + i, maximum[i]);
+                PlayerPrefs.SetInt(Prefix + "map" + i, sourceChannel[i]);
+                PlayerPrefs.SetInt(Prefix + "reverse" + i, reversed[i] ? 1 : 0);
+            }
+            PlayerPrefs.SetFloat(Prefix + "deadZone", deadZone);
+            PlayerPrefs.SetFloat(Prefix + "sensitivity", sensitivity);
+            PlayerPrefs.SetFloat(Prefix + "smoothing", smoothing);
+            PlayerPrefs.SetInt(Prefix + "layout", layout);
+            PlayerPrefs.Save();
+        }
+
+        public void ResetSmoothing() { initialized = false; }
+
+        public SimulatorChannels Apply(int[] raw, float deltaTime)
+        {
+            SimulatorChannels channels = new SimulatorChannels();
+            if (raw == null || raw.Length < 8) return channels;
+            for (int i = 0; i < 8; i++) {
+                int source = sourceChannel[i];
+                int low = minimum[i];
+                int mid = center[i];
+                int high = maximum[i];
+                if (source < 0 || source > 7 || low < 0 || high > 1000 || low >= mid || mid >= high) continue;
+                float value;
+                if (i == 2 || i >= 4) value = Mathf.Clamp01((raw[source] - low) / (float)(high - low));
+                else value = raw[source] >= mid ? (raw[source] - mid) / (float)(high - mid) :
+                    (raw[source] - mid) / (float)(mid - low);
+                if (reversed[i]) value = i == 2 || i >= 4 ? 1f - value : -value;
+                if (i < 4 && i != 2) {
+                    float magnitude = Mathf.Abs(value);
+                    value = magnitude <= deadZone ? 0f : Mathf.Sign(value) * (magnitude - deadZone) / (1f - deadZone);
+                    value = Mathf.Clamp(value * sensitivity, -1f, 1f);
+                }
+                if (!initialized) filtered[i] = value;
+                else filtered[i] = Mathf.Lerp(filtered[i], value,
+                    smoothing <= 0f ? 1f : 1f - Mathf.Exp(-deltaTime / smoothing));
+                channels.Set(i, filtered[i]);
+            }
+            initialized = true;
+            return channels;
+        }
+    }
+}
