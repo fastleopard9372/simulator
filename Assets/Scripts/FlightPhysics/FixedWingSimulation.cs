@@ -13,7 +13,10 @@ namespace UAVSimulator.FlightPhysics
             float forwardSpeed = Mathf.Max(0f, air.z);
             float stallFactor = Mathf.Clamp01((forwardSpeed - profile.stallSpeed * 0.5f) /
                 Mathf.Max(1f, profile.stallSpeed * 0.5f));
-            float lift = Mathf.Min(profile.maxLift, forwardSpeed * forwardSpeed * profile.liftCoefficient) * stallFactor;
+            // Climbing lowers the angle at which air meets the wing and sinking raises it. This gives a steady
+            // climb at full throttle instead of shooting upwards, and a softer descent.
+            float wing = Mathf.Clamp(1f - profile.wingAngleEffect * air.y / Mathf.Max(1f, forwardSpeed), 0f, 1.4f);
+            float lift = Mathf.Min(profile.maxLift, forwardSpeed * forwardSpeed * profile.liftCoefficient * wing) * stallFactor;
             body.AddRelativeForce(Vector3.up * lift, ForceMode.Force);
             body.AddRelativeForce(new Vector3(-air.x * profile.dragCoefficient * 4f,
                 -air.y * profile.dragCoefficient * 2f,

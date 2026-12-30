@@ -13,6 +13,7 @@ public static class AircraftAssetGenerator
         "CameraDrone", "FpvRacer", "InspectionDrone", "TrainingDrone",
         "SurveyAircraft", "ResearchAircraft", "FlyingWing", "VtolAircraft"
     };
+    private static readonly int[] SelectedIndices = { 0, 4, 7 };
     private const string MeshFolder = "Assets/Models/GeneratedGeometry";
     private static readonly string[] ShapeNames = { "Box", "Sphere", "Cylinder", "Torus", "Led" };
 
@@ -26,7 +27,7 @@ public static class AircraftAssetGenerator
     public static void GenerateTextures()
     {
         EnsureFolders();
-        for (int i = 0; i < 8; i++) Palette(i);
+        foreach (int i in SelectedIndices) Palette(i);
         AssetDatabase.SaveAssets();
     }
 
@@ -34,7 +35,7 @@ public static class AircraftAssetGenerator
     public static void ValidateAircraftAssets()
     {
         bool valid = true;
-        for (int i = 0; i < 8; i++) {
+        foreach (int i in SelectedIndices) {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(i));
             if (prefab == null) { Debug.LogError("Missing aircraft prefab: " + Ids[i]); valid = false; continue; }
             LODGroup group = prefab.GetComponent<LODGroup>();
@@ -67,14 +68,14 @@ public static class AircraftAssetGenerator
             }
             Debug.Log(Ids[i] + " triangles LOD0/1/2: " + count[0] + "/" + count[1] + "/" + count[2]);
         }
-        if (valid) Debug.Log("Eight aircraft prefabs have meshes, UVs, textures, colliders, animation rig and three LODs. Visual inspection still required.");
+        if (valid) Debug.Log("Three physics aircraft prefabs have meshes, UVs, textures, colliders, animation rig and three LODs. Visual inspection still required.");
     }
 
     private static void GenerateAll()
     {
         EnsureFolders();
         Mesh[,] meshes = Meshes();
-        for (int i = 0; i < 8; i++) {
+        foreach (int i in SelectedIndices) {
             Material[] materials = Palette(i);
             FlightProfile profile = Profile(i);
             if (File.Exists(PrefabPath(i))) { Debug.Log("Preserved existing prefab " + Ids[i]); continue; }

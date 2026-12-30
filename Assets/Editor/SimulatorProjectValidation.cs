@@ -8,12 +8,14 @@ public static class SimulatorProjectValidation
 {
     private static readonly string[] RequiredScenes = {
         "Assets/Scenes/SimulatorHub.unity", "Assets/Scenes/ModernCity.unity",
-        "Assets/Scenes/CivilianAirport.unity", "Assets/Scenes/Countryside.unity",
-        "Assets/Scenes/TrainingCenter.unity"
+        "Assets/Scenes/CivilianAirport.unity"
     };
     private static readonly string[] Aircraft = {
-        "D01_CameraDrone", "D02_FpvRacer", "D03_InspectionDrone", "D04_TrainingDrone",
-        "A01_SurveyAircraft", "A02_ResearchAircraft", "A03_FlyingWing", "A04_VtolAircraft"
+        "D01_CameraDrone", "A01_SurveyAircraft", "A04_VtolAircraft"
+    };
+    private static readonly string[] RequiredAssets = {
+        "Assets/Resources/UI/FlightHud.prefab", "Assets/Textures/UI/GameUi.png",
+        "Assets/Fonts/Rajdhani-SemiBold.ttf", "Assets/Materials/Environment/Surfaces/Sky.mat"
     };
 
     [MenuItem("UAV Simulator/Validate Project")]
@@ -35,10 +37,16 @@ public static class SimulatorProjectValidation
         }
         for (int i = 0; i < Aircraft.Length; i++) {
             string path = "Assets/Resources/Aircraft/" + Aircraft[i] + ".prefab";
-            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) {
-                Debug.LogError("Missing runtime aircraft: " + path); good = false;
-            }
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null) { Debug.LogError("Missing runtime aircraft: " + path); good = false; continue; }
+            foreach (string child in new string[] { "Model", "FPV view", "Belly view" })
+                if (prefab.transform.Find(child) == null) { Debug.LogError(path + " has no child named " + child); good = false; }
+            foreach (Renderer part in prefab.GetComponentsInChildren<Renderer>(true))
+                foreach (Material material in part.sharedMaterials)
+                    if (material == null) { Debug.LogError(path + ": " + part.name + " has an empty material slot"); good = false; }
         }
+        foreach (string path in RequiredAssets)
+            if (!File.Exists(path)) { Debug.LogError("Missing asset: " + path); good = false; }
         if (!File.Exists("Assets/Plugins/Android/uav-spp.jar")) { Debug.LogError("Missing SPP JAR."); good = false; }
         if (!File.Exists("Assets/Plugins/Android/AndroidManifest.xml")) { Debug.LogError("Missing Android manifest."); good = false; }
         if (PlayerSettings.Android.minSdkVersion != AndroidSdkVersions.AndroidApiLevel24) {

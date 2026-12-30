@@ -1,40 +1,45 @@
 ﻿# Civilian UAV Flight Simulator
 
-Unity 5.6.7f1 project for civilian virtual flight training. Phase 1 provides a keyboard input provider, a Rigidbody test craft, a main menu, and a repeatable editor command that generates both scenes.
+Unity 5.6.7f1 project for civilian virtual flight training on Android 7 phones and in the Unity Editor. It works fully offline.
+
+**To change anything by hand, read [HOW_TO_EDIT.md](HOW_TO_EDIT.md).**
 
 ## Open and test
 
-1. Open this directory in Unity **5.6.7f1**. Install Unity's Android build support if building for Android.
-2. Wait for script import. Resolve any compiler errors before continuing.
-3. Choose **UAV Simulator > Setup Project**. This creates `Assets/Scenes/MainMenu.unity` and `PhaseOneTest.unity` and adds them to Build Settings. Existing scene files are preserved.
-4. Open `Assets/Scenes/MainMenu.unity`, press Play, and choose **Start flight test**.
-5. In the test scene, use W/A/S/D for horizontal movement, Q/E for yaw, Up/Down for throttle, and R to reset.
+1. Open this folder in Unity **5.6.7f1**. Install Unity's Android build support if you build for Android.
+2. Wait until all files are imported. The Console must show no red errors.
+3. Open `Assets/Scenes/SimulatorHub.unity` and press Play.
+4. Choose an aircraft, a location and a training exercise. Type the latitude and longitude of the launch pad, then press **START FLIGHT**.
+5. Hold the Up arrow to raise the throttle. W/S is pitch, A/D is roll, Q/E turns, M shows or hides the map, R restarts on the launch pad, and Esc opens the pause menu.
 
-The test craft is a primitive physics fixture, not one of the requested finished aircraft. No Bluetooth, touchscreen, or Android runtime functionality is included in Phase 1.
+## What is in the app
 
-## Phase 2 input labs
+- **Aircraft:** Camera Drone, Survey Plane and VTOL Plane. Propellers, control surfaces, camera gimbal and lights move. The VTOL Plane flies like an aeroplane; vertical takeoff is not simulated.
+- **Locations:** Modern City and Civilian Airport, each with a launch pad where every flight starts.
+- **Training:** takeoff, hover, landing, runway takeoff, runway landing, obstacle avoidance and free flight. The menu lists only the exercises that the chosen aircraft and location allow.
+- **Flight screen:** coordinates, compass, speed, height, throttle, battery, and a map with a latitude and longitude grid.
+- **Pause menu:** controller, time of day, wind, graphics, volume and camera settings.
 
-Run **UAV Simulator > Generate Controller Lab** and **Generate Touch Test**. Open the generated scenes from `Assets/Scenes`. Controller Lab lists paired SPP devices, displays eight raw and calibrated channels, and provides calibration controls. Touch Test has Mode 1/2 virtual sticks and a keyboard toggle. Scene generation preserves files already present at those paths. The Java plugin JAR is included, but Android hardware behavior has not been tested.
+## Controllers
 
-## Phase 3 flight prototypes
+Keyboard, touch sticks and a paired Bluetooth controller (HC-05 or HC-06) can be chosen in the pause menu. **Settings > Controller Setup** in the main menu lists paired devices, shows all eight channels and calibrates them. Channel 5 arms the virtual aircraft, 6 selects the flight mode, 7 changes the camera and 8 restarts. See the [Bluetooth protocol](Documentation/BLUETOOTH_PROTOCOL.md) and [hardware setup](Documentation/HARDWARE_SETUP.md). Android and Bluetooth hardware have not been tested yet.
 
-Run **UAV Simulator > Generate Flight Prototypes** in Unity 5.6. It creates two scenes, two ScriptableObject profiles, and shared primitive materials without replacing existing files. Open `MultirotorPrototype.unity` or `FixedWingPrototype.unity` and press Play. Use W/S for pitch, A/D for roll, Q/E for yaw, Up/Down for throttle, 1/2/3 for training/stabilized/manual mode, C for camera, Z/X for zoom, and R for reset. The bottom panel can connect a paired SPP device or return to keyboard control. Bluetooth CH5 arms the virtual aircraft, CH6 selects mode, CH7 cycles camera, and CH8 resets. Physics and handling require Unity Play Mode testing and tuning.
+## Checks and Android build
 
-## Phase 4 aircraft assets
+- **UAV Simulator > Validate Project** checks scenes, aircraft, screens and Android settings.
+- `dotnet run --project Tools/Validation/SourceSyntax.csproj -- Assets` checks the C# syntax without Unity.
+- **UAV Simulator > Build Android APK** builds the app. See [Android build](Documentation/ANDROID_BUILD.md).
 
-Eight aircraft prefabs with UV meshes, four 512 x 512 texture maps each, materials, moving parts and three LODs were generated and validated in an isolated Unity 5.6.5f1 copy. Existing files are preserved by the generator. See [asset generation](Documentation/ASSET_GENERATION.md) for details. Visual quality and required 5.6.7f1 import remain unverified.
+The project was tested in Unity 5.6.5f1. The required 5.6.7f1, an APK and real Android hardware remain untested.
 
-## Phase 5 environments
+## Development scenes
 
-`ModernCity`, `CivilianAirport`, `Countryside`, and `TrainingCenter` scenes, shared prop prefabs, texture atlases and UV terrain meshes were generated and asset-validated in Unity 5.6.5f1. Open a scene and press Play to fly the preview camera with WASD, Q/E and arrow keys. The uGUI buttons switch scenes, time of day, graphics preset and wind. Only one environment loads at a time. Visuals, collisions and device performance remain untested.
+These scenes are not part of the app: `TouchTest`, `MultirotorPrototype`, `FixedWingPrototype`, `MainMenu` and `PhaseOneTest`.
 
-## Phase 6 simulator
+## Documents
 
-The generated `Assets/Scenes/SimulatorHub.unity` selects an aircraft, environment and exercise. The hub also opens the generated Controller Lab and Touch Test scenes. The flight overlay provides camera, zoom, keyboard, touch and paired Bluetooth controls, pause, restart, safe resume and settings. Training results and settings use PlayerPrefs. **Validate UI** passed in Unity 5.6.5f1; Play Mode behavior remains untested.
-
-## Phase 7 validation and Android build
-
-Run `dotnet run --project Tools/Validation/SourceSyntax.csproj -- Assets` for a C# 6 syntax check. Unity 5.6.5f1 batch import and all asset validators passed on an isolated copy, and generated assets were copied into the workspace. The required Unity 5.6.7f1 and Android playback module are not installed, so exact-version import and APK creation remain untested. See [Android build instructions](Documentation/ANDROID_BUILD.md).
-
-See [PROJECT_STATUS.md](PROJECT_STATUS.md), [implementation plan](Documentation/IMPLEMENTATION_PLAN.md), and [test results](Documentation/TEST_RESULTS.md).
-
+- [How to edit by hand](HOW_TO_EDIT.md)
+- [Project status](PROJECT_STATUS.md) and [test results](Documentation/TEST_RESULTS.md)
+- [Unity setup](Documentation/UNITY_SETUP.md) and [architecture](Documentation/ARCHITECTURE.md)
+- [Asset generation](Documentation/ASSET_GENERATION.md) and [asset licenses](Documentation/ASSET_LICENSES.md)
+- [Implementation plan](Documentation/IMPLEMENTATION_PLAN.md)

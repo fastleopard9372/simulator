@@ -1,10 +1,11 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
-using UAVSimulator.AudioSystem;
+using UAVSimulator.Aircraft;
 using UAVSimulator.AnimationSystem;
-using UAVSimulator.Bluetooth;
+using UAVSimulator.AudioSystem;
 using UAVSimulator.CameraSystem;
+using UAVSimulator.Core;
 using UAVSimulator.EnvironmentSystem;
 using UAVSimulator.FlightPhysics;
 using UAVSimulator.InputSystem;
@@ -12,231 +13,255 @@ using UAVSimulator.Training;
 
 namespace UAVSimulator.UI
 {
+    // Runs one flight. The menu creates it; when the scene has loaded it puts the aircraft on the
+    // launch pad, connects input, camera, training and screen, and handles pause and restart.
     public sealed class SimulatorSession : MonoBehaviour
     {
-        public int aircraftIndex;
-        public Exercise exercise;
-        private static readonly string[] Prefabs = { "D01_CameraDrone", "D02_FpvRacer", "D03_InspectionDrone", "D04_TrainingDrone", "A01_SurveyAircraft", "A02_ResearchAircraft", "A03_FlyingWing", "A04_VtolAircraft" };
-        private SimulationAircraft aircraft;
-        private ControllerInputManager input;
-        private PrototypeCameraRig cameraRig;
-        private TrainingDirector training;
-        private SimulatorAudio audioSystem;
-        private BluetoothSppClient bluetooth;
-        private Text hud, warning, channelText, devices;
-        private RectTransform horizonLine;
-        private GameObject pausePanel;
-        private float nextHud, nextFps, fps;
-        private int frames, selectedDevice;
-        private string[] deviceAddresses = new string[0];
-        private string[] deviceNames = new string[0];
-        private bool paused;
-        private TouchInputProvider touchProvider;
-        private GameObject touchControls;
-        private LicensedVisualIntegration licensedVisuals;
+        public const string MenuScene = "SimulatorHub";
+
+        // Chosen in the menu.
+        public string aircraftPrefab = "D01_CameraDrone";
+        public string sceneName = "ModernCity";
+        public Exercise exercise = Exercise.FreeFlight;
+        public double latitude, longitude;
+
+        public SimulationAircraft Aircraft { get; private set; }
+        public ControllerInputManager Controls { get; private set; }
+        public ControllerSwitch Controllers { get; private set; }
+        public PrototypeCameraRig CameraRig { get; private set; }
+        public TrainingDirector Training { get; private set; }
+        public EnvironmentWeather Weather { get; private set; }
+        public GeoReference Geo { get; private set; }
+        public bool Paused { get; private set; }
+        public float FramesPerSecond { get; private set; }
+
+        private SimulatorAudio sound;
+        private FlightHud hud;
+        private Texture2D mapPicture;
+        private bool restartHeld;
+        private float fpsStart;
+        private int fpsFrames;
 
         private void Awake() { SceneManager.sceneLoaded += OnSceneLoaded; }
+
         private void OnDestroy()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
-            if (bluetooth != null) bluetooth.Dispose();
+            if (Controllers != null) Controllers.Dispose();
+            if (mapPicture != null) Destroy(mapPicture);
             Time.timeScale = 1f;
         }
 
+        // ---- start of the flight ----
+
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name == "SimulatorHub") { Destroy(gameObject); return; }
-            if (scene.name != "ModernCity" && scene.name != "CivilianAirport" &&
-                scene.name != "Countryside" && scene.name != "TrainingCenter") return;
+            if (scene.name != sceneName) { Destroy(gameObject); return; }
+            GameObject prefab = Resources.Load<GameObject>("Aircraft/" + aircraftPrefab);
+            GameObject screen = Resources.Load<GameObject>("UI/FlightHud");
+            if (prefab == null || screen == null) {
+                Debug.LogError("Missing " + (prefab == null ? "Assets/Resources/Aircraft/" + aircraftPrefab : "Assets/Resources/UI/FlightHud") + ".prefab");
+                ReturnToHub(); return;
+            }
             SimulatorSettings.ApplyGraphics();
+            HidePreviewTools();
+            Weather = FindObjectOfType<EnvironmentWeather>();
+            if (Weather != null) ApplySceneGraphics();
+            Rect mapArea;
+            mapPicture = MapCapture.Take(SimulatorSettings.Graphics == 0 ? 512 : 1024, out mapArea);
+
+            hud = ((GameObject)Instantiate(screen)).GetComponent<FlightHud>();
+            Controls = gameObject.AddComponent<ControllerInputManager>();
+            Controllers = new ControllerSwitch(Controls, hud.leftStick, hud.rightStick);
+            if (SimulatorSettings.Controller != ControllerType.Bluetooth) Controllers.Select(SimulatorSettings.Controller);
+            else if (Application.isMobilePlatform) Controllers.Select(ControllerType.Touch);     // until the controller is connected
+
+            PlaceAircraft(prefab);
+            SetUpCamera();
+            Geo = new GeoReference(latitude, longitude, Aircraft.StartPosition);
+            Training = gameObject.AddComponent<TrainingDirector>();
+            Training.aircraft = Aircraft;
+            Training.cameraRig = CameraRig;
+            Training.Begin(exercise);
+            sound = gameObject.AddComponent<SimulatorAudio>();
+            sound.aircraft = Aircraft;
+            hud.Bind(this, mapPicture, mapArea);
+            hud.pauseMenu.settings.Changed += ApplySettings;
+            fpsStart = Time.realtimeSinceStartup;
+        }
+
+        // The scenes have their own small panel and camera for looking around in the editor.
+        private static void HidePreviewTools()
+        {
             EnvironmentSceneSelector selector = FindObjectOfType<EnvironmentSceneSelector>();
             if (selector != null) selector.gameObject.SetActive(false);
-            Canvas[] oldCanvases = FindObjectsOfType<Canvas>();
-            for (int i = 0; i < oldCanvases.Length; i++) oldCanvases[i].gameObject.SetActive(false);
-            GameObject prefab = Resources.Load<GameObject>("Aircraft/" + Prefabs[aircraftIndex]);
-            if (prefab == null) { Debug.LogError("Generate aircraft prefabs and Resources copies before launching: " + Prefabs[aircraftIndex]); ReturnToHub(); return; }
-            Vector3 spawn = scene.name == "Countryside" ? new Vector3(-55f, 8f, -120f) :
-                scene.name == "CivilianAirport" ? new Vector3(0f, 3f, -120f) :
-                scene.name == "TrainingCenter" ? new Vector3(-50f, 3f, -45f) : new Vector3(0f, 12f, -100f);
-            GameObject craft = (GameObject)Instantiate(prefab, spawn, Quaternion.identity);
-            aircraft = craft.GetComponent<SimulationAircraft>();
-            licensedVisuals = gameObject.AddComponent<LicensedVisualIntegration>();
-            licensedVisuals.Build(scene.name, craft, aircraftIndex);
-            input = gameObject.AddComponent<ControllerInputManager>();
-            aircraft.inputManager = input;
-            AircraftVisualRig[] visualRigs = craft.GetComponentsInChildren<AircraftVisualRig>(true);
-            for (int i = 0; i < visualRigs.Length; i++) visualRigs[i].inputManager = input;
-            Camera sceneCamera = Camera.main;
-            if (sceneCamera == null) { GameObject obj = new GameObject("Simulator Camera"); sceneCamera = obj.AddComponent<Camera>(); obj.tag = "MainCamera"; }
-            EnvironmentPreviewCamera preview = sceneCamera.GetComponent<EnvironmentPreviewCamera>();
+            foreach (Canvas canvas in FindObjectsOfType<Canvas>()) canvas.gameObject.SetActive(false);
+            EventSystem events = FindObjectOfType<EventSystem>();
+            if (events == null) {
+                GameObject holder = new GameObject("EventSystem");
+                events = holder.AddComponent<EventSystem>();
+                holder.AddComponent<StandaloneInputModule>();
+            }
+            // Arrow keys and Space fly the aircraft, so they must not also press buttons.
+            events.sendNavigationEvents = false;
+        }
+
+        private void PlaceAircraft(GameObject prefab)
+        {
+            Vector3 position = new Vector3(0f, 1f, 0f);
+            Quaternion rotation = Quaternion.identity;
+            LaunchPad pad = FindObjectOfType<LaunchPad>();
+            if (pad == null) Debug.LogWarning("This scene has no launch pad. Add the LaunchPad component to an object to choose the start point.");
+            else { position = pad.StartPosition(prefab.GetComponent<BoxCollider>()); rotation = pad.StartRotation; }
+            GameObject craft = (GameObject)Instantiate(prefab, position, rotation);
+            craft.name = prefab.name;
+            Aircraft = craft.GetComponent<SimulationAircraft>();
+            Aircraft.inputManager = Controls;
+            foreach (AircraftVisualRig rig in craft.GetComponentsInChildren<AircraftVisualRig>(true)) rig.inputManager = Controls;
+        }
+
+        private void SetUpCamera()
+        {
+            Camera view = Camera.main;
+            if (view == null) {
+                GameObject holder = new GameObject("Main Camera");
+                holder.tag = "MainCamera";
+                view = holder.AddComponent<Camera>();
+                holder.AddComponent<AudioListener>();
+            }
+            EnvironmentPreviewCamera preview = view.GetComponent<EnvironmentPreviewCamera>();
             if (preview != null) preview.enabled = false;
-            cameraRig = sceneCamera.gameObject.AddComponent<PrototypeCameraRig>();
-            cameraRig.target = craft.transform;
-            cameraRig.inputManager = input;
-            cameraRig.fieldOfView = SimulatorSettings.FieldOfView;
-            cameraRig.followDistance = SimulatorSettings.FollowDistance;
-            cameraRig.shake = SimulatorSettings.Shake ? 0.04f : 0f;
-            training = gameObject.AddComponent<TrainingDirector>();
-            training.aircraft = aircraft;
-            training.cameraRig = cameraRig;
-            training.Begin(exercise);
-            audioSystem = gameObject.AddComponent<SimulatorAudio>();
-            audioSystem.aircraft = aircraft;
-            bluetooth = new BluetoothSppClient();
-            EnvironmentWeather weather = FindObjectOfType<EnvironmentWeather>();
-            if (weather != null) { weather.graphicsPreset = (MobileGraphicsPreset)SimulatorSettings.Graphics; weather.Apply(); }
-            BuildHud();
+            CameraRig = view.gameObject.AddComponent<PrototypeCameraRig>();
+            CameraRig.target = Aircraft.transform;
+            CameraRig.inputManager = Controls;
+            CameraRig.pilotView = Aircraft.transform.Find("FPV view");
+            CameraRig.bellyView = Aircraft.transform.Find("Belly view");
+            CameraRig.groundPosition = Aircraft.transform.TransformPoint(new Vector3(9f, 1.6f, -9f));
+            ApplyCameraSettings();
+            view.fieldOfView = CameraRig.fieldOfView;
+            CameraRig.Snap();
         }
 
-        private void BuildHud()
-        {
-            Canvas canvas = SimulatorUiFactory.Canvas("Simulator HUD");
-            hud = SimulatorUiFactory.Label(canvas.transform, "Flight data", new Vector2(-385f, 275f), new Vector2(510f, 155f), 18);
-            hud.alignment = TextAnchor.UpperLeft;
-            warning = SimulatorUiFactory.Label(canvas.transform, "", new Vector2(0f, 240f), new Vector2(640f, 80f), 22);
-            channelText = SimulatorUiFactory.Label(canvas.transform, "RC", new Vector2(465f, 215f), new Vector2(300f, 180f), 15);
-            channelText.alignment = TextAnchor.UpperLeft;
-            GameObject horizon = new GameObject("Artificial horizon line");
-            horizon.transform.SetParent(canvas.transform, false);
-            horizonLine = horizon.AddComponent<RectTransform>();
-            horizonLine.sizeDelta = new Vector2(150f, 4f);
-            horizonLine.anchoredPosition = new Vector2(0f, 0f);
-            Image horizonImage = horizon.AddComponent<Image>();
-            horizonImage.color = new Color(0.7f, 0.9f, 1f, 0.8f);
-            SimulatorUiFactory.Label(canvas.transform, "+", Vector2.zero, new Vector2(40f, 40f), 24);
-            SimulatorUiFactory.Button(canvas.transform, "Pause", new Vector2(555f, 326f), new Vector2(120f, 46f), TogglePause);
-            SimulatorUiFactory.Button(canvas.transform, "Camera", new Vector2(555f, -318f), new Vector2(120f, 46f), NextCamera);
-            SimulatorUiFactory.Button(canvas.transform, "Zoom -", new Vector2(420f, -318f), new Vector2(120f, 46f), ZoomOut);
-            SimulatorUiFactory.Button(canvas.transform, "Zoom +", new Vector2(285f, -318f), new Vector2(120f, 46f), ZoomIn);
-            touchControls = new GameObject("Touch sticks");
-            touchControls.transform.SetParent(canvas.transform, false);
-            VirtualStick leftStick = CreateStick(touchControls.transform, new Vector2(-480f, -235f));
-            VirtualStick rightStick = CreateStick(touchControls.transform, new Vector2(470f, -210f));
-            CalibrationProfile touchCalibration = new CalibrationProfile(); touchCalibration.Load();
-            touchProvider = new TouchInputProvider(leftStick, rightStick, touchCalibration);
-            SimulatorUiFactory.Button(touchControls.transform, "Arm", new Vector2(-310f, -318f), new Vector2(110f, 44f), ToggleTouchArm);
-            touchControls.SetActive(false);
-            pausePanel = new GameObject("Pause controls");
-            pausePanel.transform.SetParent(canvas.transform, false);
-            SimulatorUiFactory.Label(pausePanel.transform, "PAUSED / CRASHED", new Vector2(0f, 165f), new Vector2(600f, 55f), 28);
-            SimulatorUiFactory.Button(pausePanel.transform, "Resume", new Vector2(-245f, 105f), new Vector2(155f, 44f), Resume);
-            SimulatorUiFactory.Button(pausePanel.transform, "Restart", new Vector2(-80f, 105f), new Vector2(155f, 44f), Restart);
-            SimulatorUiFactory.Button(pausePanel.transform, "Hub", new Vector2(85f, 105f), new Vector2(155f, 44f), ReturnToHub);
-            SimulatorUiFactory.Button(pausePanel.transform, "Keyboard", new Vector2(250f, 105f), new Vector2(155f, 44f), UseKeyboard);
-            SimulatorUiFactory.Button(pausePanel.transform, "Touch", new Vector2(415f, 105f), new Vector2(145f, 44f), UseTouch);
-            SimulatorUiFactory.Button(pausePanel.transform, "Find RC", new Vector2(-245f, 45f), new Vector2(155f, 44f), FindDevices);
-            SimulatorUiFactory.Button(pausePanel.transform, "Next RC", new Vector2(-80f, 45f), new Vector2(155f, 44f), NextDevice);
-            SimulatorUiFactory.Button(pausePanel.transform, "Connect", new Vector2(85f, 45f), new Vector2(155f, 44f), Connect);
-            SimulatorUiFactory.Button(pausePanel.transform, "Safe resume", new Vector2(250f, 45f), new Vector2(155f, 44f), SafeResume);
-            devices = SimulatorUiFactory.Label(pausePanel.transform, "No RC selected", new Vector2(0f, -5f), new Vector2(640f, 40f), 17);
-            SimulatorUiFactory.Button(pausePanel.transform, "Graphics", new Vector2(-245f, -65f), new Vector2(155f, 44f), NextGraphics);
-            SimulatorUiFactory.Button(pausePanel.transform, "Volume -", new Vector2(-80f, -65f), new Vector2(155f, 44f), LessVolume);
-            SimulatorUiFactory.Button(pausePanel.transform, "Volume +", new Vector2(85f, -65f), new Vector2(155f, 44f), MoreVolume);
-            SimulatorUiFactory.Button(pausePanel.transform, "Shake", new Vector2(250f, -65f), new Vector2(155f, 44f), ToggleShake);
-            SimulatorUiFactory.Button(pausePanel.transform, "Follow -", new Vector2(-160f, -125f), new Vector2(155f, 44f), LessFollow);
-            SimulatorUiFactory.Button(pausePanel.transform, "Follow +", new Vector2(5f, -125f), new Vector2(155f, 44f), MoreFollow);
-            SimulatorUiFactory.Button(pausePanel.transform, "Save result", new Vector2(170f, -125f), new Vector2(155f, 44f), SaveResult);
-            SimulatorUiFactory.Button(pausePanel.transform, "Time of day", new Vector2(-160f, -185f), new Vector2(155f, 44f), NextWeather);
-            SimulatorUiFactory.Button(pausePanel.transform, "Wind -", new Vector2(5f, -185f), new Vector2(155f, 44f), LessWind);
-            SimulatorUiFactory.Button(pausePanel.transform, "Wind +", new Vector2(170f, -185f), new Vector2(155f, 44f), MoreWind);
-            pausePanel.SetActive(false);
-        }
-
-        private VirtualStick CreateStick(Transform parent, Vector2 position)
-        {
-            GameObject obj = new GameObject("Virtual RC stick");
-            obj.transform.SetParent(parent, false);
-            RectTransform rect = obj.AddComponent<RectTransform>();
-            rect.sizeDelta = new Vector2(150f, 150f); rect.anchoredPosition = position;
-            Image image = obj.AddComponent<Image>();
-            image.color = new Color(0.1f, 0.3f, 0.45f, 0.45f);
-            return obj.AddComponent<VirtualStick>();
-        }
+        // ---- during the flight ----
 
         private void Update()
         {
-            if (aircraft == null || hud == null) return;
-            if (UnityEngine.Input.GetKeyDown(KeyCode.Escape)) TogglePause();
-            frames++;
-            if (Time.realtimeSinceStartup >= nextFps) { fps = frames / Mathf.Max(0.01f, Time.realtimeSinceStartup - (nextFps - 1f)); frames = 0; nextFps = Time.realtimeSinceStartup + 1f; }
-            if (Time.realtimeSinceStartup < nextHud) return;
-            nextHud = Time.realtimeSinceStartup + 0.15f;
-            Rigidbody body = aircraft.GetComponent<Rigidbody>();
-            Vector3 velocity = body.velocity;
-            float heading = aircraft.transform.eulerAngles.y;
-            float pitch = Mathf.DeltaAngle(0f, aircraft.transform.eulerAngles.x);
-            float roll = Mathf.DeltaAngle(0f, aircraft.transform.eulerAngles.z);
-            horizonLine.localRotation = Quaternion.Euler(0f, 0f, -roll);
-            horizonLine.anchoredPosition = new Vector2(0f, Mathf.Clamp(pitch * 1.5f, -70f, 70f));
-            hud.text = aircraft.profile.aircraftName + " | " + aircraft.Mode + " | " + cameraRig.ModeName +
-                "\nALT " + aircraft.Altitude.ToString("F1") + " m  AIR " + aircraft.Airspeed.ToString("F1") +
-                " m/s  GND " + new Vector2(velocity.x, velocity.z).magnitude.ToString("F1") + " m/s" +
-                "\nHDG " + heading.ToString("F0") + " deg  BAT " + (aircraft.Battery01 * 100f).ToString("F0") +
-                "%  THR " + (input.Channels.throttle * 100f).ToString("F0") + "%" +
-                "\nTIME " + training.FlightSeconds.ToString("F0") + " s  FPS " + fps.ToString("F0") +
-                "  RC " + input.ProviderName + "  PIX " + SimulatorSettings.GraphicsName +
-                (input.ProviderName == "Bluetooth" ? (bluetooth.Connected ? " connected" : " disconnected") : "") +
-                "  CP " + training.Checkpoints;
-            channelText.text = "Horizon pitch " + pitch.ToString("F0") +
-                "  roll " + roll.ToString("F0") +
-                "\nCompass " + heading.ToString("F0") + " deg" +
-                "\nRC R " + input.Channels.roll.ToString("F1") + " P " + input.Channels.pitch.ToString("F1") +
-                "\nT " + input.Channels.throttle.ToString("F1") + " Y " + input.Channels.yaw.ToString("F1") +
-                "\nArm " + input.Channels.arm.ToString("F1") + " Mode " + input.Channels.mode.ToString("F1") +
-                "\nCam " + input.Channels.camera.ToString("F1") + " Aux " + input.Channels.auxiliary.ToString("F1");
-            warning.text = aircraft.Crashed ? "CRASHED - PAUSE / RESTART" :
-                input.AwaitingSafeResume ? "SIGNAL LOST - DISARM AND SAFE RESUME" : training.Guidance;
+            if (Aircraft == null || hud == null) return;
+            if (UnityEngine.Input.GetKeyDown(KeyCode.Escape)) TogglePause();      // also the Back button on Android
+            bool restart = Controls.Channels.auxiliary > 0.5f;
+            if (restart && !restartHeld && !Paused) Restart();
+            restartHeld = restart;
+            fpsFrames++;
+            float elapsed = Time.realtimeSinceStartup - fpsStart;
+            if (elapsed < 1f) return;
+            FramesPerSecond = fpsFrames / elapsed;
+            fpsFrames = 0; fpsStart = Time.realtimeSinceStartup;
         }
 
         public void TogglePause()
         {
-            paused = !paused;
-            if (pausePanel != null) pausePanel.SetActive(paused);
-            if (!input.AwaitingSafeResume) Time.timeScale = paused ? 0f : 1f;
-            if (audioSystem != null) audioSystem.PlayUi();
+            Paused = !Paused;
+            hud.pauseMenu.gameObject.SetActive(Paused);
+            // While the controller signal is missing the simulation stays stopped.
+            if (!Controls.AwaitingSafeResume) Time.timeScale = Paused ? 0f : 1f;
+            sound.PlayUi();
         }
-        public void Resume() { if (input.AwaitingSafeResume && !input.TryResume()) return; if (paused) TogglePause(); }
-        public void Restart() { aircraft.ResetAircraft(); training.Begin(exercise); if (paused) TogglePause(); }
-        public void NextCamera() { cameraRig.NextMode(); audioSystem.PlayUi(); }
-        public void ZoomIn() { cameraRig.Zoom(-5f); SimulatorSettings.SetFieldOfView(cameraRig.fieldOfView); }
-        public void ZoomOut() { cameraRig.Zoom(5f); SimulatorSettings.SetFieldOfView(cameraRig.fieldOfView); }
-        public void NextGraphics() { SimulatorSettings.SetGraphics((SimulatorSettings.Graphics + 1) % 3); EnvironmentWeather weather = FindObjectOfType<EnvironmentWeather>(); if (weather != null) { weather.graphicsPreset = (MobileGraphicsPreset)SimulatorSettings.Graphics; weather.Apply(); } if (licensedVisuals != null) licensedVisuals.ApplyQuality(); }
-        public void NextWeather() { EnvironmentWeather weather = FindObjectOfType<EnvironmentWeather>(); if (weather != null) weather.NextPhase(); }
-        public void LessWind() { EnvironmentWeather weather = FindObjectOfType<EnvironmentWeather>(); if (weather != null) weather.DecreaseWind(); }
-        public void MoreWind() { EnvironmentWeather weather = FindObjectOfType<EnvironmentWeather>(); if (weather != null) weather.IncreaseWind(); }
-        public void LessVolume() { SimulatorSettings.SetVolume(SimulatorSettings.Volume - 0.1f); }
-        public void MoreVolume() { SimulatorSettings.SetVolume(SimulatorSettings.Volume + 0.1f); }
-        public void ToggleShake() { SimulatorSettings.SetShake(!SimulatorSettings.Shake); cameraRig.shake = SimulatorSettings.Shake ? 0.04f : 0f; }
-        public void LessFollow() { SimulatorSettings.SetFollowDistance(SimulatorSettings.FollowDistance - 1f); cameraRig.followDistance = SimulatorSettings.FollowDistance; }
-        public void MoreFollow() { SimulatorSettings.SetFollowDistance(SimulatorSettings.FollowDistance + 1f); cameraRig.followDistance = SimulatorSettings.FollowDistance; }
-        public void SaveResult() { training.Save(); }
-        public void UseKeyboard() { bluetooth.Disconnect(); input.UseKeyboard(); touchControls.SetActive(false); }
-        public void UseTouch() { bluetooth.Disconnect(); input.SetProvider(touchProvider); touchControls.SetActive(true); }
-        public void ToggleTouchArm() { touchProvider.armed = !touchProvider.armed; }
-        public void FindDevices()
+
+        public void Resume()
         {
-            string listing = bluetooth.PairedDevices();
-            string[] lines = listing.Length == 0 ? new string[0] : listing.Split('\n');
-            deviceAddresses = new string[lines.Length]; deviceNames = new string[lines.Length];
-            for (int i = 0; i < lines.Length; i++) { int split = lines[i].IndexOf('|'); if (split >= 0) { deviceAddresses[i] = lines[i].Substring(0, split); deviceNames[i] = lines[i].Substring(split + 1); } }
-            selectedDevice = 0; ShowDevice();
+            if (Paused) TogglePause();
+            if (Controls.AwaitingSafeResume && !Controls.TryResume()) sound.PlayWarning();
         }
-        public void NextDevice() { if (deviceAddresses.Length > 0) selectedDevice = (selectedDevice + 1) % deviceAddresses.Length; ShowDevice(); }
-        private void ShowDevice() { devices.text = deviceAddresses.Length == 0 ? "No paired RC" : deviceNames[selectedDevice] + " " + deviceAddresses[selectedDevice]; }
-        public void Connect()
+
+        // Puts the aircraft back on the launch pad with a full battery and the motors off.
+        public void Restart()
         {
-            if (deviceAddresses.Length == 0 || string.IsNullOrEmpty(deviceAddresses[selectedDevice])) return;
-            CalibrationProfile calibration = new CalibrationProfile(); calibration.Load();
-            bluetooth.Connect(deviceAddresses[selectedDevice]); input.UseBluetooth(bluetooth, calibration);
-            touchControls.SetActive(false);
-            audioSystem.PlayConnection();
+            Aircraft.ResetAircraft();
+            Controls.ResetThrottle();
+            Training.Begin(exercise);
+            CameraRig.Snap();
+            if (Paused) TogglePause(); else sound.PlayUi();
         }
-        public void SafeResume() { if (input.TryResume()) { audioSystem.PlayConnection(); if (paused) TogglePause(); } else audioSystem.PlayWarning(); }
+
         public void ReturnToHub()
         {
-            if (training != null) training.Save();
+            if (Training != null) Training.Save();
             Time.timeScale = 1f;
-            SceneManager.LoadSceneAsync("SimulatorHub", LoadSceneMode.Single);
+            SceneManager.LoadSceneAsync(MenuScene, LoadSceneMode.Single);
+        }
+
+        public void NextCamera()
+        {
+            CameraRig.NextMode();
+            hud.ShowNotice(CameraRig.ModeName.ToUpper() + " CAMERA");
+            sound.PlayUi();
+        }
+
+        public void PlayClick() { sound.PlayUi(); }
+
+        // Why the flight cannot go on, or empty text while everything is fine.
+        public string StopReason {
+            get {
+                if (Controls.AwaitingSafeResume) return Controls.BluetoothProvider != null && Controls.BluetoothProvider.HasSignal ? "CONTROLLER READY" : "NO CONTROLLER SIGNAL";
+                if (Aircraft.Crashed) return "CRASHED";
+                if (Aircraft.TippedOver) return "TIPPED OVER";
+                if (Aircraft.OutsideScene) return "LEFT THE AREA";
+                return Aircraft.Battery01 <= 0f ? "BATTERY EMPTY" : "";
+            }
+        }
+
+        public string StopHelp {
+            get {
+                if (Controls.AwaitingSafeResume) return "Lower the throttle, switch ARM off and press Resume.";
+                if (Aircraft.Crashed) return "The impact was faster than " + Aircraft.profile.crashSpeed.ToString("F0") + " m/s.";
+                return "Restart to continue from the launch pad.";
+            }
+        }
+
+        public string TakeoffHelp {
+            get {
+                if (Training.HasFlown) return "";
+                FlightProfile profile = Aircraft.profile;
+                return Controllers.ThrottleHelp + (Aircraft is FixedWingSimulation ?
+                    ". It lifts off at about " + profile.TakeoffSpeed.ToString("F0") + " m/s." :
+                    ". It lifts off above " + Mathf.CeilToInt(profile.HoverThrottle * 100f) + "%.");
+            }
+        }
+
+        // ---- pause menu ----
+
+        public void ChangeController(int step)
+        {
+            Controllers.Step(step);
+            SimulatorSettings.SetController(Controllers.Selected);
+            if (Paused) Time.timeScale = 0f;
+        }
+
+        public void Connect()
+        {
+            if (Controllers.Connect()) sound.PlayConnection(); else sound.PlayWarning();
+            if (Paused) Time.timeScale = 0f;
+        }
+
+        private void ApplySettings()
+        {
+            ApplyCameraSettings();
+            Controllers.SetTouchLayout(SimulatorSettings.StickLayout);
+            if (Weather != null && (int)Weather.graphicsPreset != SimulatorSettings.Graphics) ApplySceneGraphics();
+            sound.PlayUi();
+        }
+
+        private void ApplyCameraSettings()
+        {
+            CameraRig.fieldOfView = SimulatorSettings.FieldOfView;
+            CameraRig.followDistance = SimulatorSettings.FollowDistance;
+            CameraRig.shake = SimulatorSettings.Shake ? 0.04f : 0f;
+        }
+
+        private void ApplySceneGraphics()
+        {
+            Weather.graphicsPreset = (MobileGraphicsPreset)SimulatorSettings.Graphics;
+            Weather.Apply();
         }
     }
 }

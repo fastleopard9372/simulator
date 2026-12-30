@@ -8,3 +8,9 @@
 *.glb -text
 *.fbx -text
 *.glb -text
+# Windows batch files need Windows line endings.
+*.bat text eol=crlf
+*.jpg -text
+*.psd -text
+*.blend -text
+*.ttf -text

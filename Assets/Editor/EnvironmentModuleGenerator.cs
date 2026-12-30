@@ -14,7 +14,6 @@ public static class EnvironmentModuleGenerator
         if (!File.Exists(Root + "Tree.prefab")) Tree(country);
         if (!File.Exists(Root + "Streetlight.prefab")) Streetlight(city);
         if (!File.Exists(Root + "Building.prefab")) Building(city);
-        if (!File.Exists(Root + "Gate.prefab")) Gate(training);
         if (!File.Exists(Root + "LandingPad.prefab")) LandingPad(training);
         if (!File.Exists(Root + "Hangar.prefab")) Hangar(city);
         if (!File.Exists(Root + "House.prefab")) House(country);

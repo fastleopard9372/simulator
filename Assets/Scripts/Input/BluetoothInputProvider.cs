@@ -21,6 +21,8 @@ namespace UAVSimulator.InputSystem
             this.calibration = calibration;
         }
 
+        public void ResetThrottle() { }
+
         public SimulatorChannels Read()
         {
             if (client.Connected && client.PacketAgeMillis > 2000 &&

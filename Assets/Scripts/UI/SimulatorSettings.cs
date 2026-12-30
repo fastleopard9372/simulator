@@ -1,22 +1,27 @@
 using UnityEngine;
+using UAVSimulator.Core;
+using UAVSimulator.InputSystem;
 
 namespace UAVSimulator.UI
 {
+    // Player settings and the last menu choices. They are stored on the device and need no internet.
     public static class SimulatorSettings
     {
+        // ---- graphics, sound and camera ----
         public static int Graphics { get { return PlayerPrefs.GetInt("sim.graphics", 1); } }
-        public static string GraphicsName { get { return Graphics == 0 ? "Low (640 x 360)" : Graphics == 1 ? "Medium (960 x 540)" : "High (1280 x 720)"; } }
+        public static string GraphicsName { get { return Graphics == 0 ? "Low" : Graphics == 1 ? "Medium" : "High"; } }
         public static float Volume { get { return PlayerPrefs.GetFloat("sim.volume", 0.6f); } }
         public static float FieldOfView { get { return PlayerPrefs.GetFloat("sim.fov", 65f); } }
         public static float FollowDistance { get { return PlayerPrefs.GetFloat("sim.follow", 8f); } }
         public static bool Shake { get { return PlayerPrefs.GetInt("sim.shake", 0) != 0; } }
+        public static bool ShowMap { get { return PlayerPrefs.GetInt("sim.map", 1) != 0; } }
 
         public static void SetGraphics(int value) { PlayerPrefs.SetInt("sim.graphics", Mathf.Clamp(value, 0, 2)); PlayerPrefs.Save(); ApplyGraphics(); }
         public static void ApplyGraphics()
         {
             int preset = Mathf.Clamp(Graphics, 0, 2);
-            QualitySettings.masterTextureLimit = preset == 0 ? 2 : preset == 1 ? 1 : 0;
-            QualitySettings.anisotropicFiltering = preset == 2 ? AnisotropicFiltering.Enable : AnisotropicFiltering.Disable;
+            QualitySettings.masterTextureLimit = preset == 0 ? 1 : 0;
+            QualitySettings.anisotropicFiltering = preset == 0 ? AnisotropicFiltering.Disable : AnisotropicFiltering.Enable;
             if (!Application.isEditor) {
                 int width = preset == 0 ? 640 : preset == 1 ? 960 : 1280;
                 int height = preset == 0 ? 360 : preset == 1 ? 540 : 720;
@@ -27,5 +32,42 @@ namespace UAVSimulator.UI
         public static void SetFieldOfView(float value) { PlayerPrefs.SetFloat("sim.fov", Mathf.Clamp(value, 35f, 95f)); PlayerPrefs.Save(); }
         public static void SetFollowDistance(float value) { PlayerPrefs.SetFloat("sim.follow", Mathf.Clamp(value, 3f, 20f)); PlayerPrefs.Save(); }
         public static void SetShake(bool value) { PlayerPrefs.SetInt("sim.shake", value ? 1 : 0); PlayerPrefs.Save(); }
+        public static void SetShowMap(bool value) { PlayerPrefs.SetInt("sim.map", value ? 1 : 0); PlayerPrefs.Save(); }
+
+        // ---- controller ----
+        public static ControllerType Controller {
+            get { return (ControllerType)PlayerPrefs.GetInt("sim.controller", (int)(Application.isMobilePlatform ? ControllerType.Touch : ControllerType.Keyboard)); }
+        }
+        public static void SetController(ControllerType value) { PlayerPrefs.SetInt("sim.controller", (int)value); PlayerPrefs.Save(); }
+
+        // Stick layout: 2 has the throttle on the left stick, 1 has it on the right. Saved with the calibration.
+        public static int StickLayout {
+            get { CalibrationProfile calibration = new CalibrationProfile(); calibration.Load(); return calibration.layout; }
+        }
+        public static void SetStickLayout(int value)
+        {
+            CalibrationProfile calibration = new CalibrationProfile();
+            calibration.Load(); calibration.layout = value; calibration.Save();
+        }
+
+        // ---- last choices in the menu ----
+        public static int LastAircraft { get { return PlayerPrefs.GetInt("sim.lastAircraft", 0); } }
+        public static int LastLocation { get { return PlayerPrefs.GetInt("sim.lastLocation", 0); } }
+        public static int LastExercise { get { return PlayerPrefs.GetInt("sim.lastExercise", 0); } }
+        public static void SetLastChoice(int aircraft, int location, int exercise)
+        {
+            PlayerPrefs.SetInt("sim.lastAircraft", aircraft); PlayerPrefs.SetInt("sim.lastLocation", location);
+            PlayerPrefs.SetInt("sim.lastExercise", exercise); PlayerPrefs.Save();
+        }
+
+        // Coordinates of the launch pad in degrees. Text keeps every digit; a float would not.
+        public static string Latitude { get { return PlayerPrefs.GetString("sim.latitude", "0"); } }
+        public static string Longitude { get { return PlayerPrefs.GetString("sim.longitude", "0"); } }
+        public static void SetCoordinates(double latitude, double longitude)
+        {
+            PlayerPrefs.SetString("sim.latitude", GeoReference.Format(latitude, 6).TrimEnd('0').TrimEnd('.'));
+            PlayerPrefs.SetString("sim.longitude", GeoReference.Format(longitude, 6).TrimEnd('0').TrimEnd('.'));
+            PlayerPrefs.Save();
+        }
     }
 }

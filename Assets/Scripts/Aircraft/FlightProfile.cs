@@ -21,6 +21,12 @@ namespace UAVSimulator.Aircraft
         public float liftCoefficient = 0.08f;
         public float stallSpeed = 7f;
         public float maxLift = 30f;
+        [Tooltip("Aeroplanes: how strongly lift falls while climbing and grows while sinking. 0 switches it off.")]
+        public float wingAngleEffect = 6f;
         public float dragCoefficient = 0.016f;
+
+        // Worked out from the numbers above for the menu and the takeoff hint.
+        public float HoverThrottle { get { return mass * 9.81f / Mathf.Max(0.1f, maxThrust); } }
+        public float TakeoffSpeed { get { return Mathf.Sqrt(mass * 9.81f / Mathf.Max(0.001f, liftCoefficient)); } }
     }
 }

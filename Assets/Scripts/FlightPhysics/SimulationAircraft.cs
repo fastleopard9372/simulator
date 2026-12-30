@@ -14,9 +14,14 @@ namespace UAVSimulator.FlightPhysics
         public float Battery01 { get; private set; }
         public float Motor01 { get; protected set; }
         public TrainingFlightMode Mode { get; private set; }
+        // Lying still on its side or upside down, so it cannot take off again.
+        public bool TippedOver { get; private set; }
+        // Below the ground, which happens after flying past the edge of the scene.
+        public bool OutsideScene { get { return body.position.y < startPosition.y - 5f; } }
         protected Rigidbody body;
         private Vector3 startPosition;
         private Quaternion startRotation;
+        private float tippedSeconds;
 
         protected virtual void Awake()
         {
@@ -31,6 +36,7 @@ namespace UAVSimulator.FlightPhysics
 
         protected virtual void FixedUpdate()
         {
+            CheckTippedOver();
             if (inputManager == null || profile == null) return;
             SimulatorChannels c = inputManager.Channels;
             if (c.auxiliary > 0.5f) { ResetAircraft(); return; }
@@ -49,6 +55,13 @@ namespace UAVSimulator.FlightPhysics
                 Mathf.PerlinNoise(Time.time * 0.18f, 0f) * 2f - 1f, 0f,
                 Mathf.PerlinNoise(0f, Time.time * 0.15f) * 2f - 1f);
             body.AddForce((disturbance + EnvironmentWeather.Wind) * wind, ForceMode.Force);
+        }
+
+        private void CheckTippedOver()
+        {
+            bool tipped = transform.up.y < 0.5f && body.velocity.sqrMagnitude < 0.25f;
+            tippedSeconds = tipped ? tippedSeconds + Time.fixedDeltaTime : 0f;
+            TippedOver = tippedSeconds > 1.5f;
         }
 
         protected abstract void ApplyFlight(SimulatorChannels channels, bool armed);
@@ -72,13 +85,20 @@ namespace UAVSimulator.FlightPhysics
             body.angularVelocity = Vector3.zero;
             body.position = startPosition;
             body.rotation = startRotation;
+            transform.position = startPosition;      // the camera and the map see the new place at once
+            transform.rotation = startRotation;
             body.Sleep();
             Battery01 = 1f;
             Motor01 = 0f;
             Crashed = false;
+            TippedOver = false;
+            tippedSeconds = 0f;
         }
 
         public float Altitude { get { return Mathf.Max(0f, body.position.y); } }
         public float Airspeed { get { return body.velocity.magnitude; } }
+        // Height above the launch pad.
+        public float Height { get { return Mathf.Max(0f, body.position.y - startPosition.y); } }
+        public Vector3 StartPosition { get { return startPosition; } }
     }
 }

@@ -16,4 +16,4 @@ UAV1,1,500,500,0,500,0,0,0,0*6B\n
 - Missing, malformed, out-of-range, oversized, or bad-checksum packets are discarded. The latest valid packet is delivered to Unity.
 - Duplicate sequence values do not refresh the Unity signal timer. The simulator marks signal lost after 500 ms without a fresh valid packet and pauses physics. Resume requires a fresh signal, disarm and low throttle.
 
-Input mapping, per-channel min/center/max, reversing, dead zone, sensitivity, smoothing and Mode 1/2 touchscreen layout are configurable in Controller Lab and saved with PlayerPrefs. Hardware channel order can vary; map each logical channel to its source channel. Mode 1/2 changes the two virtual stick vertical-axis assignments; hardware mapping remains explicit.
+Input mapping, per-channel min/center/max, reversing, dead zone, sensitivity, smoothing and Mode 1/2 touchscreen layout are configurable in Controller Setup (scene `ControllerLab`) and saved with PlayerPrefs. Hardware channel order can vary; map each logical channel to its source channel. Mode 1/2 changes the two virtual stick vertical-axis assignments; hardware mapping remains explicit.

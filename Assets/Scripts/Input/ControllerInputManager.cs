@@ -12,6 +12,7 @@ namespace UAVSimulator.InputSystem
         public BluetoothInputProvider BluetoothProvider { get; private set; }
         private IInputProvider provider;
         private float previousTimeScale = 1f;
+        private bool throttleHeld;
 
         private void Awake()
         {
@@ -21,7 +22,11 @@ namespace UAVSimulator.InputSystem
 
         private void Update()
         {
-            Channels = provider.Read();
+            SimulatorChannels value = provider.Read();
+            // After a restart the motors wait until the throttle stick has been lowered once.
+            if (value.throttle < 0.05f) throttleHeld = false;
+            if (throttleHeld) value.throttle = 0f;
+            Channels = value;
             if (BluetoothProvider != null && provider == BluetoothProvider) {
                 if (!BluetoothProvider.HasSignal) {
                     SignalLost = true;
@@ -46,6 +51,12 @@ namespace UAVSimulator.InputSystem
                 nextProvider is TouchInputProvider ? "Touch" : "Keyboard";
             SignalLost = false;
             AwaitingSafeResume = false;
+        }
+
+        public void ResetThrottle()
+        {
+            provider.ResetThrottle();
+            throttleHeld = true;
         }
 
         public void UseKeyboard() { SetProvider(new KeyboardInputProvider()); }

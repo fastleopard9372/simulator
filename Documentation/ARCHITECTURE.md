@@ -12,8 +12,23 @@ Phase 3 introduces `FlightProfile` ScriptableObjects and a shared `SimulationAir
 
 Phase 4 asset generation lives in `AircraftAssetGenerator`, `ProceduralAircraftMeshes` and `ProceduralAircraftTextures`. Mesh shapes are shared assets, while each aircraft prefab has a distinct hierarchy and palette. `LODGroup` selects three render sets. `AircraftVisualRig` reads the shared normalized input and simulated motor state; `AircraftMovingPart` animates visual pivots without moving the Rigidbody. Profile and prefab paths are preserved on repeated generation.
 
+The three aircraft of the app use original Blender models from `Tools/AircraftModels`. `AircraftModelSetup` puts each model into its flight prefab in `Assets/Resources/Aircraft`, assigns materials by slot name and adds `AircraftMovingPart` to propellers, control surfaces, camera and lights by object name. Physics, collider and profile stay on the prefab root, so model and flight behaviour can be changed separately.
+
 Phase 5 environment generation lives in `EnvironmentSceneGenerator`, `EnvironmentModuleGenerator`, `EnvironmentMeshBuilder` and `EnvironmentTextureGenerator`. Four independent scenes share modular prop prefabs and 512 x 512 theme atlases. Country terrain and road/water strips use generated UV meshes. Static scenery has simplified colliders and batching flags; trees and buildings use LODGroups. `EnvironmentWeather` controls sunlight, ambient light, skybox, fog, cloud tint, wind and graphics presets. Scene changes use `LoadSceneAsync` in Single mode, so only one environment remains loaded. `EnvironmentPreviewCamera` is for inspecting generated scenes before aircraft integration.
-# Phase 6 simulator flow
 
-`SimulatorHub` stores aircraft, environment and exercise choices. `SimulatorSession` survives the single-scene load, instantiates the selected generated aircraft from `Resources/Aircraft`, binds `ControllerInputManager` and the existing camera rig, then builds a uGUI HUD. `TrainingDirector` observes flight state and saves results via PlayerPrefs. `SimulatorAudio` generates short original waveforms in memory and follows motor and airspeed state. `SimulatorSettings` stores graphics, audio and camera preferences separately from calibration.
+`SceneryMaterials` replaced the flat placeholder colours in City and Airport with textured surfaces, built matching meshes with `SceneryMeshes`, and added one `LaunchPad` to each scene. `LandmarkDetail` switches a landmark between its detailed model and simple shapes. `SkyLighting` sets the three ambient colours, sky, clouds and window lights for day, sunset and night.
 
+## Phase 6 simulator flow
+
+The screens are normal Unity files that can be edited by hand: `SimulatorHub.unity` (main menu), `ControllerLab.unity` (Controller Setup) and `Resources/UI/FlightHud.prefab` (flight screen and pause menu). The builders in `Assets/Editor` create them only when they are missing.
+
+1. `SimulatorHub` shows the aircraft and location lists from its Inspector, checks the typed coordinates and creates a `SimulatorSession`.
+2. `SimulatorSession` survives the scene change. When the scene is loaded it takes the map picture, creates the flight screen, puts the aircraft on the launch pad and connects input, camera, training and sound. It owns pause, restart and exit.
+3. `FlightHud` reads the session every frame and shows the values. It contains no flight rules.
+4. `PauseMenu` and `SettingsPanel` call the session and `SimulatorSettings`.
+
+Restarting does not reload the scene. `SimulationAircraft.ResetAircraft` puts the aircraft back on the pad with a full battery, and `ControllerInputManager` keeps the motors off until the throttle has been lowered.
+
+`GeoReference` converts scene metres to latitude and longitude (WGS84) around the launch pad: Z is north and X is east. `MapCapture` photographs the scene from above once at the start; `Minimap` moves that picture and draws the coordinate grid.
+
+`ControllerSwitch` chooses keyboard, touch or Bluetooth and holds the paired device list. `TrainingDirector` observes the flight and saves results. `SimulatorAudio` generates short original waveforms in memory. `SimulatorSettings` stores settings and the last menu choices in PlayerPrefs, separately from calibration. Nothing uses the network.

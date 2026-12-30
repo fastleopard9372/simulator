@@ -8,6 +8,7 @@ namespace UAVSimulator.InputSystem
         private readonly VirtualStick right;
         private readonly CalibrationProfile calibration;
         public bool armed;
+        public int Layout { get { return calibration.layout; } }
 
         public TouchInputProvider(VirtualStick left, VirtualStick right, CalibrationProfile calibration)
         {
@@ -22,6 +23,8 @@ namespace UAVSimulator.InputSystem
             left.SetThrottle(calibration.layout == 2);
             right.SetThrottle(calibration.layout == 1);
         }
+        public void ResetThrottle() { SetLayout(calibration.layout); }
+
         public SimulatorChannels Read()
         {
             SimulatorChannels c = new SimulatorChannels();

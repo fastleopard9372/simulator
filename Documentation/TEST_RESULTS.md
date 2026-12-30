@@ -74,6 +74,43 @@ No functional or performance acceptance criterion is marked passed without execu
 | --- | --- | --- |
 | Unity compile and runtime prefab copies | Passed in 5.6.5f1 | Isolated batch import produced zero C# compiler errors and six Resources visual prefabs. |
 | City and airport replacement anchors | Passed in 5.6.5f1 editor scene validation | Found one drone and two detailed buildings in ModernCity; one aircraft, three hangars and one control tower in CivilianAirport. |
-| Medium/Low/Medium detail switch | Passed in 5.6.5f1 editor scene validation | Replacement objects became active, inactive and active again. |
+| Medium/Low/Medium detail switch | Passed in 5.6.5f1 editor scene validation | Downloaded aircraft stayed active; detailed scenery became inactive at Low and active again at Medium. |
 | Flight appearance and handling | Not tested | Interactive Play Mode and 5.6.7f1 remain to be checked. |
 | Android 7 performance | Not tested | No hardware profiling. |
+
+## Downloaded-only catalog cleanup
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Retired asset dependency audit | Passed in 5.6.5f1 | Unity reported 22 retained references to Country/Training theme materials and textures; those files were kept. |
+| Retired generated asset cleanup | Passed | 67 unused files plus their `.meta` files removed after isolated validation. Selected aircraft physics assets remain. |
+| Scene and build catalog | Passed in 5.6.5f1 | Removed two retired navigation buttons from each City/Airport scene. Setup Project retained Hub, City, Airport, Controller Lab and Touch Test in Build Settings. |
+| Project, environment, UI, model integration checks | Passed in 5.6.5f1 | Isolated `UnityCatalogValidation.Run`: all checks passed after pruning. |
+| Updated hub choices and aircraft visuals in Play Mode | Not tested | Requires interactive Unity Play Mode. |
+| Downloaded aircraft propeller rotation | Passed in 5.6.5f1 Play Mode | Isolated run in City and Airport: 4/4, 1/1 and 5/5 propellers rotated at 60% throttle, none at zero throttle. 5.6.7f1 and Android untested. |
+| City spawn with no input | Failed, fixed in the next task | All three aircraft fell from 12 m and crashed after 1.5-1.8 s. Flights now start on a launch pad. |
+| Camera Drone pitch direction | Failed | Full positive pitch (W / stick-up) raised the nose and moved the drone backward. Not fixed. |
+
+## New aircraft, surfaces, launch pads, coordinates and interface (2026-12-31)
+
+All rows: Unity 5.6.5f1 in isolated copies on a Windows PC. Flights were flown by a test script in Play Mode.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| First opening of a copy of this project with its own Library | Passed | No compiler, shader or import errors. |
+| C# 6 syntax | Passed | 64 files, 0 errors. |
+| Start on the launch pad | Passed | Three aircraft in both locations rest on the pad without moving or crashing. |
+| Takeoff | Passed | Camera Drone lifts off after 0.8 s; Survey Plane after 26-28 m; VTOL Plane after 36-38 m. |
+| Moving parts | Passed | Every propeller, aileron, elevator, rudder and gimbal of the three aircraft moved. |
+| Landing | Passed | Camera Drone landing exercise and runway landings of both aeroplanes completed without a crash. |
+| Crash and restart | Passed | R and RESTART return the aircraft to the pad with a full battery; it flies again. Tipped over, left the area and battery empty are detected. |
+| Interface | Passed | Menu choices, coordinate check, settings, flight, camera, map, touch ARM, pause, resume, crash message, restart and exit; 0 errors. |
+| Screen shapes | Passed | 16:9, 16:10 and 4:3 screenshots inspected. |
+| Coordinates | Passed | Compared with WGS84 from 89 S to 89 N: relative error below 0.000001. Date line, poles and typed text checked. |
+| Graphics levels and time of day | Passed | Low, Medium and High, day, sunset and night screenshots inspected in both locations. |
+| Controller Setup screen | Passed | Layout inspected and Back button works. Without hardware. |
+| Menus keep hand edits | Passed | Edited material, prefab, flight screen, texture size and launch pad position survived a second run; it changed 0 files. |
+| Blender and Photoshop sources | Passed, except Photoshop | Edited and new models reached Unity through `ExportToUnity.bat`. The PSD files were read by two other programs, not opened in Photoshop. |
+| Steps for a new aircraft, location and checkpoints | Passed | The copied aircraft flew in the copied scene and completed two checkpoints. |
+| Camera Drone pitch direction | Failed | W and stick-up still move it backward. Not changed. |
+| Unity 5.6.7f1, APK, phone frame rate, real touch screen, Bluetooth | Not tested | Not available on this PC. |

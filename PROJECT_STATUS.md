@@ -1,4 +1,4 @@
-﻿# Project status
+# Project status
 
 ## Phase 1: foundation — implemented, awaiting Unity execution
 
@@ -54,7 +54,7 @@
 
 ## Current next step
 
-Open the generated project in the required Unity 5.6.7f1 editor and resolve any version-specific import errors. Run Play Mode acceptance tests, install compatible Android build support, use **Build Android APK**, and profile on Android 7 ARMv7 hardware. Blender 5.3.1 is available for optional asset work; the current Unity procedural pipeline remains the project source.
+Open the project in Unity 5.6.7f1 with Android build support, run **Validate Project** and **Build Android APK**, and test on the Android 7 ARMv7 phone: frame rate, memory, touch sticks and the Bluetooth controller. See the newest task at the end of this file.
 
 ## Latest task: graphics selection and device-free test path
 
@@ -71,10 +71,38 @@ Open the generated project in the required Unity 5.6.7f1 editor and resolve any 
 
 - Downloaded six CC0 civilian drone, aircraft and scenery FBX assets with 2048 x 2048 diffuse and normal textures into separate `Assets/ThirdParty` folders. Source pages and SHA-256 hashes are recorded in `Documentation/ASSET_LICENSES.md`.
 - Added a non-overwriting Unity editor command that creates six Standard material visual preview prefabs. An isolated Unity 5.6.5f1 batch import compiled with zero C# errors and created all six previews. The required 5.6.7f1 editor and visual Play Mode inspection remain untested.
-- Downloaded a seventh drone source with three LODs, but its KTX2 textures did not decode; it remains outside Unity in `SourceAssets/ThirdParty`.
+- Downloaded a seventh drone source with three LODs, but its KTX2 textures did not decode; its unused files were later removed.
 - These new static visuals are not yet connected to flight simulation, moving aircraft parts or environment scene placement. Android 7 appearance and 30 FPS performance remain unmeasured.
 
 ## Latest task: runtime visual integration
 
-- Added Resources copies of the six licensed visual prefabs and a runtime visual replacement component. On Medium and High, the hub flight session displays downloaded CameraDrone, SurveyDrone or VtolDrone meshes on the existing simulated aircraft bodies; the city and airport replace selected procedural building, hangar and tower renderers while keeping their colliders. Low restores the original visuals. New installs default to Medium; saved settings remain.
+- Added Resources copies of the six licensed visual prefabs and a runtime visual replacement component. The hub flight session displays downloaded CameraDrone, SurveyDrone or VtolDrone meshes on the existing simulated aircraft bodies; the city and airport replace selected procedural building, hangar and tower renderers at Medium and High while keeping their colliders. Low retains the downloaded aircraft and uses lighter scenery. New installs default to Medium; saved settings remain.
 - Isolated Unity 5.6.5f1 batch import compiled with zero C# errors and generated six runtime prefab copies. An editor scene validation found one camera drone and two city buildings in ModernCity, one survey drone, three hangars and one control tower in CivilianAirport, and verified Medium/Low/Medium detail toggling. Required Unity 5.6.7f1, interactive Play Mode, model orientation, static rotor appearance and Android 7 performance remain untested.
+
+## Latest task: downloaded-only catalog and asset cleanup
+
+- Hub aircraft options now cycle only Camera Drone, Survey Aircraft and VTOL with downloaded visuals. Environment options are Modern City and Civilian Airport. Checkpoint and FPV exercises that require the removed Training Center are no longer offered. The five app build scenes are Simulator Hub, City, Airport, Controller Lab and Touch Test.
+- Removed 67 unused generated asset files and their metadata: five retired aircraft sets, the Countryside and Training Center scenes, their dedicated terrain/road/river meshes, the unused training gate and country water material. An additional unusable recon source was removed. The three original aircraft physics prefabs and shared geometry remain because they are still used. Country and Training theme materials/textures remain because City/Airport props reference them; Unity's dependency audit found 22 such references.
+- The six downloaded visuals remain selectable during flight. Low graphics keeps the downloaded aircraft at reduced texture quality and uses lightweight environment visuals. Medium/High show the downloaded city and airport scenery.
+- An isolated Unity 5.6.5f1 copy passed project, environment, UI and integration validators after pruning. The City/Airport scene menus were cleaned, and Setup Project was verified with only the five intended build scenes. Interactive Play Mode, exact 5.6.7f1 and Android performance remain untested.
+
+## Latest task: spinning propellers on downloaded aircraft
+
+- Cause: each downloaded aircraft FBX is one fused mesh, and its visual replaced the animated procedural rotors. Added `FusedRotorSplitter`, which cuts the blades out at load time and drives them with the existing `AircraftMovingPart`. FBX files, prefabs and physics are unchanged. The cut positions are measured per model and must be re-measured if a model is replaced.
+- Isolated Unity 5.6.5f1 Play Mode run in City and Airport: Camera Drone 4/4, Survey Aircraft 1/1 and VTOL 5/5 propellers rotated at 60% throttle and stayed still at zero throttle. Screenshots of each aircraft were inspected. Unity 5.6.7f1 and Android remain untested.
+- Replaced by the next task: `FusedRotorSplitter` was removed together with the downloaded aircraft visuals.
+- Open, found in the same run (the City spawn is fixed in the next task): with no input, all three aircraft fall from the 12 m City spawn and crash in 1.5-1.8 s, which stops the motors. W / stick-up pitches the Camera Drone nose up and moves it backward. The VTOL uses fixed-wing physics and has no vertical lift. None of these were changed.
+
+## Latest task: new aircraft, real surfaces, launch pads, coordinates and game interface (2026-12-31)
+
+- **Aircraft:** three original Blender models with separate named materials replace the downloaded ones. Propellers, ailerons, elevators, rudders, gimbals and lights move.
+- **Surfaces:** City and Airport have textured roads, grass, runway, facades and sky. Three causes made them look plain before: scenery used flat colours only, ambient light was black because the code set a value that Unity ignores in that lighting mode, and the downloaded models had no roughness or metal maps.
+- **Start on the ground:** each scene has a launch pad. After a crash, tipping over, leaving the area or an empty battery, RESTART or R puts the aircraft back on the pad with a full battery. The motors wait until the throttle is lowered.
+- **Coordinates:** latitude and longitude are typed in the menu and belong to the launch pad. The flight screen shows the current position and a map with a coordinate grid. The map button or M shows and hides it.
+- **Interface:** new main menu, loading screen, flight screen, pause menu, settings and Controller Setup. Touch Test is no longer in the menu or the build list; its scene file remains.
+- **Physics:** aeroplanes roll on the ground (new low-friction material on their collider) and climb steadily instead of shooting upwards (`wingAngleEffect` in the flight profile; 0 gives the old behaviour).
+- **Editing by hand:** `HOW_TO_EDIT.md`, Blender and Photoshop sources in `Tools/AircraftModels`, and menus that keep edited files. The scripts `LicensedVisualIntegration`, `FusedRotorSplitter`, `SimulatorUiFactory` and `SimulatorSplash` were replaced and removed.
+- **Backup:** `Backup/before_2026-12-31.zip` holds the previous version of every changed file.
+- **Git:** this version and all earlier uncommitted changes (the removed aircraft, scenes and textures listed above) are committed together on 2026-12-31.
+- **Tested** in isolated copies with Unity 5.6.5f1; details are in `Documentation/TEST_RESULTS.md`. Unity 5.6.7f1, an APK, frame rate on the phone, touch on a real screen and Bluetooth hardware remain untested.
+- **Open:** W and stick-up still pitch the Camera Drone backward. The VTOL Plane has no vertical takeoff. The downloaded CameraDrone, SurveyDrone and VtolDrone files and `Assets/Resources/VisualUpgrades` are unused but still in the project. No scene has checkpoints, so those two exercises are not offered.

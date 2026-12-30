@@ -10,13 +10,13 @@ namespace UAVSimulator.EnvironmentSystem
         public EnvironmentWeather weather;
         public Text status;
         private static readonly string[] SceneNames = {
-            "ModernCity", "CivilianAirport", "Countryside", "TrainingCenter"
+            "ModernCity", "CivilianAirport"
         };
 
         public void SelectCity() { Load(0); }
         public void SelectAirport() { Load(1); }
-        public void SelectCountryside() { Load(2); }
-        public void SelectTraining() { Load(3); }
+        public void SelectCountryside() { if (status != null) status.text = "Countryside is not installed."; }
+        public void SelectTraining() { if (status != null) status.text = "Training Center is not installed."; }
         private void Load(int index) { StartCoroutine(LoadRoutine(index)); }
         private IEnumerator LoadRoutine(int index)
         {

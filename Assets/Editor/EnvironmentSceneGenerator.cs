@@ -25,12 +25,14 @@ public static class EnvironmentSceneGenerator
     {
         EnsureFolders();
         EnvironmentModuleGenerator.Generate();
-        for (int i = 0; i < 4; i++) EnvironmentTextureGenerator.GetMaterials(Themes[i]);
-        for (int i = 0; i < 4; i++) {
-            if (!File.Exists(Scenes[i])) BuildScene(i);
+        for (int i = 0; i < 2; i++) EnvironmentTextureGenerator.GetMaterials(Themes[i]);
+        bool built = false;
+        for (int i = 0; i < 2; i++) {
+            if (!File.Exists(Scenes[i])) { BuildScene(i); built = true; }
             else Debug.Log("Preserved existing environment scene: " + Names[i]);
             AddBuildScene(Scenes[i]);
         }
+        if (built) SceneryMaterials.Apply();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
     }
@@ -39,18 +41,18 @@ public static class EnvironmentSceneGenerator
     public static void Validate()
     {
         bool good = true;
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 2; i++) {
             if (!File.Exists(Scenes[i])) { Debug.LogError("Missing scene " + Scenes[i]); good = false; }
             if (AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/Environment/" + Themes[i] + "_Atlas.png") == null) {
                 Debug.LogError("Missing texture atlas for " + Names[i]); good = false;
             }
         }
-        string[] modules = { "Tree", "Streetlight", "Building", "Gate", "LandingPad", "Hangar", "House" };
+        string[] modules = { "Tree", "Streetlight", "Building", "LandingPad", "Hangar", "House" };
         foreach (string module in modules)
             if (EnvironmentModuleGenerator.Load(module) == null) {
                 Debug.LogError("Missing module " + module); good = false;
             }
-        if (good) Debug.Log("Four environment scenes, atlases and shared modules exist. Open each scene and profile on Android before claiming acceptance.");
+        if (good) Debug.Log("City and airport scenes, atlases and shared modules exist. Open each scene and profile on Android before claiming acceptance.");
     }
 
     private static void EnsureFolders()
@@ -190,8 +192,6 @@ public static class EnvironmentSceneGenerator
         selector.status = CreateText(canvas.transform, "Weather", new Vector2(0f, 270f), 18, 1000f);
         CreateButton(canvas.transform, "City", new Vector2(-535f, -320f), selector.SelectCity);
         CreateButton(canvas.transform, "Airport", new Vector2(-385f, -320f), selector.SelectAirport);
-        CreateButton(canvas.transform, "Country", new Vector2(-235f, -320f), selector.SelectCountryside);
-        CreateButton(canvas.transform, "Training", new Vector2(-85f, -320f), selector.SelectTraining);
         CreateButton(canvas.transform, "Time", new Vector2(65f, -320f), selector.NextWeather);
         CreateButton(canvas.transform, "Graphics", new Vector2(215f, -320f), selector.NextGraphics);
         CreateButton(canvas.transform, "Wind -", new Vector2(365f, -320f), selector.LessWind);

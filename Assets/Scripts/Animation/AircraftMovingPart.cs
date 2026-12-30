@@ -23,12 +23,17 @@ namespace UAVSimulator.AnimationSystem
         private float spinAngle;
         private Renderer visual;
         private MaterialPropertyBlock lightBlock;
+        private Color lightColor = Color.white;
 
         private void Awake()
         {
             restRotation = transform.localRotation;
             visual = GetComponent<Renderer>();
             if (visual != null) lightBlock = new MaterialPropertyBlock();
+            // Lights keep the emission colour set on their material.
+            bool isLight = motion == AircraftMotion.NavigationLight || motion == AircraftMotion.BatteryLight;
+            if (isLight && visual != null && visual.sharedMaterial != null && visual.sharedMaterial.IsKeywordEnabled("_EMISSION"))
+                lightColor = visual.sharedMaterial.GetColor("_EmissionColor");
             if (rig == null) rig = GetComponentInParent<AircraftVisualRig>();
         }
 
@@ -40,14 +45,15 @@ namespace UAVSimulator.AnimationSystem
                 if (visual == null) return;
                 bool active = motion == AircraftMotion.NavigationLight ?
                     Mathf.Repeat(Time.time + blinkPhase, 1f) < 0.65f : rig.Battery > 0.15f;
-                lightBlock.SetColor("_EmissionColor", active ? Color.white : Color.black);
+                lightBlock.SetColor("_EmissionColor", active ? lightColor : Color.black);
                 visual.SetPropertyBlock(lightBlock);
                 return;
             }
             if (motion == AircraftMotion.RotorBlur) {
                 if (visual == null) return;
-                lightBlock.SetColor("_Color", new Color(0.7f, 0.8f, 0.9f,
-                    Mathf.Clamp01((rig.Motor - 0.25f) * 0.45f)));
+                float strength = Mathf.Clamp01((rig.Motor - 0.12f) * 1.4f) * 0.55f;
+                visual.enabled = strength > 0.01f;
+                lightBlock.SetColor("_Color", new Color(1f, 1f, 1f, strength));
                 visual.SetPropertyBlock(lightBlock);
                 return;
             }

@@ -1,16 +1,21 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UAVSimulator.Bluetooth;
 using UAVSimulator.InputSystem;
 
 namespace UAVSimulator.UI
 {
+    // Controller setup screen (ControllerLab.unity): connect a Bluetooth controller, check and calibrate its channels.
     public sealed class PhaseTwoPanel : MonoBehaviour
     {
         public ControllerInputManager inputManager;
         public Text statusText;
         public Text[] channelTexts = new Text[8];
+        public Image[] channelBars = new Image[8];
         public Text[] deviceTexts = new Text[6];
+        [Tooltip("Connect buttons, one for each device text. Empty rows are hidden.")]
+        public GameObject[] deviceButtons = new GameObject[6];
         public Text calibrationText;
         private readonly string[] deviceAddresses = new string[6];
         private BluetoothSppClient client;
@@ -29,22 +34,26 @@ namespace UAVSimulator.UI
 
         private void Update()
         {
+            if (UnityEngine.Input.GetKeyDown(KeyCode.Escape)) BackToMenu();       // also the Back button on Android
             if (Time.realtimeSinceStartup < nextRefresh) return;
             nextRefresh = Time.realtimeSinceStartup + 0.1f;
-            string status = !client.Available ? "Bluetooth unavailable (keyboard works on PC)" :
-                !client.Enabled ? "Bluetooth disabled: enable it in Android settings" :
-                client.Connected ? "Connected" : "Disconnected / reconnecting";
+            string status = !client.Available ? "Bluetooth works only on Android. The keyboard works here." :
+                !client.Enabled ? "Bluetooth is switched off. Switch it on in the Android settings." :
+                client.Connected ? "Connected." : "Not connected.";
             if (inputManager.AwaitingSafeResume && inputManager.BluetoothProvider != null &&
                 inputManager.BluetoothProvider.HasSignal)
-                status += " | Disarm, throttle low, press Resume";
-            else if (inputManager.SignalLost) status += " | SIGNAL LOST - SIMULATION PAUSED";
-            if (client.Error.Length != 0) status += " | " + client.Error;
-            statusText.text = status + " | Provider: " + inputManager.ProviderName;
+                status += " Switch ARM off, lower the throttle and press Resume.";
+            else if (inputManager.SignalLost) status += " No signal from the controller.";
+            if (client.Available && client.Error.Length != 0) status += " " + client.Error;
+            statusText.text = status + "  Active: " + inputManager.ProviderName;
             for (int i = 0; i < 8; i++) {
                 float value = inputManager.Channels.Get(i);
                 int raw = inputManager.BluetoothProvider == null ? -1 :
                     inputManager.BluetoothProvider.raw[i];
-                channelTexts[i].text = "CH" + (i + 1) + "  raw " + raw + "  value " + value.ToString("F2");
+                channelTexts[i].text = (raw < 0 ? "" : raw + "   ") + value.ToString("F2");
+                // Roll, pitch, yaw and camera rest in the middle; the others start at zero.
+                bool centred = i == 0 || i == 1 || i == 3 || i == 6;
+                if (channelBars[i] != null) channelBars[i].fillAmount = centred ? value * 0.5f + 0.5f : value;
             }
         }
 
@@ -62,6 +71,9 @@ namespace UAVSimulator.UI
                 deviceAddresses[i] = lines[i].Substring(0, separator);
                 deviceTexts[i].text = lines[i].Substring(separator + 1) + "  " + deviceAddresses[i];
             }
+            for (int i = 0; i < deviceButtons.Length; i++)
+                if (deviceButtons[i] != null) deviceButtons[i].SetActive(deviceAddresses[i].Length > 0);
+            if (deviceAddresses[0].Length == 0) deviceTexts[0].text = "No paired controller found.";
         }
 
         public void SelectDevice(int index)
@@ -71,6 +83,7 @@ namespace UAVSimulator.UI
             inputManager.UseBluetooth(client, calibration);
         }
 
+        public void BackToMenu() { SceneManager.LoadScene(SimulatorSession.MenuScene); }
         public void Disconnect() { client.Disconnect(); inputManager.UseKeyboard(); }
         public void UseKeyboard() { inputManager.UseKeyboard(); }
         public void Resume() { inputManager.TryResume(); }
@@ -113,12 +126,12 @@ namespace UAVSimulator.UI
         {
             if (calibrationText == null) return;
             int i = selectedChannel;
-            calibrationText.text = "CH" + (i + 1) + " source CH" + (calibration.sourceChannel[i] + 1) +
-                "  min " + calibration.minimum[i] + " center " + calibration.center[i] +
-                " max " + calibration.maximum[i] + " reverse " + calibration.reversed[i] +
-                " | Mode " + calibration.layout + " | dead zone " + calibration.deadZone.ToString("F2") +
-                " | sensitivity " + calibration.sensitivity.ToString("F1") +
-                " | smoothing " + calibration.smoothing.ToString("F2");
+            calibrationText.text = "Channel " + (i + 1) + ":  input " + (calibration.sourceChannel[i] + 1) +
+                ",  minimum " + calibration.minimum[i] + ",  centre " + calibration.center[i] +
+                ",  maximum " + calibration.maximum[i] + (calibration.reversed[i] ? ",  reversed" : ",  normal") +
+                "      Stick mode " + calibration.layout + "      Dead zone " + calibration.deadZone.ToString("F2") +
+                "      Sensitivity " + calibration.sensitivity.ToString("F1") +
+                "      Smoothing " + calibration.smoothing.ToString("F2");
         }
 
         private void OnDestroy()

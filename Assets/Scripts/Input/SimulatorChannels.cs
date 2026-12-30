@@ -31,5 +31,7 @@ namespace UAVSimulator.InputSystem
     public interface IInputProvider
     {
         SimulatorChannels Read();
+        // Called on restart. A real controller cannot be moved from here, so it does nothing there.
+        void ResetThrottle();
     }
 }

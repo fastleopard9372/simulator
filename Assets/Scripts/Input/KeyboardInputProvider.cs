@@ -25,6 +25,8 @@ namespace UAVSimulator.InputSystem
             return value;
         }
 
+        public void ResetThrottle() { throttle = 0f; }
+
         private static float Axis(KeyCode negative, KeyCode positive)
         {
             return (UnityEngine.Input.GetKey(positive) ? 1f : 0f) -

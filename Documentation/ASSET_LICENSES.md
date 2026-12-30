@@ -2,13 +2,37 @@
 
 No external assets are used in Phase 1. Unity built-in primitives and the built-in Arial font are used for the generated test scenes.
 
-Phase 4 aircraft meshes and texture atlases are original procedural output of this repository's editor scripts. The prefabs use Unity built-in Standard shaders. No external aircraft model, texture or recording is included.
+Phase 4 aircraft meshes and texture atlases, and Phase 5 environment meshes, texture atlases and scene layouts, are original procedural output of this repository's editor scripts.
 
-Phase 5 environment meshes, texture atlases and scene layouts are original procedural output of this repository's editor scripts. Reusable props use Unity built-in primitives and shaders. No external environment asset is included.
+## Original work in this project
+
+- The Camera Drone, Survey Plane and VTOL Plane models, their paint, carbon and propeller textures (`Tools/AircraftModels`, `Assets/Models/Aircraft`, `Assets/Textures/Aircraft`).
+- Interface icons and frames (`Assets/Textures/UI/GameUi.png`). `City.jpg` and `Airport.jpg` are screenshots of this project.
+- `Grass_macro`, `Runway_macro`, `Clouds` and all `_glow` textures in `Assets/ThirdParty/Surfaces`.
+
+## Font
+
+Rajdhani SemiBold, copyright (c) 2014 Indian Type Foundry, SIL Open Font License 1.1. The license text is in `Assets/Fonts/Rajdhani-OFL.txt` and must stay with the font.
+
+## Surface textures
+
+The other textures in `Assets/ThirdParty/Surfaces` were made from [ambientCG](https://ambientcg.com) materials, downloaded on 2026-12-31. ambientCG publishes them under CC0 1.0, so no credit is required.
+
+| Texture in the project | ambientCG material |
+| --- | --- |
+| Road, RoadJunction | Road007, Road012A |
+| Asphalt detail, LaunchPad | Asphalt031 |
+| Grass detail | Grass004 |
+| Sidewalk | PavingStones128 |
+| Concrete, Apron | Concrete034 |
+| Gravel, RoofTiles | Gravel043, RoofingTiles014A |
+| Corrugated, Bark, Foliage | CorrugatedSteel009, Bark014, LeafSet024 |
+| FacadeBrick, FacadeStone, FacadeTower | Facade018A/B, Facade019A/B, Facade022A/B |
+| FacadeOffice, FacadeGlass | Facade006, Facade001 |
 
 ## Downloaded visual model library
 
-The following models were downloaded on 2026-12-30. Each source page states CC0 1.0. Original prefabs and scenes remain available. The FBX meshes and their 2048 x 2048 color and normal maps are in `Assets/ThirdParty`. The preview generator creates separate Standard materials and `_Visual.prefab` files without replacing existing prefabs. Runtime copies in `Assets/Resources/VisualUpgrades` are used at Medium and High quality. Aircraft retain the original physics and colliders; the new meshes remain static and do not include moving rotors or LODs.
+The following models were downloaded on 2026-12-30. Each source page states CC0 1.0. The FBX meshes and their 2048 x 2048 color and normal maps are in `Assets/ThirdParty`. AircraftHangar, CityBuilding and ControlTower are used in the scenes; their `metallic_smoothness.png` maps were made from the same downloads. **CameraDrone, SurveyDrone, VtolDrone and the copies in `Assets/Resources/VisualUpgrades` are no longer used by the app.**
 
 | Asset | Creator/source | Triangles | Imported FBX SHA-256 |
 | --- | --- | ---: | --- |
@@ -19,8 +43,9 @@ The following models were downloaded on 2026-12-30. Each source page states CC0 
 | CityBuilding | [Mint: Realistic City Building](https://mint.gg/free-3d-models/realistic-city-building) | 19,750 | `B36CB527E3877179664A89790568290BBEED7AB261746A9B36DF094F683E1269` |
 | ControlTower | [Mint: Airport Control Tower](https://mint.gg/free-3d-models/airport-control-tower) | 19,166 | `BD15C063DCD7CF43018D19AF898294FE96F740234F46DF5284863AFD69C07BAE` |
 
-The last two were downloaded as GLB and converted to FBX with Blender 5.3. Their source GLBs remain in `SourceAssets/ThirdParty`. A [tevy recon drone](https://tevy.dev/models/quad-rotor-recon-drone) with three LODs was also downloaded under CC0 but remains in `SourceAssets/ThirdParty`: its KTX2 textures did not decode in Blender and it was not imported into Unity. No Sketchfab model was downloaded because direct downloads require a user session; the Sketchfab models found also require individual attribution or license review.
-# Phase 6 audio
+The last two were downloaded as GLB and converted to FBX with Blender 5.3. Their source GLBs remain in `SourceAssets/ThirdParty`. An additional recon drone was evaluated but its KTX2 textures did not decode in Blender; its unused source files were removed. No Sketchfab model was downloaded because the available download path required a user session; the Sketchfab models found also required individual attribution or license review.
+
+## Audio
 
 Phase 6 motor, wind, ambient, impact and UI sound effects are original waveforms generated in memory by `SimulatorAudio.cs`. No external audio files or licenses are used.
 

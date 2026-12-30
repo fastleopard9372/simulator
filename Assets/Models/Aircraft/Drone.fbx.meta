@@ -1,0 +1,139 @@
+fileFormatVersion: 2
+guid: 1f0ff5ed025ba7648935d7c4d29ee244
+timeCreated: 1798656031
+licenseType: Free
+ModelImporter:
+  serializedVersion: 19
+  fileIDToRecycleName:
+    100000: Body
+    100002: Camera
+    100004: //RootNode
+    100006: Frame
+    100008: Light Front Left
+    100010: Light Front Right
+    100012: Light Rear Left
+    100014: Light Rear Right
+    100016: Light Tail
+    100018: Propeller Front Left
+    100020: Propeller Front Right
+    100022: Propeller Rear Left
+    100024: Propeller Rear Right
+    400000: Body
+    400002: Camera
+    400004: //RootNode
+    400006: Frame
+    400008: Light Front Left
+    400010: Light Front Right
+    400012: Light Rear Left
+    400014: Light Rear Right
+    400016: Light Tail
+    400018: Propeller Front Left
+    400020: Propeller Front Right
+    400022: Propeller Rear Left
+    400024: Propeller Rear Right
+    2300000: Body
+    2300002: Camera
+    2300004: Frame
+    2300006: Light Front Left
+    2300008: Light Front Right
+    2300010: Light Rear Left
+    2300012: Light Rear Right
+    2300014: Light Tail
+    2300016: Propeller Front Left
+    2300018: Propeller Front Right
+    2300020: Propeller Rear Left
+    2300022: Propeller Rear Right
+    3300000: Body
+    3300002: Camera
+    3300004: Frame
+    3300006: Light Front Left
+    3300008: Light Front Right
+    3300010: Light Rear Left
+    3300012: Light Rear Right
+    3300014: Light Tail
+    3300016: Propeller Front Left
+    3300018: Propeller Front Right
+    3300020: Propeller Rear Left
+    3300022: Propeller Rear Right
+    4300000: Body
+    4300002: Camera
+    4300004: Frame
+    4300006: Light Front Left
+    4300008: Light Front Right
+    4300010: Light Rear Left
+    4300012: Light Rear Right
+    4300014: Light Tail
+    4300016: Propeller Front Left
+    4300018: Propeller Front Right
+    4300020: Propeller Rear Left
+    4300022: Propeller Rear Right
+  materials:
+    importMaterials: 0
+    materialName: 1
+    materialSearch: 2
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    motionNodeName: 
+    rigImportErrors: 
+    rigImportWarnings: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    importBlendShapes: 1
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    optimizeMeshForGPU: 1
+    keepQuads: 0
+    weldVertices: 1
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+  importAnimation: 0
+  copyAvatar: 0
+  humanDescription:
+    serializedVersion: 2
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    rootMotionBoneName: 
+    rootMotionBoneRotation: {x: 0, y: 0, z: 0, w: 1}
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  animationType: 0
+  humanoidOversampling: 1
+  additionalBone: 0
+  userData: Import settings done
+  assetBundleName: 
+  assetBundleVariant: 

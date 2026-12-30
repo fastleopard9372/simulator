@@ -46,6 +46,11 @@ public static class LicensedModelPreviewGenerator
                     material.SetTexture("_BumpMap", normal);
                     material.EnableKeyword("_NORMALMAP");
                 }
+                Texture2D mask = AssetDatabase.LoadAssetAtPath<Texture2D>(folder + "Textures/metallic_smoothness.png");
+                if (mask != null) {
+                    material.SetTexture("_MetallicGlossMap", mask);
+                    material.EnableKeyword("_METALLICGLOSSMAP");
+                }
                 AssetDatabase.CreateAsset(material, materialPath);
             }
             GameObject root = new GameObject(name + " visual preview");

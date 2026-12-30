@@ -31,28 +31,16 @@ public static class UAVProjectSetup
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
         PlayerSettings.Android.targetDevice = AndroidTargetDevice.ARMv7;
         QualitySettings.vSyncCount = 0;
-        if (!File.Exists(MenuPath)) GenerateMainMenu();
-        if (!File.Exists(TestPath)) GenerateTestScene();
         List<EditorBuildSettingsScene> scenes = new List<EditorBuildSettingsScene>();
-        scenes.Add(new EditorBuildSettingsScene(MenuPath, true));
-        scenes.Add(new EditorBuildSettingsScene(TestPath, true));
-        foreach (EditorBuildSettingsScene existing in EditorBuildSettings.scenes)
-            if (existing.path != MenuPath && existing.path != TestPath) scenes.Add(existing);
-        if (File.Exists(ControllerPath)) {
-            bool found = false;
-            foreach (EditorBuildSettingsScene existing in scenes)
-                if (existing.path == ControllerPath) found = true;
-            if (!found) scenes.Add(new EditorBuildSettingsScene(ControllerPath, true));
-        }
-        if (File.Exists(TouchPath)) {
-            bool foundTouch = false;
-            foreach (EditorBuildSettingsScene existing in scenes)
-                if (existing.path == TouchPath) foundTouch = true;
-            if (!foundTouch) scenes.Add(new EditorBuildSettingsScene(TouchPath, true));
-        }
+        string[] playable = { "Assets/Scenes/SimulatorHub.unity", "Assets/Scenes/ModernCity.unity",
+            "Assets/Scenes/CivilianAirport.unity", ControllerPath };
+        foreach (string path in playable) if (File.Exists(path)) scenes.Add(new EditorBuildSettingsScene(path, true));
+        // Scenes that were added by hand stay in the list.
+        foreach (EditorBuildSettingsScene added in EditorBuildSettings.scenes)
+            if (System.Array.IndexOf(playable, added.path) < 0 && File.Exists(added.path)) scenes.Add(added);
         EditorBuildSettings.scenes = scenes.ToArray();
         AssetDatabase.SaveAssets();
-        Debug.Log("UAV Simulator Phase 1 setup complete. Open Assets/Scenes/MainMenu.unity.");
+        Debug.Log("Simulator settings updated. Open Assets/Scenes/SimulatorHub.unity.");
     }
 
     [MenuItem("UAV Simulator/Generate Demo Scenes")]
@@ -70,62 +58,7 @@ public static class UAVProjectSetup
             Debug.Log("Controller Lab already exists; preserving it.");
             return;
         }
-        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        Camera camera = CreateCamera(new Vector3(0f, 5f, -12f));
-        camera.transform.LookAt(new Vector3(0f, 2f, 0f));
-        GameObject lightObject = new GameObject("Sun");
-        lightObject.AddComponent<Light>().type = LightType.Directional;
-        lightObject.transform.rotation = Quaternion.Euler(45f, -30f, 0f);
-        GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-        ground.transform.localScale = new Vector3(5f, 1f, 5f);
-        GameObject craft = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        craft.name = "Phase 2 input test craft";
-        craft.transform.position = new Vector3(0f, 2f, 0f);
-        craft.transform.localScale = new Vector3(1.2f, 0.25f, 1.5f);
-        craft.AddComponent<Rigidbody>().drag = 0.5f;
-        GameObject logic = new GameObject("Controller Lab Logic");
-        ControllerInputManager manager = logic.AddComponent<ControllerInputManager>();
-        logic.AddComponent<RuntimeConfiguration>();
-        craft.AddComponent<PhaseOneTestAircraft>().inputManager = manager;
-        PhaseTwoPanel panel = logic.AddComponent<PhaseTwoPanel>();
-        panel.inputManager = manager;
-        Canvas canvas = CreateCanvas();
-        CreateText(canvas.transform, "Controller Lab  |  Pair HC-05/HC-06 in Android settings first", 22, new Vector2(0f, 326f));
-        panel.statusText = CreateText(canvas.transform, "Status", 17, new Vector2(0f, 275f));
-        AddButton(canvas.transform, "Refresh paired", new Vector2(-470f, 215f), panel.RefreshDevices);
-        AddButton(canvas.transform, "Keyboard", new Vector2(-260f, 215f), panel.UseKeyboard);
-        AddButton(canvas.transform, "Disconnect", new Vector2(-50f, 215f), panel.Disconnect);
-        AddButton(canvas.transform, "Resume", new Vector2(160f, 215f), panel.Resume);
-        for (int i = 0; i < 6; i++) {
-            Button button = CreateButton(canvas.transform, "Select", new Vector2(-480f, 155f - i * 52f));
-            button.GetComponent<RectTransform>().sizeDelta = new Vector2(90f, 42f);
-            button.GetComponentInChildren<Text>().text = "Select";
-            UnityEventTools.AddIntPersistentListener(button.onClick, panel.SelectDevice, i);
-            panel.deviceTexts[i] = CreateText(canvas.transform, "", 16, new Vector2(-240f, 155f - i * 52f));
-            panel.deviceTexts[i].alignment = TextAnchor.MiddleLeft;
-            panel.deviceTexts[i].rectTransform.sizeDelta = new Vector2(350f, 42f);
-        }
-        for (int i = 0; i < 8; i++) {
-            panel.channelTexts[i] = CreateText(canvas.transform, "CH" + (i + 1), 17,
-                new Vector2(345f, 160f - i * 48f));
-            panel.channelTexts[i].rectTransform.sizeDelta = new Vector2(350f, 42f);
-        }
-        panel.calibrationText = CreateText(canvas.transform, "Calibration", 15, new Vector2(0f, -194f));
-        AddButton(canvas.transform, "Next CH", new Vector2(-510f, -245f), panel.NextChannel);
-        AddButton(canvas.transform, "Min", new Vector2(-340f, -245f), panel.CaptureMinimum);
-        AddButton(canvas.transform, "Center", new Vector2(-170f, -245f), panel.CaptureCenter);
-        AddButton(canvas.transform, "Max", new Vector2(0f, -245f), panel.CaptureMaximum);
-        AddButton(canvas.transform, "Map +", new Vector2(170f, -245f), panel.NextSource);
-        AddButton(canvas.transform, "Reverse", new Vector2(340f, -245f), panel.ToggleReverse);
-        AddButton(canvas.transform, "Mode 1/2", new Vector2(510f, -245f), panel.ToggleLayout);
-        AddButton(canvas.transform, "DZ -", new Vector2(-510f, -310f), panel.DecreaseDeadZone);
-        AddButton(canvas.transform, "DZ +", new Vector2(-340f, -310f), panel.IncreaseDeadZone);
-        AddButton(canvas.transform, "Sens -", new Vector2(-170f, -310f), panel.DecreaseSensitivity);
-        AddButton(canvas.transform, "Sens +", new Vector2(0f, -310f), panel.IncreaseSensitivity);
-        AddButton(canvas.transform, "Smooth -", new Vector2(170f, -310f), panel.DecreaseSmoothing);
-        AddButton(canvas.transform, "Smooth +", new Vector2(340f, -310f), panel.IncreaseSmoothing);
-        AddButton(canvas.transform, "Save", new Vector2(510f, -310f), panel.Save);
-        EditorSceneManager.SaveScene(SceneManager.GetActiveScene(), ControllerPath);
+        ControllerSetupBuilder.Create();
         AddControllerSceneToBuild();
     }
 

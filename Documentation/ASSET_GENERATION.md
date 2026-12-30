@@ -6,7 +6,9 @@ Phase 3 generates simplified prototype aircraft from Unity built-in cubes and cy
 
 ## Phase 4 procedural aircraft
 
-Blender was not found locally, so `Assets/Editor/AircraftAssetGenerator.cs` is the Unity 5.6 asset pipeline. Open the project in Unity 5.6.7f1, wait for compilation, then choose **UAV Simulator > Generate Aircraft Models**. **Generate Aircraft Prefabs** invokes the same repeatable pipeline; **Generate Textures** creates only the atlases and materials. Run **Validate Aircraft Assets** afterward and inspect each prefab in Scene view and Play Mode.
+The app now shows the Blender models described under "Aircraft models" below. This generator remains because it creates the prefabs with physics, collider and profile that the models are placed in.
+
+`Assets/Editor/AircraftAssetGenerator.cs` is the Unity 5.6 asset pipeline. Open the project in Unity 5.6.7f1, wait for compilation, then choose **UAV Simulator > Generate Aircraft Models**. **Generate Aircraft Prefabs** invokes the same repeatable pipeline; **Generate Textures** creates only the atlases and materials. Run **Validate Aircraft Assets** afterward and inspect each prefab in Scene view and Play Mode.
 
 The generator creates eight original hierarchies under `Assets/Prefabs`: D01 camera drone, D02 FPV racer, D03 inspection drone, D04 training drone, A01 survey aircraft, A02 twin-boom research aircraft, A03 flying wing, and A04 VTOL aircraft. Shared UV mesh assets are stored under `Assets/Models/GeneratedGeometry`. Each aircraft gets a 512 x 512 four-region atlas for albedo, normal, specular and emission under `Assets/Textures`, plus four built-in Standard specular materials and a transparent propeller blur material under `Assets/Materials`. Flight profiles are stored under `Assets/Resources/Profiles`.
 
@@ -23,11 +25,25 @@ The current A04 prefab has animated VTOL nacelles and lift propellers, but its f
 The city includes high-rise, commercial and residential blocks, roads, sidewalks, a bridge, parks, trees, rooftop pads and streetlights. The airport includes a runway, taxiway, markings, lights, hangars, control tower, parking apron and pads. The countryside includes hills, mountains, river, lake, fields, houses, trees, road and open landing area. The training center includes gates, pads, obstacles, checkpoints, practice runway and buildings. Ground and structural colliders are included. Water and painted road overlays use the underlying ground collider.
 
 Lighting uses one directional sun, ambient light, a procedural skybox when available, linear fog and emissive geometry. Day, sunset and night are runtime presets, so no daytime lightmap is baked into the night scene. Graphics presets vary shadows, anti-aliasing, LOD bias and fog range. The reported 30 FPS, draw-call, triangle and memory goals require profiling on the target Android device; the generator does not claim them.
-# Phase 6 runtime UI assets
+## Menus that build the app
 
-Run **UAV Simulator > Generate UI** after generating aircraft and environments. The command preserves an existing `SimulatorHub.unity`, copies missing aircraft prefabs into `Assets/Resources/Aircraft`, and adds the hub first in Build Settings. Run **Validate UI** to check the eight runtime prefab copies. Existing copies are never replaced automatically, so regenerate them manually in Unity if a source aircraft prefab changes.
+All of them keep existing files. Step-by-step instructions are in [HOW_TO_EDIT.md](../HOW_TO_EDIT.md).
 
-## Licensed model previews
+| UAV Simulator menu | Creates when missing |
+| --- | --- |
+| **Generate UI** | Aircraft models in the flight prefabs, `FlightHud.prefab`, `SimulatorHub.unity`, `ControllerLab.unity` |
+| **Set Up Aircraft Models** | Aircraft materials, and the model inside each prefab in `Assets/Resources/Aircraft` |
+| **Rebuild Selected Aircraft Model** | Replaces the model inside the selected prefab after a change in Blender |
+| **Apply Scenery Materials** | Surface materials, matching meshes, sky, landmarks and launch pads in City and Airport |
 
-Six downloaded FBX models with 2K textures are staged in `Assets/ThirdParty`. Choose **UAV Simulator > Generate Licensed Model Previews** to create or verify their separate material, visual prefab and Resources runtime copies. Existing preview prefabs and materials are skipped. The normal map texture import is configured by the command. During hub flights, Medium and High graphics use the camera drone, survey aircraft and VTOL visuals on their original physics bodies. Modern City replaces two procedural building renderers; Civilian Airport replaces three hangar renderers and the control tower renderer. The original colliders remain in use. Low graphics restores the original visuals. The downloaded aircraft meshes are single static meshes, so their propellers and control surfaces do not animate; their 19K triangle counts and 2K textures require Android profiling. License and source details are in `Documentation/ASSET_LICENSES.md`.
+### Aircraft models
 
+`Drone.blend`, `Survey.blend` and `VTOL.blend` in `Tools/AircraftModels` are the sources. `ExportToUnity.bat` writes the FBX files to `Assets/Models/Aircraft`. The aircraft have 17,420, 10,266 and 18,390 triangles and use one 2048 x 1024 paint texture and one normal map each. `Tools/AircraftModels/Paint` holds the paint as layered Photoshop files.
+
+### Scenery surfaces
+
+The textures in `Assets/ThirdParty/Surfaces` are at most 1024 x 1024. City facades use the small `Facade.shader`, which lights random windows at night. The sky with clouds is `Sky.shader`.
+
+### Detailed landmarks
+
+Two city buildings, three hangars and the control tower show downloaded models at Medium and High and simple shapes at Low. Their colliders do not change. **Generate Licensed Model Previews** creates the material and preview prefab of each downloaded model.
