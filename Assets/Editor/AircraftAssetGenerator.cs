@@ -82,13 +82,13 @@ public static class AircraftAssetGenerator
             GameObject root = new GameObject(Ids[i] + " " + Names[i]);
             Rigidbody body = root.AddComponent<Rigidbody>();
             body.mass = profile.mass;
-            body.drag = i < 4 ? 0.2f : 0f;
-            body.angularDrag = i < 4 ? 0.6f : 0.3f;
+            body.drag = 0f;                                      // the flight scripts work out the air resistance
+            body.angularDrag = 0.05f;
             BoxCollider collider = root.AddComponent<BoxCollider>();
             collider.size = i < 4 ? new Vector3(2.8f, 0.6f, 2.8f) :
                 new Vector3(i == 6 ? 3.5f : 2.2f, 0.65f, 3f);
-            SimulationAircraft simulation = i < 4 ? (SimulationAircraft)root.AddComponent<MultirotorSimulation>() :
-                (SimulationAircraft)root.AddComponent<FixedWingSimulation>();
+            SimulationAircraft simulation = i < 4 ? root.AddComponent<MultirotorSimulation>() :
+                i == 7 ? (SimulationAircraft)root.AddComponent<VtolSimulation>() : root.AddComponent<FixedWingSimulation>();
             simulation.profile = profile;
             AircraftVisualRig rig = root.AddComponent<AircraftVisualRig>();
             rig.aircraft = simulation;
@@ -178,11 +178,12 @@ public static class AircraftAssetGenerator
         profile.rollTorque = i == 1 ? 5f : 3f;
         profile.yawTorque = i < 4 ? 2f : 1.3f;
         profile.stabilityTorque = i == 1 ? 2f : i < 4 ? 4f : 1.5f;
-        profile.dragCoefficient = i < 4 ? 0.4f : 0.025f;
-        profile.liftCoefficient = i < 4 ? 0f : 0.09f;
+        profile.dragCoefficient = i < 4 ? 0.4f : 0.042f;
+        profile.liftCoefficient = i < 4 ? 0f : i == 7 ? 0.12f : 0.09f;
         profile.stallSpeed = i < 4 ? 0f : 8f;
         profile.maxLift = i < 4 ? 0f : 40f;
         profile.crashSpeed = i < 4 ? 7f : 10f;
+        if (i == 7) { profile.maxSpeed = 8f; profile.turnRate = 60f; profile.climbSpeed = 3f; profile.sinkSpeed = 2.5f; }
         AssetDatabase.CreateAsset(profile, path);
         return profile;
     }

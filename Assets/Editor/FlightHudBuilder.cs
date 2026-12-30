@@ -19,6 +19,8 @@ internal static class FlightHudBuilder
         FlightHud hud = root.AddComponent<FlightHud>();
         Horizon(hud);
         TouchControls(hud);
+        hud.leftDisplay = Display(hud.transform, "Left stick display", UiParts.BottomLeft, false);
+        hud.rightDisplay = Display(hud.transform, "Right stick display", UiParts.BottomRight, true);
         Compass(hud);
         Buttons(hud);
         Training(hud);
@@ -70,6 +72,35 @@ internal static class FlightHudBuilder
         return area.gameObject.AddComponent<VirtualStick>();
     }
 
+    // Stick with its keys around it. It shows what the pilot does with the keyboard or a real controller.
+    private static StickDisplay Display(Transform parent, string name, Vector2 corner, bool rightHand)
+    {
+        RectTransform area = UiParts.Area(parent, name, corner, 34f, 18f, 176f, 186f);
+        StickDisplay display = area.gameObject.AddComponent<StickDisplay>();
+        RectTransform gate = UiParts.Area(area, "Stick", UiParts.Bottom, 0f, 34f, 100f, 100f);
+        UiParts.Picture(gate, "circle", new Color(0.035f, 0.065f, 0.105f, 0.6f), false);
+        UiParts.Picture(UiParts.Fill(gate, "Ring"), "ring", new Color(1f, 1f, 1f, 0.45f), false);
+        UiParts.Picture(UiParts.Area(gate, "Horizontal line", UiParts.Centre, 0f, 0f, 76f, 1f), null, UiParts.LineColor, false);
+        UiParts.Picture(UiParts.Area(gate, "Vertical line", UiParts.Centre, 0f, 0f, 1f, 76f), null, UiParts.LineColor, false);
+        display.knob = UiParts.Area(gate, "Knob", UiParts.Centre, 0f, 0f, 34f, 34f);
+        UiParts.Picture(display.knob, "circle", UiParts.Orange, false);
+        display.caption = UiParts.WithShadow(UiParts.Label(area, "Caption", "", UiParts.Top, 0f, 0f, 176f, 18f, 15, TextAnchor.MiddleCenter, Color.white));
+        Vector2[] places = { new Vector2(0f, 64f), new Vector2(0f, -64f), new Vector2(-66f, 0f), new Vector2(66f, 0f) };
+        string[] names = { "W", "S", "A", "D" };
+        float[] turns = { -90f, 90f, 0f, 180f };                      // the arrow in the picture points left
+        for (int i = 0; i < 4; i++) {
+            RectTransform key = UiParts.Area(gate, "Key " + (i + 1), UiParts.Centre, places[i].x, places[i].y, 27f, 27f);
+            display.keys[i] = UiParts.Picture(key, "button", display.released, false);
+            display.letters[i] = UiParts.Label(key, "Letter", names[i], UiParts.Centre, 0f, 0f, 27f, 27f, 18, TextAnchor.MiddleCenter, Color.white).gameObject;
+            RectTransform arrow = UiParts.Area(key, "Arrow", UiParts.Centre, 0f, 0f, 15f, 15f);
+            UiParts.Picture(arrow, "left", Color.white, false);
+            arrow.localRotation = Quaternion.Euler(0f, 0f, turns[i]);
+            display.arrows[i] = arrow.gameObject;
+        }
+        display.SetUp(rightHand ? "PITCH / ROLL" : "THROTTLE / TURN", true, !rightHand);
+        return display;
+    }
+
     private static void Compass(FlightHud hud)
     {
         RectTransform panel = UiParts.Panel(hud.transform, "Compass", UiParts.Top, 0f, 16f, 380f, 46f);
@@ -92,7 +123,7 @@ internal static class FlightHudBuilder
         UiParts.Click(UiParts.IconButton(hud.transform, "Pause button", "pause", UiParts.TopLeft, 20f, 16f, 54f, 54f, 30f), hud.Pause);
         UiParts.Click(UiParts.IconButton(hud.transform, "Camera button", "camera", UiParts.TopLeft, 82f, 16f, 54f, 54f, 32f), hud.NextCamera);
         UiParts.Click(UiParts.IconButton(hud.transform, "Restart button", "restart", UiParts.TopLeft, 144f, 16f, 54f, 54f, 32f), hud.Restart);
-        UiParts.Click(UiParts.IconButton(hud.transform, "Map button", "map", UiParts.TopRight, 268f, 16f, 54f, 54f, 32f), hud.ToggleMap);
+        UiParts.Click(UiParts.IconButton(hud.transform, "Map button", "map", UiParts.TopRight, 308f, 16f, 54f, 54f, 32f), hud.ToggleMap);
     }
 
     private static void Training(FlightHud hud)
@@ -107,13 +138,13 @@ internal static class FlightHudBuilder
 
     private static void Coordinates(FlightHud hud)
     {
-        RectTransform panel = UiParts.Panel(hud.transform, "Coordinates", UiParts.TopRight, 20f, 16f, 240f, 54f);
+        RectTransform panel = UiParts.Panel(hud.transform, "Coordinates", UiParts.TopRight, 20f, 16f, 280f, 54f);
         UiParts.Label(panel, "Latitude caption", "LAT", UiParts.TopLeft, 16f, 4f, 50f, 24f, 17, TextAnchor.MiddleLeft, UiParts.Muted);
         UiParts.Label(panel, "Longitude caption", "LON", UiParts.TopLeft, 16f, 26f, 50f, 24f, 17, TextAnchor.MiddleLeft, UiParts.Muted);
         hud.latitude = UiParts.Label(panel, "Latitude", "0.000000 N", UiParts.TopRight, 16f, 4f, 170f, 24f, 21, TextAnchor.MiddleRight, Color.white);
         hud.longitude = UiParts.Label(panel, "Longitude", "0.000000 E", UiParts.TopRight, 16f, 26f, 170f, 24f, 21, TextAnchor.MiddleRight, Color.white);
 
-        RectTransform area = UiParts.Area(hud.transform, "Minimap", UiParts.TopRight, 20f, 80f, 240f, 240f);
+        RectTransform area = UiParts.Area(hud.transform, "Minimap", UiParts.TopRight, 20f, 80f, 280f, 280f);
         area.gameObject.AddComponent<Canvas>();                       // redraws alone, which is cheaper
         Minimap map = area.gameObject.AddComponent<Minimap>();
         hud.map = map;
@@ -122,20 +153,21 @@ internal static class FlightHudBuilder
         shape.gameObject.AddComponent<Mask>().showMaskGraphic = false;
         map.picture = UiParts.Fill(shape, "Picture").gameObject.AddComponent<RawImage>();
         map.picture.raycastTarget = false;
-        map.picture.color = new Color(0.66f, 0.71f, 0.76f);             // darker, so the grid stands out
+        map.picture.color = new Color(0.56f, 0.61f, 0.67f);             // darker, so the grid stands out
         map.grid = UiParts.Fill(shape, "Grid").gameObject.AddComponent<UiLines>();
         map.grid.raycastTarget = false;
-        map.latitudeLabels = new Text[5];
-        for (int i = 0; i < 5; i++) map.latitudeLabels[i] = GridLabel(shape, "Latitude " + (i + 1));
-        map.longitudeLabels = new Text[4];
-        for (int i = 0; i < 4; i++) map.longitudeLabels[i] = GridLabel(shape, "Longitude " + (i + 1));
+        map.latitudeLabels = new Text[6];
+        for (int i = 0; i < 6; i++) map.latitudeLabels[i] = GridLabel(shape, "Latitude " + (i + 1));
+        map.longitudeLabels = new Text[5];
+        for (int i = 0; i < 5; i++) map.longitudeLabels[i] = GridLabel(shape, "Longitude " + (i + 1));
         map.padIcon = UiParts.Area(shape, "Launch pad", UiParts.Centre, 0f, 0f, 24f, 24f);
         UiParts.Picture(map.padIcon, "helipad", UiParts.Orange, false);
         map.aircraftIcon = UiParts.Area(shape, "Aircraft", UiParts.Centre, 0f, 0f, 26f, 26f);
         UiParts.Picture(map.aircraftIcon, "aircraft", Color.white, false).gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.8f);
-        RectTransform strip = UiParts.Area(shape, "Top strip", UiParts.Top, 0f, 0f, 240f, 26f);
+        RectTransform strip = UiParts.Area(shape, "Top strip", UiParts.Top, 0f, 0f, 280f, 26f);
         UiParts.Picture(strip, null, new Color(0.035f, 0.065f, 0.105f, 0.8f), false);
         UiParts.Label(strip, "North", "N", UiParts.Centre, 0f, 0f, 30f, 26f, 21, TextAnchor.MiddleCenter, UiParts.Orange);
+        map.gridSize = UiParts.Label(strip, "Grid size", "", UiParts.Left, 12f, 0f, 90f, 26f, 18, TextAnchor.MiddleLeft, Color.white);
         UiParts.Picture(UiParts.Area(strip, "Launch pad sign", UiParts.Right, 72f, 0f, 18f, 18f), "helipad", UiParts.Orange, false);
         map.padDistance = UiParts.Label(strip, "Distance to pad", "0 m", UiParts.Right, 10f, 0f, 60f, 26f, 18, TextAnchor.MiddleRight, Color.white);
         UiParts.Picture(UiParts.Fill(area, "Frame"), "panel_line", new Color(1f, 1f, 1f, 0.35f), false);
@@ -152,7 +184,9 @@ internal static class FlightHudBuilder
     private static void Values(FlightHud hud)
     {
         RectTransform panel = UiParts.Panel(hud.transform, "Flight values", UiParts.Bottom, 0f, 14f, 700f, 72f);
-        hud.flightMode = Value(panel, "MODE", 0, null, 21);
+        hud.flightMode = Value(panel, "MODE", 0, null, 18);
+        Button mode = UiParts.Button(panel, "Mode button", UiParts.Left, 4f, 0f, 134f, 64f, Color.clear);        // touching the mode changes it
+        UiParts.Click(mode, hud.NextFlightMode);
         hud.speed = Value(panel, "SPEED", 1, "m/s", 30);
         hud.height = Value(panel, "HEIGHT", 2, "m", 30);
         hud.throttleValue = Value(panel, "THROTTLE", 3, null, 26);
@@ -200,9 +234,7 @@ internal static class FlightHudBuilder
         UiParts.Click(UiParts.TextButton(window, "RESUME", UiParts.TopLeft, 34f, 84f, 250f, 60f, 27, true), menu.Resume);
         UiParts.Click(UiParts.TextButton(window, "RESTART", UiParts.TopLeft, 34f, 154f, 250f, 54f, 24, false), menu.Restart);
         UiParts.Click(UiParts.TextButton(window, "EXIT TO MENU", UiParts.TopLeft, 34f, 218f, 250f, 54f, 24, false), menu.ExitToMenu);
-        Text keys = UiParts.Label(window, "Keyboard help", "UP / DOWN   throttle\nW / S   pitch      A / D   roll\nQ / E   turn        R   restart\n1  2  3   flight mode\nC   camera         Z / X   zoom\nM   map              ESC   pause",
-            UiParts.TopLeft, 34f, 296f, 256f, 150f, 18, TextAnchor.UpperLeft, UiParts.Muted);
-        menu.keyboardHelp = keys.gameObject;
+        menu.keyboardHelp = UiParts.Label(window, "Keyboard help", "", UiParts.TopLeft, 34f, 296f, 256f, 200f, 18, TextAnchor.UpperLeft, UiParts.Muted);
         menu.framesPerSecond = UiParts.Label(window, "Frames per second", "", UiParts.BottomLeft, 34f, 18f, 120f, 24f, 18, TextAnchor.MiddleLeft, UiParts.Muted);
         UiParts.Picture(UiParts.Area(window, "Line", UiParts.TopLeft, 314f, 30f, 1f, 560f), null, UiParts.LineColor, false);
 
@@ -215,21 +247,23 @@ internal static class FlightHudBuilder
         menu.device.fontSize = 17;
         menu.timeOfDay = UiParts.Selector(window, "Time of day", left, 148f, width, menu.ChangeTimeOfDay);
         menu.wind = UiParts.Selector(window, "Wind", left, 200f, width, menu.ChangeWind);
-        menu.settings = SettingsRows(window, left, 266f, width);
+        menu.settings = SettingsRows(window, left, 256f, width);
         area.gameObject.SetActive(false);
     }
 
     // The same settings are shown in the main menu and in the pause menu.
     public static SettingsPanel SettingsRows(Transform parent, float x, float y, float width)
     {
-        RectTransform area = UiParts.Area(parent, "Settings", UiParts.TopLeft, x, y, width, 330f);
+        RectTransform area = UiParts.Area(parent, "Settings", UiParts.TopLeft, x, y, width, 348f);
         SettingsPanel panel = area.gameObject.AddComponent<SettingsPanel>();
+        const float step = 50f;
         panel.graphics = UiParts.Selector(area, "Graphics", 0f, 0f, width, panel.ChangeGraphics);
-        panel.volume = UiParts.Selector(area, "Volume", 0f, 52f, width, panel.ChangeVolume);
-        panel.fieldOfView = UiParts.Selector(area, "Field of view", 0f, 104f, width, panel.ChangeFieldOfView);
-        panel.cameraDistance = UiParts.Selector(area, "Camera distance", 0f, 156f, width, panel.ChangeCameraDistance);
-        panel.cameraShake = UiParts.Selector(area, "Camera shake", 0f, 208f, width, panel.ChangeCameraShake);
-        panel.stickLayout = UiParts.Selector(area, "Touch sticks", 0f, 260f, width, panel.ChangeStickLayout);
+        panel.volume = UiParts.Selector(area, "Volume", 0f, step, width, panel.ChangeVolume);
+        panel.fieldOfView = UiParts.Selector(area, "Field of view", 0f, 2f * step, width, panel.ChangeFieldOfView);
+        panel.cameraDistance = UiParts.Selector(area, "Camera distance", 0f, 3f * step, width, panel.ChangeCameraDistance);
+        panel.cameraShake = UiParts.Selector(area, "Camera shake", 0f, 4f * step, width, panel.ChangeCameraShake);
+        panel.keyboard = UiParts.Selector(area, "Keyboard", 0f, 5f * step, width, panel.ChangeKeyboard);
+        panel.stickLayout = UiParts.Selector(area, "Touch sticks", 0f, 6f * step, width, panel.ChangeStickLayout);
         return panel;
     }
 }

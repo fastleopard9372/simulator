@@ -12,7 +12,7 @@
 - Added the `UAV1` eight-channel packet protocol, Unity bridge, sequence and timeout handling, signal-loss pause and guarded resume.
 - Added saved calibration for channel mapping, min/center/max, reversing, dead zone, sensitivity, smoothing and Mode 1/2.
 - Added non-overwriting Controller Lab and Touch Test scene generators with channel monitor, device selection, calibration controls and virtual sticks.
-- Added simulator-only Arduino firmware. PIC18F2550 and STM32 board-specific firmware remains open because pinouts and toolchains are unspecified.
+- Added simulator-only Arduino firmware. PIC18F2550 and STM32 firmware was added later; see the newest task at the end of this file.
 - Local Java compilation, seven Java packet cases, four C# packet cases and Java 7 bytecode inspection passed. Unity compilation, generated scenes, Android build, Bluetooth hardware and UI behavior remain untested.
 
 ## Phase 3: flight prototypes — implemented, awaiting Unity and device verification
@@ -61,7 +61,7 @@ Open the project in Unity 5.6.7f1 with Android build support, run **Validate Pro
 - The hub now names Low/Medium/High pixel presets and the flight HUD shows the active choice. Presets request 640 x 360, 960 x 540, or 1280 x 720 in player builds, and adjust texture mip level and anisotropic filtering in addition to the existing environment settings.
 - Documented a Unity Play Mode route through Simulator Hub using keyboard or touch without a Bluetooth device.
 - C# 6 syntax check passed for 45 files. Unity Play Mode, display resolution on Android, visual quality and FPS were not measured in this task.
-- Arduino simulator packet sender remains present. PIC-specific firmware requires the actual PIC board, oscillator and pin mapping; no PIC program is claimed complete.
+- Arduino simulator packet sender remains present. PIC and STM32 programs were added later; see the newest task at the end of this file.
 
 ## Git line-ending warning
 
@@ -105,4 +105,19 @@ Open the project in Unity 5.6.7f1 with Android build support, run **Validate Pro
 - **Backup:** `Backup/before_2026-12-31.zip` holds the previous version of every changed file.
 - **Git:** this version and all earlier uncommitted changes (the removed aircraft, scenes and textures listed above) are committed together on 2026-12-31.
 - **Tested** in isolated copies with Unity 5.6.5f1; details are in `Documentation/TEST_RESULTS.md`. Unity 5.6.7f1, an APK, frame rate on the phone, touch on a real screen and Bluetooth hardware remain untested.
-- **Open:** W and stick-up still pitch the Camera Drone backward. The VTOL Plane has no vertical takeoff. The downloaded CameraDrone, SurveyDrone and VtolDrone files and `Assets/Resources/VisualUpgrades` are unused but still in the project. No scene has checkpoints, so those two exercises are not offered.
+- **Open:** the pitch direction and the missing vertical takeoff of the VTOL Plane are solved in the next task. The downloaded CameraDrone, SurveyDrone and VtolDrone files and `Assets/Resources/VisualUpgrades` are unused but still in the project. No scene has checkpoints, so those two exercises are not offered.
+
+## Latest task: real controls, effects, realistic aircraft, finer map grid and all controller programs (2026-12-31)
+
+- **Controls:** the sticks work like those of a real remote control. Forward is forward. A drone with released sticks brakes, holds its place and keeps its height, also in wind. The VTOL Plane takes off vertically and changes to forward flight. Aeroplanes have an autopilot for height and clean turns. Three flight modes each; see `README.md`.
+- **Keys:** the left hand (W A S D) climbs and turns, the right hand (arrow keys) moves. **Settings > Keyboard** swaps the two. Both sticks are shown on the screen.
+- **Belly camera:** works like a gimbal. Its picture stays level, and T and G tilt it from straight ahead to straight down.
+- **Real controller:** buttons act at once instead of being smoothed, and the measured centre of the throttle stick is used.
+- **Effects:** dust under the propellers, wheel smoke, crash smoke, vibration, camera shake, propeller blades that turn into a blurred disc, flashing lights, and new sound files.
+- **Aircraft:** all three models and their paint were made again with panel gaps, screws, rivets, warning texts, bare metal, carbon, dirt and scratches. They mirror the ground and buildings around them.
+- **Map:** a thin grid line every 0.0001 degrees (11 m) and bold lines with coordinates.
+- **Controller programs:** complete programs for Arduino, PIC18F2550 and STM32F103C8 in `Firmware`, with ready `.hex` files for the PIC and the STM32. The earlier Arduino program could not work: it ended every line with a character that the simulator refuses, and it sent more than twice as much as 9600 baud can carry.
+- **Tested** in isolated copies with Unity 5.6.5f1 and with chip simulators; details are in `Documentation/TEST_RESULTS.md`.
+- **Not tested:** Unity 5.6.7f1, an APK, frame rate on the phone, touch on a real screen, the real boards and Bluetooth modules, Microchip XC8, STM32CubeIDE, Keil and Photoshop.
+- **Earlier version:** git commit `d19fa03` holds every changed file as it was before this task.
+- **Open:** the downloaded CameraDrone, SurveyDrone and VtolDrone files and `Assets/Resources/VisualUpgrades` are unused but still in the project. No scene has checkpoints, so those two exercises are not offered.

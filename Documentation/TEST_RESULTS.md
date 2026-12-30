@@ -56,7 +56,7 @@ No functional or performance acceptance criterion is marked passed without execu
 | C# 6 syntax after graphics changes | Passed | `dotnet run --project Tools/Validation/SourceSyntax.csproj -- Assets`: 45 files, zero errors. |
 | Device-free keyboard or touch Play Mode | Not tested | Documented procedure; no interactive Unity Play Mode run in this task. |
 | Low/Medium/High player resolution and FPS | Not tested | Requires player build and target hardware for performance claims. |
-| PIC firmware | Blocked on board details | PIC model, oscillator, pinout and toolchain must be specified. |
+| PIC firmware | Done later | See the last section. |
 
 ## Licensed models task
 
@@ -89,7 +89,7 @@ No functional or performance acceptance criterion is marked passed without execu
 | Updated hub choices and aircraft visuals in Play Mode | Not tested | Requires interactive Unity Play Mode. |
 | Downloaded aircraft propeller rotation | Passed in 5.6.5f1 Play Mode | Isolated run in City and Airport: 4/4, 1/1 and 5/5 propellers rotated at 60% throttle, none at zero throttle. 5.6.7f1 and Android untested. |
 | City spawn with no input | Failed, fixed in the next task | All three aircraft fell from 12 m and crashed after 1.5-1.8 s. Flights now start on a launch pad. |
-| Camera Drone pitch direction | Failed | Full positive pitch (W / stick-up) raised the nose and moved the drone backward. Not fixed. |
+| Camera Drone pitch direction | Failed, fixed on 2026-12-31 | Full positive pitch (W / stick-up) raised the nose and moved the drone backward. See the last section. |
 
 ## New aircraft, surfaces, launch pads, coordinates and interface (2026-12-31)
 
@@ -112,5 +112,50 @@ All rows: Unity 5.6.5f1 in isolated copies on a Windows PC. Flights were flown b
 | Menus keep hand edits | Passed | Edited material, prefab, flight screen, texture size and launch pad position survived a second run; it changed 0 files. |
 | Blender and Photoshop sources | Passed, except Photoshop | Edited and new models reached Unity through `ExportToUnity.bat`. The PSD files were read by two other programs, not opened in Photoshop. |
 | Steps for a new aircraft, location and checkpoints | Passed | The copied aircraft flew in the copied scene and completed two checkpoints. |
-| Camera Drone pitch direction | Failed | W and stick-up still move it backward. Not changed. |
+| Camera Drone pitch direction | Failed, fixed in the next section | W and stick-up moved it backward. |
 | Unity 5.6.7f1, APK, phone frame rate, real touch screen, Bluetooth | Not tested | Not available on this PC. |
+
+## Real controls, effects, aircraft and controller programs (2026-12-31)
+
+### Simulator
+
+All rows: Unity 5.6.5f1 in isolated copies on a Windows PC. Flights were flown by a test script in Play Mode.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| First opening of a copy of this project with its own Library | Passed | No compiler, shader or import errors. **Validate Project** passed. |
+| C# 6 syntax | Passed | 71 files, 0 errors. |
+| Start, takeoff, height hold and moving parts | Passed | Three aircraft in both locations. After the stick is released the height changes by at most 0.01 m in 2 s. Every propeller, control surface and gimbal moved. |
+| Camera Drone handling | Passed | Climbs 3.8 m/s, flies 9.9 m/s forward with the stick forward, stops within 13.4 m, turns 89 degrees per second, holds its place in wind. |
+| Survey Plane handling | Passed | Lifts off after 30 m, banks 46 degrees and keeps its height, does not fall out of the air with the throttle closed. |
+| VTOL Plane handling | Passed | Lifts off vertically, reaches forward flight in 7 s and hovers again after 9 s. Lands 0.1 m from the centre of the pad. |
+| Landing | Passed | Landing exercise and runway landing completed without a crash. Drone motors stop after landing. |
+| Crash and restart | Passed | Crash, tipped over, left the area and battery empty are detected. After a restart the motors wait for the throttle stick. |
+| Gimbal camera | Passed | Level within 0.01 degrees at 47 degrees of bank; tilts from 0 to 90 degrees; no jump during a full roll and a full loop. |
+| Calibration | Passed | Buttons act with the first packet. A throttle that rests at 545 of 1000 gives exactly 50 %. |
+| Effects | Passed | Dust, touchdown smoke, crash smoke and propeller discs appeared; pictures inspected at Medium and High. |
+| Reflections | Passed | Low, Medium and High, day and night. No dark frame at any change. |
+| Interface | Passed | Menu, settings, map, touch ARM, pause, resume, crash message, restart and exit; 0 errors. Pictures inspected at 1280 x 720, 1600 x 720 and 1024 x 768. |
+| Menus keep hand edits | Passed | Edited material, prefab, flight screen, texture size and launch pad position survived; the second run changed 0 files. |
+| Steps for a new aircraft and location | Passed | The copied aircraft flew in the copied scene. |
+| Blender export | Passed | `ExportToUnity.bat` ran 15 times in a row with complete reports. The result equals the models in the project. |
+| Photoshop files | Passed, except Photoshop | Read by another program; the picture differs from the PNG by at most 2 of 255. Not opened in Photoshop. |
+| Unity 5.6.7f1, APK, phone frame rate, real touch screen, Bluetooth | Not tested | Not available on this PC. |
+
+### Controller programs
+
+Each program was built without warnings and ran in a simulator of its chip with moving sticks and switches. Every packet then went through both packet readers of the app, Java and C#.
+
+| Board and speed | Result | Packets per second | Refused packets | Largest stick error |
+| --- | --- | ---: | ---: | ---: |
+| Arduino, 9600 baud | Passed | 16.6 | 0 | 0.1 % |
+| Arduino, 57600 baud | Passed | 50.0 | 0 | 0.1 % |
+| PIC18F2550, 9600 baud, no crystal | Passed | 16.7 | 0 | 0.0 % |
+| PIC18F2550, 57600 baud, with crystal | Passed | 50.1 | 0 | 0.0 % |
+| PIC18F2550, 57600 baud, no crystal | Passed | 50.1 | 0 | 0.0 % |
+| STM32F103, 9600 baud | Passed | 16.7 | 0 | 0.1 % |
+| STM32F103, 57600 baud | Passed | 50.0 | 0 | 0.1 % |
+| STM32F103, 9600 baud, crystal broken | Passed | 16.5 | 0 | 0.1 % |
+| Earlier Arduino program, for comparison | Failed | | all 86 | |
+
+Compilers used: avr-gcc, SDCC and arm-none-eabi-gcc. Real chips, Bluetooth modules, Microchip XC8, STM32CubeIDE and Keil were not tested.

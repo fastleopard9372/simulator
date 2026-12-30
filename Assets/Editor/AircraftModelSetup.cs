@@ -68,10 +68,13 @@ public static class AircraftModelSetup
     {
         foreach (string craft in ModelNames) {
             if (!File.Exists(Textures + craft + "_Paint.png")) continue;      // it uses the paint of another aircraft
-            Painted(craft + " Shell", craft, new Color(0.84f, 0.85f, 0.86f), 0.62f);
-            Painted(craft + " Frame", craft, new Color(0.15f, 0.16f, 0.18f), 0.48f);
-            Painted(craft + " Accent", craft, new Color(1f, 0.42f, 0.06f), 0.58f);
+            // Dark parts are already dark in the picture, so their colour here is light.
+            Painted(craft + " Shell", craft, craft == "Drone" ? new Color(0.72f, 0.73f, 0.725f) : craft == "Survey" ? new Color(0.86f, 0.87f, 0.87f) : new Color(0.80f, 0.81f, 0.82f));
+            Painted(craft + " Frame", craft, new Color(0.60f, 0.61f, 0.64f));
+            Painted(craft + " Accent", craft, craft == "Survey" ? new Color(0.95f, 0.25f, 0.08f) : new Color(1f, 0.42f, 0.08f));
+            Painted(craft + " Details", craft, Color.white);               // metal, carbon, rubber, propellers
         }
+        // Carbon, metal and rubber are spare materials for parts that you add in Blender.
         Plain("Aircraft Carbon", new Color(0.50f, 0.51f, 0.53f), 0f, 0.62f, "Aircraft_Carbon.png");
         Plain("Aircraft Metal", new Color(0.60f, 0.62f, 0.65f), 0.9f, 0.72f, null);
         Plain("Aircraft Glass", new Color(0.03f, 0.04f, 0.055f), 0.25f, 0.93f, null);
@@ -87,14 +90,20 @@ public static class AircraftModelSetup
         }
     }
 
-    // Shell, frame and accent share one paint texture; the colour in the Inspector tints it.
-    private static void Painted(string name, string craft, Color colour, float smoothness)
+    // All painted materials of an aircraft share three pictures: colour, fine relief, and surface
+    // (red = metal, green = shadow in corners, alpha = smoothness). The colour in the Inspector tints them.
+    private static void Painted(string name, string craft, Color colour)
     {
         if (!Missing(name)) return;
-        Material material = Standard(colour, 0f, smoothness);
+        Material material = Standard(colour, 0f, 0.5f);
         material.mainTexture = Texture(craft + "_Paint.png");
         material.SetTexture("_BumpMap", Texture(craft + "_Paint_normal.png"));
         material.EnableKeyword("_NORMALMAP");
+        Texture2D surface = Texture(craft + "_Paint_surface.png");
+        material.SetTexture("_MetallicGlossMap", surface);
+        material.EnableKeyword("_METALLICGLOSSMAP");
+        material.SetFloat("_GlossMapScale", 1f);
+        material.SetTexture("_OcclusionMap", surface);
         Save(material, name);
     }
 
@@ -147,6 +156,13 @@ public static class AircraftModelSetup
             importer.alphaIsTransparency = file.Contains("Blur"); importer.anisoLevel = 4;
             importer.wrapMode = file.Contains("Carbon") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             importer.maxTextureSize = 2048; importer.mipmapEnabled = true;
+            bool surface = file.Contains("_surface");
+            if (surface) importer.sRGBTexture = false;
+            if (surface || file.Contains("_normal")) {                     // saves memory on the phone
+                TextureImporterPlatformSettings phone = new TextureImporterPlatformSettings();
+                phone.name = "Android"; phone.overridden = true; phone.maxTextureSize = 1024;
+                importer.SetPlatformTextureSettings(phone);
+            }
             importer.SaveAndReimport();
         }
     }
@@ -163,7 +179,7 @@ public static class AircraftModelSetup
         importer.materialSearch = ModelImporterMaterialSearch.Everywhere;
         importer.importAnimation = false;
         importer.animationType = ModelImporterAnimationType.None;
-        importer.isReadable = false;
+        importer.isReadable = materialNames;                       // the size of the propellers is measured
         importer.importNormals = ModelImporterNormals.Import;
         importer.importTangents = ModelImporterTangents.CalculateMikk;
         importer.SaveAndReimport();
@@ -205,16 +221,15 @@ public static class AircraftModelSetup
         Animator animator = visual.GetComponent<Animator>();
         if (animator != null) Object.DestroyImmediate(animator);
         foreach (Renderer renderer in visual.GetComponentsInChildren<Renderer>()) AssignMaterials(renderer);
-        AircraftVisualRig rig = craft.GetComponent<AircraftVisualRig>();
-        foreach (Transform part in visual.GetComponentsInChildren<Transform>()) AddMotion(part, rig);
-
         // Stand the model on the bottom of the physics collider.
         BoxCollider body = craft.GetComponent<BoxCollider>();
         float lowest = float.MaxValue;
         foreach (Renderer renderer in visual.GetComponentsInChildren<Renderer>()) lowest = Mathf.Min(lowest, renderer.bounds.min.y);
         visual.transform.localPosition += Vector3.up * (body.center.y - body.size.y * 0.5f - lowest);
+        AircraftVisualRig rig = craft.GetComponent<AircraftVisualRig>();
+        foreach (Transform part in visual.GetComponentsInChildren<Transform>()) AddMotion(part, rig);
         AddCameraPoints(craft.transform, visual);
-        if (rig.aircraft is FixedWingSimulation && body.sharedMaterial == null) body.sharedMaterial = Wheels();
+        if (!(rig.aircraft is MultirotorSimulation) && body.sharedMaterial == null) body.sharedMaterial = Wheels();
         PrefabUtility.ReplacePrefab(craft, prefab, ReplacePrefabOptions.ReplaceNameBased);
         Object.DestroyImmediate(craft);
         ConfigureModel(modelPath, false);
@@ -242,7 +257,8 @@ public static class AircraftModelSetup
     {
         Vector3 nose = new Vector3(0f, 0.22f, 0f), belly = new Vector3(0f, -0.2f, 0f);
         foreach (Renderer part in visual.GetComponentsInChildren<Renderer>()) {
-            if (part.name == "Body" || part.name == "Propeller Nose") nose.z = Mathf.Max(nose.z, part.bounds.max.z + 0.1f);
+            if (part.name == "Body") nose.z = Mathf.Max(nose.z, part.bounds.max.z + 0.1f);
+            if (part.name == "Propeller Nose") nose.z = Mathf.Max(nose.z, part.bounds.max.z + 0.3f);      // clear of the spinner
             if (part.name == "Camera") belly = new Vector3(0f, part.bounds.min.y - 0.03f, part.bounds.center.z);
         }
         AddPoint(craft, "FPV view", nose, 0f);
@@ -286,7 +302,29 @@ public static class AircraftModelSetup
         else if (name == "Elevator") Motion(part, rig, AircraftMotion.Elevator, Vector3.right, 1f, 20f, 0f);
         else if (name.StartsWith("Rudder")) Motion(part, rig, AircraftMotion.Rudder, Vector3.up, -1f, 22f, 0f);
         else if (name == "Camera") Motion(part, rig, AircraftMotion.Gimbal, Vector3.right, 1f, 40f, 0f);
-        else if (name.StartsWith("Light")) Motion(part, rig, AircraftMotion.NavigationLight, Vector3.up, 1f, 0f, 0f);
+        else if (name.StartsWith("Strobe")) {
+            Motion(part, rig, AircraftMotion.Strobe, Vector3.up, 1f, 0f, 0f).blinkPhase = name.EndsWith("Bottom") ? 0.6f : 0f;
+            AddGlow(part, 0.9f);
+        }
+        else if (name.StartsWith("Light")) {
+            Motion(part, rig, AircraftMotion.NavigationLight, Vector3.up, 1f, 0f, 0f);
+            AddGlow(part, 0.32f);
+        }
+    }
+
+    // Soft shine around a lamp. Its colour is that of the lamp: material "Light Red" uses "Glow Red".
+    private static void AddGlow(Transform lamp, float size)
+    {
+        string colour = lamp.GetComponent<Renderer>().sharedMaterial.name.Replace("Light ", "");
+        GameObject glow = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        glow.name = "Glow";
+        Object.DestroyImmediate(glow.GetComponent<Collider>());
+        glow.transform.SetParent(lamp, false);
+        glow.transform.localScale = Vector3.one * size;
+        MeshRenderer renderer = glow.GetComponent<MeshRenderer>();
+        renderer.sharedMaterial = EffectsBuilder.Glow("Glow " + colour, colour == "Red" ? new Color(1f, 0.16f, 0.10f) : colour == "Green" ? new Color(0.12f, 1f, 0.35f) : Color.white);
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
     }
 
     private static AircraftMovingPart Motion(Transform part, AircraftVisualRig rig, AircraftMotion motion, Vector3 axis, float direction, float maxAngle, float speed)
@@ -300,7 +338,9 @@ public static class AircraftModelSetup
     // A faint disc that fades in when the propeller spins fast.
     private static void AddBlur(Transform propeller, AircraftVisualRig rig, Vector3 axis)
     {
-        float radius = propeller.GetComponent<MeshFilter>().sharedMesh.bounds.extents.magnitude;
+        float radius = 0f;
+        foreach (Vector3 point in propeller.GetComponent<MeshFilter>().sharedMesh.vertices)
+            radius = Mathf.Max(radius, Vector3.ProjectOnPlane(point, axis).magnitude);
         GameObject disc = GameObject.CreatePrimitive(PrimitiveType.Quad);
         disc.name = propeller.name + " blur";
         Object.DestroyImmediate(disc.GetComponent<Collider>());

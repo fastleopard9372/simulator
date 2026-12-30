@@ -21,7 +21,9 @@ namespace UAVSimulator.InputSystem
             this.calibration = calibration;
         }
 
-        public void ResetThrottle() { }
+        public void SetThrottleCentred(bool centred) { }
+        public void Restart() { }
+        public void NextMode() { }
 
         public SimulatorChannels Read()
         {

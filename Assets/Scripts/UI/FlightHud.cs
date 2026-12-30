@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UAVSimulator.Aircraft;
 using UAVSimulator.Core;
 using UAVSimulator.FlightPhysics;
 using UAVSimulator.InputSystem;
@@ -44,6 +45,10 @@ namespace UAVSimulator.UI
         public Image armButton;
         public Text armText, leftStickLabel, rightStickLabel;
 
+        [Header("Stick display for keyboard and real controller")]
+        public StickDisplay leftDisplay;
+        public StickDisplay rightDisplay;
+
         public PauseMenu pauseMenu;
 
         [Header("Colours")]
@@ -54,6 +59,7 @@ namespace UAVSimulator.UI
         private SimulatorSession session;
         private float nextText, noticeEnds;
         private bool completedShown;
+        private TrainingFlightMode shownMode;
 
         public void Bind(SimulatorSession owner, Texture2D mapPicture, Rect mapArea)
         {
@@ -69,6 +75,7 @@ namespace UAVSimulator.UI
         public void Pause() { session.TogglePause(); }
         public void Restart() { session.Restart(); }
         public void NextCamera() { session.NextCamera(); }
+        public void NextFlightMode() { session.Controls.NextMode(); session.PlayClick(); }
         public void ToggleArm() { session.Controllers.ToggleTouchArm(); session.PlayClick(); }
         public void StopButton() { if (session.Controls.AwaitingSafeResume) session.Resume(); else session.Restart(); }
 
@@ -97,12 +104,22 @@ namespace UAVSimulator.UI
             if (touchControls.activeSelf) {
                 leftKnob.anchoredPosition = leftStick.Value * 58f;
                 rightKnob.anchoredPosition = rightStick.Value * 58f;
-            }
+            } else ShowSticks();
             if (Time.unscaledTime < nextText) return;
             nextText = Time.unscaledTime + 0.1f;
             ShowValues();
             ShowTraining();
             ShowMessages();
+        }
+
+        private bool ThrottleIsLeft { get { return session.Controls.ProviderName == "Keyboard" || SimulatorSettings.StickLayout == 2; } }
+
+        private void ShowSticks()
+        {
+            SimulatorChannels c = session.Controls.Channels;
+            float throttle = c.throttle * 2f - 1f;
+            leftDisplay.Show(c.yaw, ThrottleIsLeft ? throttle : c.pitch);
+            rightDisplay.Show(c.roll, ThrottleIsLeft ? c.pitch : throttle);
         }
 
         // Draws the line over the real horizon in the first-person picture.
@@ -126,7 +143,8 @@ namespace UAVSimulator.UI
             float throttle = session.Controls.Channels.throttle;
             speed.text = aircraft.Airspeed.ToString("F1");
             height.text = aircraft.Height.ToString("F1");
-            flightMode.text = aircraft.Mode.ToString().ToUpper();
+            flightMode.text = aircraft.ModeName;
+            if (aircraft.Mode != shownMode) { shownMode = aircraft.Mode; ShowNotice(aircraft.ModeName); }
             throttleValue.text = Mathf.RoundToInt(throttle * 100f) + "%";
             throttleBar.fillAmount = throttle;
             batteryValue.text = Mathf.CeilToInt(aircraft.Battery01 * 100f) + "%";
@@ -141,6 +159,11 @@ namespace UAVSimulator.UI
             armButton.color = controllers.TouchArmed ? good : normal;
             leftStickLabel.text = leftStick.holdVertical ? "THROTTLE / TURN" : "PITCH / TURN";
             rightStickLabel.text = rightStick.holdVertical ? "THROTTLE / ROLL" : "PITCH / ROLL";
+            bool showDisplay = !controllers.UsesTouch && !session.Paused, keyboard = session.Controls.ProviderName == "Keyboard";
+            leftDisplay.gameObject.SetActive(showDisplay);
+            rightDisplay.gameObject.SetActive(showDisplay);
+            leftDisplay.SetUp(ThrottleIsLeft ? "THROTTLE / TURN" : "PITCH / TURN", keyboard, SimulatorSettings.WasdIsLeftStick);
+            rightDisplay.SetUp(ThrottleIsLeft ? "PITCH / ROLL" : "THROTTLE / ROLL", keyboard, !SimulatorSettings.WasdIsLeftStick);
         }
 
         private void ShowTraining()

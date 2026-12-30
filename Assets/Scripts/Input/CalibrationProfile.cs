@@ -63,24 +63,22 @@ namespace UAVSimulator.InputSystem
             SimulatorChannels channels = new SimulatorChannels();
             if (raw == null || raw.Length < 8) return channels;
             for (int i = 0; i < 8; i++) {
-                int source = sourceChannel[i];
-                int low = minimum[i];
-                int mid = center[i];
-                int high = maximum[i];
+                int source = sourceChannel[i], low = minimum[i], mid = center[i], high = maximum[i];
+                // The throttle and the switches run from 0 to 1, the other sticks from -1 to 1.
+                bool lever = i == 2 || i >= 4;
+                if (lever && (mid <= low || mid >= high)) mid = (low + high) / 2;       // their centre need not be measured
                 if (source < 0 || source > 7 || low < 0 || high > 1000 || low >= mid || mid >= high) continue;
-                float value;
-                if (i == 2 || i >= 4) value = Mathf.Clamp01((raw[source] - low) / (float)(high - low));
-                else value = raw[source] >= mid ? (raw[source] - mid) / (float)(high - mid) :
-                    (raw[source] - mid) / (float)(mid - low);
-                if (reversed[i]) value = i == 2 || i >= 4 ? 1f - value : -value;
-                if (i < 4 && i != 2) {
+                float value = (raw[source] - mid) / (float)(raw[source] >= mid ? high - mid : mid - low);
+                if (reversed[i]) value = -value;
+                if (lever) value = Mathf.Clamp01(value * 0.5f + 0.5f);
+                else {
                     float magnitude = Mathf.Abs(value);
                     value = magnitude <= deadZone ? 0f : Mathf.Sign(value) * (magnitude - deadZone) / (1f - deadZone);
                     value = Mathf.Clamp(value * sensitivity, -1f, 1f);
                 }
-                if (!initialized) filtered[i] = value;
-                else filtered[i] = Mathf.Lerp(filtered[i], value,
-                    smoothing <= 0f ? 1f : 1f - Mathf.Exp(-deltaTime / smoothing));
+                // Only sticks are smoothed. A short press of a button would get lost.
+                if (!initialized || i >= 4 || smoothing <= 0f) filtered[i] = value;
+                else filtered[i] = Mathf.Lerp(filtered[i], value, 1f - Mathf.Exp(-deltaTime / smoothing));
                 channels.Set(i, filtered[i]);
             }
             initialized = true;

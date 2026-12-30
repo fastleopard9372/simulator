@@ -10,15 +10,15 @@ namespace UAVSimulator.UI
     {
         [Tooltip("Metres from one side of the map to the other.")]
         public float metresAcross = 220f;
-        [Tooltip("Smallest distance between two grid lines, in metres.")]
-        public float gridSpacing = 50f;
-        public Color gridColor = new Color(1f, 1f, 1f, 0.6f);
-        public float gridWidth = 1.5f;
+        [Tooltip("Smallest distance between two thin grid lines, in metres. Smaller numbers give more lines.")]
+        public float gridSpacing = 10f;
+        public Color gridColor = new Color(1f, 1f, 1f, 0.26f), mainGridColor = new Color(1f, 1f, 1f, 0.8f);
+        public float gridWidth = 1f, mainGridWidth = 1.6f;
         public RawImage picture;
         public UiLines grid;
         public RectTransform aircraftIcon, padIcon;
         public Text[] latitudeLabels = new Text[0], longitudeLabels = new Text[0];
-        public Text padDistance;
+        public Text padDistance, gridSize;
         private GeoReference geo;
         private Rect area;
         private Vector3 pad;
@@ -51,32 +51,49 @@ namespace UAVSimulator.UI
             DrawGrid(position, size, scale);
         }
 
+        // Thin lines, and a main line with its coordinate at every fifth or tenth of them.
         private void DrawGrid(Vector3 position, float size, float scale)
         {
             float half = size * 0.5f, reach = metresAcross * 0.5f;
             grid.Clear();
             double step = GeoReference.GridStep(gridSpacing / geo.MetresPerLatitude);
-            int decimals = Decimals(step), used = 0;
+            int every = MainLine(step, geo.MetresPerLatitude * scale), decimals = Decimals(step * every), used = 0;
+            if (gridSize != null) gridSize.text = "Grid " + (step * geo.MetresPerLatitude).ToString("F0") + " m";
             for (double line = Math.Ceiling(geo.Latitude(position.z - reach) / step); ; line++) {
                 double value = line * step;
                 float y = (geo.North(value) - position.z) * scale;
                 if (y > half || value > 90.0) break;
-                grid.Add(new Vector2(-half, y), new Vector2(half, y), gridWidth, gridColor);
-                if (used < latitudeLabels.Length && y > -half + 26f && y < half - 42f)
+                bool main = line % every == 0.0;
+                AddLine(new Vector2(-half, y), new Vector2(half, y), main);
+                if (main && used < latitudeLabels.Length && y > -half + 26f && y < half - 42f)
                     Place(latitudeLabels[used++], new Vector2(-half + 3f, y + 1f), value, decimals);
             }
             for (; used < latitudeLabels.Length; used++) latitudeLabels[used].enabled = false;
 
-            step = GeoReference.GridStep(gridSpacing * 1.4f / geo.MetresPerLongitude);      // wider, so the numbers fit side by side
-            decimals = Decimals(step); used = 0;
+            step = GeoReference.GridStep(gridSpacing / geo.MetresPerLongitude);
+            every = MainLine(step, geo.MetresPerLongitude * scale); decimals = Decimals(step * every); used = 0;
             for (double line = Math.Ceiling(geo.Longitude(position.x - reach) / step); ; line++) {
                 float x = (geo.East(line * step) - position.x) * scale;
                 if (x > half) break;
-                grid.Add(new Vector2(x, -half), new Vector2(x, half), gridWidth, gridColor);
-                if (used < longitudeLabels.Length && x > -half + 4f && x < half - 62f)
+                bool main = line % every == 0.0;
+                AddLine(new Vector2(x, -half), new Vector2(x, half), main);
+                if (main && used < longitudeLabels.Length && x > -half + 4f && x < half - 62f)
                     Place(longitudeLabels[used++], new Vector2(x + 3f, -half + 2f), GeoReference.Wrap(line * step), decimals);
             }
             for (; used < longitudeLabels.Length; used++) longitudeLabels[used].enabled = false;
+        }
+
+        // Main lines are far enough apart for the numbers between them.
+        private static int MainLine(double step, double pixelsPerDegree)
+        {
+            int every = 5;
+            while (every * step * pixelsPerDegree < 64.0 && every < 40) every *= 2;
+            return every;
+        }
+
+        private void AddLine(Vector2 from, Vector2 to, bool main)
+        {
+            grid.Add(from, to, main ? mainGridWidth : gridWidth, main ? mainGridColor : gridColor);
         }
 
         private static int Decimals(double step) { return Mathf.Clamp(-(int)Math.Floor(Math.Log10(step) + 1e-6), 0, 8); }

@@ -12,7 +12,7 @@ namespace UAVSimulator.UI
         [Tooltip("Shown only while the RC controller is selected.")]
         public GameObject deviceRow;
         [Tooltip("List of keys, shown only while the keyboard is selected.")]
-        public GameObject keyboardHelp;
+        public Text keyboardHelp;
         [HideInInspector] public SimulatorSession session;
         private float nextRefresh;
 
@@ -30,7 +30,10 @@ namespace UAVSimulator.UI
             ControllerSwitch controllers = session.Controllers;
             controller.text = controllers.Name;
             deviceRow.SetActive(controllers.Selected == ControllerType.Bluetooth);
-            keyboardHelp.SetActive(controllers.Selected == ControllerType.Keyboard);
+            keyboardHelp.gameObject.SetActive(controllers.Selected == ControllerType.Keyboard);
+            keyboardHelp.text = (SimulatorSettings.WasdIsLeftStick ? "W / S   up, down\nA / D   turn\nARROWS   move\n" :
+                "W A S D   move\nUP / DOWN   up, down\nLEFT / RIGHT   turn\n") +
+                "1  2  3   flight mode\nC   camera      Z / X   zoom\nT / G   tilt the belly camera\nM   map            R   restart\nESC   pause";
             device.text = controllers.Device;
             if (session.Weather != null) {
                 timeOfDay.text = session.Weather.phase.ToString();

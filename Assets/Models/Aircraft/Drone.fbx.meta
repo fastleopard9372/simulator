@@ -1,6 +1,6 @@
 fileFormatVersion: 2
 guid: 1f0ff5ed025ba7648935d7c4d29ee244
-timeCreated: 1798656031
+timeCreated: 1798662896
 licenseType: Free
 ModelImporter:
   serializedVersion: 19
@@ -18,6 +18,8 @@ ModelImporter:
     100020: Propeller Front Right
     100022: Propeller Rear Left
     100024: Propeller Rear Right
+    100026: Strobe Bottom
+    100028: Strobe Top
     400000: Body
     400002: Camera
     400004: //RootNode
@@ -31,6 +33,8 @@ ModelImporter:
     400020: Propeller Front Right
     400022: Propeller Rear Left
     400024: Propeller Rear Right
+    400026: Strobe Bottom
+    400028: Strobe Top
     2300000: Body
     2300002: Camera
     2300004: Frame
@@ -43,6 +47,8 @@ ModelImporter:
     2300018: Propeller Front Right
     2300020: Propeller Rear Left
     2300022: Propeller Rear Right
+    2300024: Strobe Bottom
+    2300026: Strobe Top
     3300000: Body
     3300002: Camera
     3300004: Frame
@@ -55,6 +61,8 @@ ModelImporter:
     3300018: Propeller Front Right
     3300020: Propeller Rear Left
     3300022: Propeller Rear Right
+    3300024: Strobe Bottom
+    3300026: Strobe Top
     4300000: Body
     4300002: Camera
     4300004: Frame
@@ -67,6 +75,8 @@ ModelImporter:
     4300018: Propeller Front Right
     4300020: Propeller Rear Left
     4300022: Propeller Rear Right
+    4300024: Strobe Bottom
+    4300026: Strobe Top
   materials:
     importMaterials: 0
     materialName: 1

@@ -4,12 +4,15 @@ using UAVSimulator.InputSystem;
 
 namespace UAVSimulator.AnimationSystem
 {
+    // Tells the moving parts of an aircraft what the flight simulation is doing.
     public sealed class AircraftVisualRig : MonoBehaviour
     {
         public SimulationAircraft aircraft;
         public ControllerInputManager inputManager;
-        [Tooltip("Propeller speed shown without a pilot, 0 to 1. Used in the menu.")]
+        [Tooltip("Propeller power shown without a pilot, 0 to 1. Used in the menu.")]
         public float idleMotor;
+
+        private Transform eye;
 
         private void Awake()
         {
@@ -18,10 +21,22 @@ namespace UAVSimulator.AnimationSystem
             if (aircraft != null && aircraft.inputManager == null) aircraft.inputManager = inputManager;
         }
 
+        private bool Flying { get { return aircraft != null && aircraft.enabled; } }
         public SimulatorChannels Channels {
             get { return inputManager == null ? new SimulatorChannels() : inputManager.Channels; }
         }
-        public float Motor { get { return aircraft == null ? idleMotor : Mathf.Max(idleMotor, aircraft.Motor01); } }
-        public float Battery { get { return aircraft == null ? 1f : aircraft.Battery01; } }
+        public float Motor { get { return Flying ? aircraft.Motor01 : idleMotor; } }
+        public float Battery { get { return Flying ? aircraft.Battery01 : 1f; } }
+        // The camera that looks at the aircraft, for the lights and the propeller discs.
+        public Transform Eye {
+            get {
+                if (eye == null && Camera.main != null) eye = Camera.main.transform;
+                return eye;
+            }
+        }
+        // Elevator, rudder and ailerons, -1 to 1.
+        public Vector3 Surfaces { get { return Flying ? aircraft.Surfaces : Vector3.zero; } }
+        // place: position of the propeller on the aircraft. upright: it lifts instead of pulling or pushing.
+        public float PropellerPower(Vector3 place, bool upright) { return Flying ? aircraft.PropellerPower(place, upright) : idleMotor; }
     }
 }

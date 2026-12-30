@@ -15,7 +15,10 @@ public static class SimulatorProjectValidation
     };
     private static readonly string[] RequiredAssets = {
         "Assets/Resources/UI/FlightHud.prefab", "Assets/Textures/UI/GameUi.png",
-        "Assets/Fonts/Rajdhani-SemiBold.ttf", "Assets/Materials/Environment/Surfaces/Sky.mat"
+        "Assets/Fonts/Rajdhani-SemiBold.ttf", "Assets/Materials/Environment/Surfaces/Sky.mat",
+        "Assets/Resources/Effects/FlightEffects.prefab", "Assets/Resources/Audio/Rotors.wav", "Assets/Resources/Audio/Engine.wav",
+        "Assets/Resources/Audio/Wind.wav", "Assets/Resources/Audio/Impact.wav", "Assets/Resources/Audio/Click.wav",
+        "Assets/Resources/Audio/Warning.wav", "Assets/Resources/Audio/Ready.wav"
     };
 
     [MenuItem("UAV Simulator/Validate Project")]

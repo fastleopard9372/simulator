@@ -1,6 +1,6 @@
 fileFormatVersion: 2
 guid: 33c3feec0e8c8f54e95f7b2f184a9872
-timeCreated: 1798656032
+timeCreated: 1798662898
 licenseType: Free
 ModelImporter:
   serializedVersion: 19
@@ -22,6 +22,8 @@ ModelImporter:
     100028: Rudder Left
     100030: Rudder Right
     100032: //RootNode
+    100034: Strobe Bottom
+    100036: Strobe Top
     400000: Aileron Left
     400002: Aileron Right
     400004: Body
@@ -39,6 +41,8 @@ ModelImporter:
     400028: Rudder Left
     400030: Rudder Right
     400032: //RootNode
+    400034: Strobe Bottom
+    400036: Strobe Top
     2300000: Aileron Left
     2300002: Aileron Right
     2300004: Body
@@ -55,6 +59,8 @@ ModelImporter:
     2300026: Propeller Tail
     2300028: Rudder Left
     2300030: Rudder Right
+    2300032: Strobe Bottom
+    2300034: Strobe Top
     3300000: Aileron Left
     3300002: Aileron Right
     3300004: Body
@@ -71,6 +77,8 @@ ModelImporter:
     3300026: Propeller Tail
     3300028: Rudder Left
     3300030: Rudder Right
+    3300032: Strobe Bottom
+    3300034: Strobe Top
     4300000: Aileron Left
     4300002: Aileron Right
     4300004: Body
@@ -87,6 +95,8 @@ ModelImporter:
     4300026: Propeller Tail
     4300028: Rudder Left
     4300030: Rudder Right
+    4300032: Strobe Bottom
+    4300034: Strobe Top
   materials:
     importMaterials: 0
     materialName: 1

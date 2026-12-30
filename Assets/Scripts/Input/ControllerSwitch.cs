@@ -32,12 +32,12 @@ namespace UAVSimulator.InputSystem
             get { return Selected == ControllerType.Keyboard ? "Keyboard" : Selected == ControllerType.Touch ? "Touch sticks" : "RC controller"; }
         }
 
-        // What the pilot has to do to start the motors with the active controller.
+        // How to raise the throttle with the active controller. A sentence that can be continued.
         public string ThrottleHelp {
             get {
-                if (input.ProviderName == "Keyboard") return "Hold UP ARROW to raise the throttle";
-                if (input.ProviderName == "Bluetooth") return "Switch ARM on and raise the throttle";
-                return touch.armed ? "Push the throttle stick up" : "Press ARM, then push the throttle stick up";
+                if (input.ProviderName == "Keyboard") return input.WasdIsLeftStick ? "Hold W" : "Hold UP ARROW";
+                if (input.ProviderName == "Bluetooth") return "Switch ARM on and push the throttle stick up";
+                return (touch.armed ? "Push the " : "Press ARM, then push the ") + (touch.Layout == 2 ? "left" : "right") + " stick up";
             }
         }
 

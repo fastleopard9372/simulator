@@ -7,6 +7,8 @@ namespace UAVSimulator.InputSystem
         private readonly VirtualStick left;
         private readonly VirtualStick right;
         private readonly CalibrationProfile calibration;
+        private bool centred;
+        private float mode;
         public bool armed;
         public int Layout { get { return calibration.layout; } }
 
@@ -17,13 +19,25 @@ namespace UAVSimulator.InputSystem
             this.calibration = calibration;
             SetLayout(calibration.layout);
         }
-        public void SetLayout(int mode)
+
+        // 2: throttle on the left stick. 1: throttle on the right stick.
+        public void SetLayout(int layout)
         {
-            calibration.layout = mode == 1 ? 1 : 2;
-            left.SetThrottle(calibration.layout == 2);
-            right.SetThrottle(calibration.layout == 1);
+            calibration.layout = layout == 1 ? 1 : 2;
+            left.SetThrottle(calibration.layout == 2, centred);
+            right.SetThrottle(calibration.layout == 1, centred);
         }
-        public void ResetThrottle() { SetLayout(calibration.layout); }
+
+        public void SetThrottleCentred(bool value)
+        {
+            if (centred == value) return;
+            centred = value;
+            left.SetCentred(value);
+            right.SetCentred(value);
+        }
+
+        public void Restart() { mode = 0f; SetLayout(calibration.layout); }
+        public void NextMode() { mode = mode < 0.4f ? 0.6f : mode < 0.8f ? 1f : 0f; }
 
         public SimulatorChannels Read()
         {
@@ -33,6 +47,7 @@ namespace UAVSimulator.InputSystem
             c.pitch = calibration.layout == 1 ? left.Value.y : right.Value.y;
             c.throttle = Mathf.Clamp01((calibration.layout == 1 ? right.Value.y : left.Value.y) * 0.5f + 0.5f);
             c.arm = armed ? 1f : 0f;
+            c.mode = mode;
             return c;
         }
     }

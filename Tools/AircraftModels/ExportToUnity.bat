@@ -25,6 +25,11 @@ pause
 exit /b %FAILED%
 
 :export
-"%BLENDER%" -b "%~1" --python-exit-code 1 --python "%~dp0export_fbx.py" 2>&1 | findstr /b /c:"EXPORTED" /c:"  " /c:"ERROR" /c:"Error" /c:"Traceback"
-if not exist "%~dp0..\..\Assets\Models\Aircraft\%~n1.fbx" set FAILED=1
+rem Blender writes into a file first, because lines get lost when its text goes straight to findstr.
+set "REPORT=%~dp0ExportToUnity.log"
+"%BLENDER%" -b "%~1" --python-exit-code 1 --python "%~dp0export_fbx.py" > "%REPORT%" 2>&1
+if errorlevel 1 set FAILED=1
+findstr /r /c:"^EXPORTED" /c:"^  " /c:"Error" /c:"ERROR" /c:"^Traceback" "%REPORT%"
+if errorlevel 1 set FAILED=1
+del "%REPORT%"
 exit /b

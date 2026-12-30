@@ -8,7 +8,7 @@ namespace UAVSimulator.UI
     // The arrow buttons call the Change functions with -1 or 1.
     public sealed class SettingsPanel : MonoBehaviour
     {
-        public Text graphics, volume, fieldOfView, cameraDistance, cameraShake, stickLayout;
+        public Text graphics, volume, fieldOfView, cameraDistance, cameraShake, keyboard, stickLayout;
         public event Action Changed;
 
         private void OnEnable() { Refresh(); }
@@ -19,6 +19,7 @@ namespace UAVSimulator.UI
         public void ChangeCameraDistance(int step) { SimulatorSettings.SetFollowDistance(SimulatorSettings.FollowDistance + step); Done(); }
         public void ChangeCameraShake(int step) { SimulatorSettings.SetShake(!SimulatorSettings.Shake); Done(); }
 
+        public void ChangeKeyboard(int step) { SimulatorSettings.SetWasdIsLeftStick(!SimulatorSettings.WasdIsLeftStick); Done(); }
         public void ChangeStickLayout(int step) { SimulatorSettings.SetStickLayout(3 - SimulatorSettings.StickLayout); Done(); }
 
         private void Done()
@@ -34,6 +35,7 @@ namespace UAVSimulator.UI
             fieldOfView.text = SimulatorSettings.FieldOfView.ToString("F0") + " deg";
             cameraDistance.text = SimulatorSettings.FollowDistance.ToString("F0") + " m";
             cameraShake.text = SimulatorSettings.Shake ? "On" : "Off";
+            keyboard.text = SimulatorSettings.WasdIsLeftStick ? "Like a remote control" : "W A S D move";
             stickLayout.text = SimulatorSettings.StickLayout == 2 ? "Throttle left" : "Throttle right";
         }
     }

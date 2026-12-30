@@ -29,7 +29,7 @@ bpy.ops.export_scene.fbx(filepath=target, use_selection=True, object_types={"MES
     mesh_smooth_type="FACE", use_mesh_modifiers=True, add_leaf_bones=False, bake_anim=False, path_mode="STRIP")
 
 # Unity finds moving parts by these words, so report what it will find.
-moving = ("Propeller", "Aileron Left", "Aileron Right", "Elevator", "Rudder", "Camera", "Light")
+moving = ("Propeller", "Aileron Left", "Aileron Right", "Elevator", "Rudder", "Camera", "Light", "Strobe")
 names = sorted(part.name for part in parts)
 triangles = sum(len(p.vertices) - 2 for part in parts for p in part.data.polygons)
 print("EXPORTED " + target)

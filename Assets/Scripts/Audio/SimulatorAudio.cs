@@ -4,71 +4,80 @@ using UAVSimulator.UI;
 
 namespace UAVSimulator.AudioSystem
 {
+    // Motor, wind and signal sounds. The files are in Assets/Resources/Audio: a file with the same name replaces a sound.
     public sealed class SimulatorAudio : MonoBehaviour
     {
-        public SimulationAircraft aircraft;
-        private AudioSource motor, wind, ambience, effect;
-        private AudioClip motorClip, windClip, ambienceClip, toneClip, impactClip;
-        private bool crashed;
-        private void Awake()
+        private SimulationAircraft aircraft;
+        private AudioSource rotors, engine, wind, signal, impact;
+        private AudioClip click, warning, ready;
+        private int impacts;
+
+        public void Begin(SimulationAircraft craft)
         {
-            motorClip = Tone("Original motor", 120f, 0.25f, 0.8f);
-            windClip = Noise("Original wind", 0.35f, 1.5f);
-            ambienceClip = Tone("Original ambience", 45f, 0.04f, 1.2f);
-            toneClip = Tone("Original UI tone", 640f, 0.22f, 0.12f);
-            impactClip = Noise("Original impact", 0.55f, 0.25f);
-            motor = Source(motorClip, true); wind = Source(windClip, true);
-            ambience = Source(ambienceClip, true); effect = Source(toneClip, false);
-            motor.Play(); wind.Play(); ambience.Play();
+            aircraft = craft;
+            impacts = craft.Impacts;
+            rotors = Loop("Rotors", craft.gameObject);          // on the aircraft, so it gets quieter with distance
+            engine = Loop("Engine", craft.gameObject);
+            wind = Loop("Wind", gameObject);
+            impact = craft.gameObject.AddComponent<AudioSource>();
+            signal = gameObject.AddComponent<AudioSource>();
+            impact.clip = Clip("Impact");
+            impact.playOnAwake = signal.playOnAwake = false;
+            click = Clip("Click"); warning = Clip("Warning"); ready = Clip("Ready");
         }
-        private AudioSource Source(AudioClip clip, bool loop)
+
+        private static AudioClip Clip(string name)
         {
-            AudioSource source = gameObject.AddComponent<AudioSource>();
-            source.clip = clip; source.loop = loop; source.playOnAwake = false;
+            AudioClip clip = Resources.Load<AudioClip>("Audio/" + name);
+            if (clip == null) Debug.LogWarning("Missing sound: Assets/Resources/Audio/" + name);
+            return clip;
+        }
+
+        private static AudioSource Loop(string name, GameObject owner)
+        {
+            AudioSource source = owner.AddComponent<AudioSource>();
+            source.clip = Clip(name);
+            source.loop = true;
+            source.playOnAwake = false;
+            source.volume = 0f;
+            source.spatialBlend = owner.GetComponent<SimulationAircraft>() != null ? 1f : 0f;
+            source.minDistance = 7f;
+            source.dopplerLevel = 0.6f;
+            source.Play();
             return source;
         }
-        private static AudioClip Tone(string name, float frequency, float level, float seconds)
-        {
-            const int rate = 11025;
-            int count = Mathf.Max(1, Mathf.RoundToInt(seconds * rate));
-            float[] data = new float[count];
-            for (int i = 0; i < count; i++) {
-                float envelope = Mathf.Min(1f, i / (rate * 0.015f)) * Mathf.Min(1f, (count - i) / (rate * 0.02f));
-                data[i] = Mathf.Sin(i * frequency * 6.283185f / rate) * level * envelope;
-            }
-            AudioClip clip = AudioClip.Create(name, count, 1, rate, false);
-            clip.SetData(data, 0); return clip;
-        }
-        private static AudioClip Noise(string name, float level, float seconds)
-        {
-            const int rate = 11025;
-            int count = Mathf.Max(1, Mathf.RoundToInt(seconds * rate));
-            float[] data = new float[count];
-            System.Random random = new System.Random(471);
-            float previous = 0f;
-            for (int i = 0; i < count; i++) {
-                previous = previous * 0.92f + ((float)random.NextDouble() * 2f - 1f) * 0.08f;
-                data[i] = previous * level * Mathf.Min(1f, (count - i) / (rate * 0.04f));
-            }
-            AudioClip clip = AudioClip.Create(name, count, 1, rate, false);
-            clip.SetData(data, 0); return clip;
-        }
+
         private void Update()
         {
+            if (aircraft == null) return;
             float volume = SimulatorSettings.Volume;
-            if (aircraft != null) {
-                motor.pitch = 0.7f + aircraft.Motor01 * 1.3f;
-                motor.volume = volume * aircraft.Motor01 * 0.65f;
-                wind.volume = volume * Mathf.Clamp01(aircraft.Airspeed / 20f) * 0.35f;
-                if (aircraft.Crashed && !crashed) PlayImpact();
-                crashed = aircraft.Crashed;
+            Motor(rotors, aircraft.LiftPower, volume, 0.62f, 0.75f);
+            Motor(engine, aircraft.EnginePower, volume, 0.6f, 0.8f);
+            float air = Mathf.Clamp01(aircraft.Airspeed / 25f);
+            wind.volume = Mathf.MoveTowards(wind.volume, volume * air * 0.6f, Time.unscaledDeltaTime);
+            wind.pitch = 0.75f + air * 0.6f;
+            if (aircraft.Impacts != impacts) {
+                impacts = aircraft.Impacts;
+                float strength = Mathf.Clamp01(aircraft.LastImpact / 6f);
+                if (strength > 0.05f) { impact.pitch = 1.3f - strength * 0.4f; impact.volume = volume * strength; impact.Play(); }
             }
-            ambience.volume = volume * 0.1f;
         }
-        public void PlayUi() { effect.clip = toneClip; effect.pitch = 1f; effect.volume = SimulatorSettings.Volume * 0.35f; effect.Play(); }
-        public void PlayConnection() { PlayUi(); }
-        public void PlayWarning() { effect.clip = toneClip; effect.pitch = 0.55f; effect.volume = SimulatorSettings.Volume * 0.55f; effect.Play(); }
-        public void PlayImpact() { effect.clip = impactClip; effect.pitch = 1f; effect.volume = SimulatorSettings.Volume * 0.8f; effect.Play(); }
-        private void OnDestroy() { Destroy(motorClip); Destroy(windClip); Destroy(ambienceClip); Destroy(toneClip); Destroy(impactClip); }
+
+        // Pitch and loudness follow the power, with the short delay of a real motor.
+        private static void Motor(AudioSource source, float power, float volume, float slowest, float range)
+        {
+            float step = Time.unscaledDeltaTime * 5f;
+            source.pitch = Mathf.MoveTowards(source.pitch, slowest + range * Mathf.Sqrt(power), step);
+            source.volume = Mathf.MoveTowards(source.volume, power <= 0f || Time.timeScale == 0f ? 0f : volume * (0.25f + 0.6f * power), step);
+        }
+
+        public void PlayUi() { Signal(click, 0.5f); }
+        public void PlayConnection() { Signal(ready, 0.6f); }
+        public void PlayWarning() { Signal(warning, 0.6f); }
+
+        private void Signal(AudioClip clip, float loudness)
+        {
+            if (signal != null && clip != null) signal.PlayOneShot(clip, SimulatorSettings.Volume * loudness);
+        }
     }
 }

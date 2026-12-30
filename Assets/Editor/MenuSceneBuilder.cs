@@ -27,9 +27,9 @@ internal static class MenuSceneBuilder
         hub.stand.position = new Vector3(0f, 0.16f, 0f);
         hub.stand.rotation = Quaternion.Euler(0f, 145f, 0f);
         hub.aircraft = new AircraftChoice[] {
-            Aircraft("Camera Drone", "Four propellers. Hovers on the spot and is the easiest aircraft to learn.", "D01_CameraDrone"),
-            Aircraft("Survey Plane", "Small aeroplane. Fast and light, and needs room to take off and land.", "A01_SurveyAircraft"),
-            Aircraft("VTOL Plane", "Larger aeroplane with lift propellers. Heavier and steadier in the air.", "A04_VtolAircraft")
+            Aircraft("Camera Drone", "Four propellers. Stops and hovers by itself when you let go. Best for learning.", "D01_CameraDrone"),
+            Aircraft("Survey Plane", "Small aeroplane. Rolls to take off, keeps its height by itself and flies wide turns.", "A01_SurveyAircraft"),
+            Aircraft("VTOL Plane", "Takes off straight up like a drone. Mode 2 switches to fast flight on its wings.", "A04_VtolAircraft")
         };
         Screen(hub);
         GameObject events = new GameObject("EventSystem");
@@ -156,7 +156,7 @@ internal static class MenuSceneBuilder
         Text label;
         hub.weight = Stat(panel, "WEIGHT", 20f, out label);
         hub.flightTime = Stat(panel, "FLIGHT TIME", 108f, out label);
-        hub.takeoffValue = Stat(panel, "HOVER THROTTLE", 206f, out hub.takeoffLabel);
+        hub.takeoffValue = Stat(panel, "TAKEOFF", 206f, out hub.takeoffLabel);
         UiParts.Click(UiParts.IconButton(screen, "Previous aircraft", "left", UiParts.TopLeft, 412f, 232f, 60f, 104f, 40f), hub.ChangeAircraft, -1);
         UiParts.Click(UiParts.IconButton(screen, "Next aircraft", "right", UiParts.TopRight, 40f, 232f, 60f, 104f, 40f), hub.ChangeAircraft, 1);
     }
@@ -252,7 +252,7 @@ internal static class MenuSceneBuilder
     {
         RectTransform area = UiParts.Fill(screen, "Settings window");
         UiParts.Picture(area, null, new Color(0.01f, 0.02f, 0.04f, 0.62f), true);
-        RectTransform window = UiParts.Panel(area, "Window", UiParts.Centre, 0f, 0f, 660f, 520f);
+        RectTransform window = UiParts.Panel(area, "Window", UiParts.Centre, 0f, 0f, 660f, 550f);
         window.GetComponent<Image>().color = new Color(0.035f, 0.065f, 0.105f, 0.97f);
         UiParts.Label(window, "Title", "SETTINGS", UiParts.TopLeft, 34f, 20f, 300f, 44f, 36, TextAnchor.MiddleLeft, Color.white);
         UiParts.Click(UiParts.IconButton(window, "Close", "close", UiParts.TopRight, 24f, 18f, 52f, 48f, 26f), hub.CloseSettings);

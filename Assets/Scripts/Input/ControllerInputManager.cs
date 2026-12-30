@@ -12,7 +12,17 @@ namespace UAVSimulator.InputSystem
         public BluetoothInputProvider BluetoothProvider { get; private set; }
         private IInputProvider provider;
         private float previousTimeScale = 1f;
-        private bool throttleHeld;
+        private bool throttleHeld, throttleCentred;
+
+        // Set by the aircraft: true while the middle of the throttle stick means "keep the height".
+        public bool ThrottleCentred {
+            get { return throttleCentred; }
+            set { throttleCentred = value; provider.SetThrottleCentred(value); }
+        }
+        // Which keys move the left stick: W A S D or the arrow keys. The others move the right stick.
+        public bool WasdIsLeftStick { get; private set; }
+        // Where the throttle stick rests, with a little room for a stick that does not return exactly.
+        private float ThrottleRest { get { return throttleCentred ? 0.56f : 0.06f; } }
 
         private void Awake()
         {
@@ -23,9 +33,9 @@ namespace UAVSimulator.InputSystem
         private void Update()
         {
             SimulatorChannels value = provider.Read();
-            // After a restart the motors wait until the throttle stick has been lowered once.
-            if (value.throttle < 0.05f) throttleHeld = false;
-            if (throttleHeld) value.throttle = 0f;
+            // After a restart the motors wait until the throttle stick has been back in its resting place.
+            if (value.throttle < ThrottleRest) throttleHeld = false;
+            if (throttleHeld) value.throttle = throttleCentred ? 0.5f : 0f;
             Channels = value;
             if (BluetoothProvider != null && provider == BluetoothProvider) {
                 if (!BluetoothProvider.HasSignal) {
@@ -46,6 +56,7 @@ namespace UAVSimulator.InputSystem
             if (nextProvider == null) return;
             if (Time.timeScale == 0f && AwaitingSafeResume) Time.timeScale = previousTimeScale;
             provider = nextProvider;
+            provider.SetThrottleCentred(throttleCentred);
             BluetoothProvider = nextProvider as BluetoothInputProvider;
             ProviderName = BluetoothProvider != null ? "Bluetooth" :
                 nextProvider is TouchInputProvider ? "Touch" : "Keyboard";
@@ -53,13 +64,27 @@ namespace UAVSimulator.InputSystem
             AwaitingSafeResume = false;
         }
 
-        public void ResetThrottle()
+        public void Restart()
         {
-            provider.ResetThrottle();
+            provider.Restart();
             throttleHeld = true;
         }
 
-        public void UseKeyboard() { SetProvider(new KeyboardInputProvider()); }
+        public void NextMode() { provider.NextMode(); }
+
+        public void UseKeyboard()
+        {
+            KeyboardInputProvider keyboard = new KeyboardInputProvider();
+            keyboard.wasdIsLeftStick = WasdIsLeftStick;
+            SetProvider(keyboard);
+        }
+
+        public void SetKeyboardLayout(bool wasdIsLeftStick)
+        {
+            WasdIsLeftStick = wasdIsLeftStick;
+            KeyboardInputProvider keyboard = provider as KeyboardInputProvider;
+            if (keyboard != null) keyboard.wasdIsLeftStick = wasdIsLeftStick;
+        }
 
         public void UseBluetooth(BluetoothSppClient client, CalibrationProfile calibration)
         {
@@ -70,7 +95,7 @@ namespace UAVSimulator.InputSystem
         {
             if (!AwaitingSafeResume || BluetoothProvider == null || !BluetoothProvider.HasSignal) return false;
             SimulatorChannels safeCheck = BluetoothProvider.calibration.Apply(BluetoothProvider.raw, 0f);
-            if (safeCheck.throttle > 0.05f || safeCheck.arm > 0.5f) return false;
+            if (safeCheck.throttle > ThrottleRest || safeCheck.arm > 0.5f) return false;
             SignalLost = false;
             AwaitingSafeResume = false;
             Time.timeScale = previousTimeScale;

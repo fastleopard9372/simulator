@@ -6,7 +6,10 @@ Phase 4 aircraft meshes and texture atlases, and Phase 5 environment meshes, tex
 
 ## Original work in this project
 
-- The Camera Drone, Survey Plane and VTOL Plane models, their paint, carbon and propeller textures (`Tools/AircraftModels`, `Assets/Models/Aircraft`, `Assets/Textures/Aircraft`).
+- The Camera Drone, Survey Plane and VTOL Plane models, their paint, carbon and propeller textures (`Tools/AircraftModels`, `Assets/Models/Aircraft`, `Assets/Textures/Aircraft`). The scratches and dirt in the paint come from the photographs listed under "Surface textures".
+- Smoke and glow pictures (`Assets/Textures/Effects`).
+- All sounds (`Assets/Resources/Audio`). They were calculated, not recorded.
+- The three controller programs (`Firmware`).
 - Interface icons and frames (`Assets/Textures/UI/GameUi.png`). `City.jpg` and `Airport.jpg` are screenshots of this project.
 - `Grass_macro`, `Runway_macro`, `Clouds` and all `_glow` textures in `Assets/ThirdParty/Surfaces`.
 
@@ -30,6 +33,8 @@ The other textures in `Assets/ThirdParty/Surfaces` were made from [ambientCG](ht
 | FacadeBrick, FacadeStone, FacadeTower | Facade018A/B, Facade019A/B, Facade022A/B |
 | FacadeOffice, FacadeGlass | Facade006, Facade001 |
 
+The aircraft paint in `Assets/Textures/Aircraft` and `Tools/AircraftModels/Paint` contains scratches, fingerprints and stains from these ambientCG materials: Scratches002, Scratches003, Fingerprints002, SurfaceImperfections015, Smear003 and PaintedMetal004. The lettering uses the font named above.
+
 ## Downloaded visual model library
 
 The following models were downloaded on 2026-12-30. Each source page states CC0 1.0. The FBX meshes and their 2048 x 2048 color and normal maps are in `Assets/ThirdParty`. AircraftHangar, CityBuilding and ControlTower are used in the scenes; their `metallic_smoothness.png` maps were made from the same downloads. **CameraDrone, SurveyDrone, VtolDrone and the copies in `Assets/Resources/VisualUpgrades` are no longer used by the app.**
@@ -47,5 +52,5 @@ The last two were downloaded as GLB and converted to FBX with Blender 5.3. Their
 
 ## Audio
 
-Phase 6 motor, wind, ambient, impact and UI sound effects are original waveforms generated in memory by `SimulatorAudio.cs`. No external audio files or licenses are used.
+All sound files are original work; see the top of this page. No external audio files or licenses are used.
 

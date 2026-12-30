@@ -2,10 +2,13 @@ using UnityEngine;
 
 namespace UAVSimulator.InputSystem
 {
+    // Stick positions as on a real transmitter. Sticks run from -1 to 1, the throttle and the switches from 0 to 1.
+    // pitch 1 = stick pushed forward (nose down), roll 1 = right, yaw 1 = turn right.
     public struct SimulatorChannels
     {
         public float roll, pitch, throttle, yaw;
-        public float arm, mode, camera, auxiliary;
+        public float arm, mode, camera, auxiliary;      // the last two are the camera and the restart button
+        public float cameraTilt;                        // -1 up to 1 down, only from the keyboard
 
         public float Get(int channel)
         {
@@ -31,7 +34,13 @@ namespace UAVSimulator.InputSystem
     public interface IInputProvider
     {
         SimulatorChannels Read();
-        // Called on restart. A real controller cannot be moved from here, so it does nothing there.
-        void ResetThrottle();
+
+        // The three functions below do nothing on a real controller, because it cannot be moved from here.
+
+        // centred: the middle of the throttle stick means "keep the height", and the stick springs back to it.
+        // Not centred: the stick stays where it was left, like an engine lever.
+        void SetThrottleCentred(bool centred);
+        void Restart();             // throttle and flight mode back to the start position
+        void NextMode();
     }
 }

@@ -44,7 +44,7 @@ namespace UAVSimulator.UI
         [Header("Aircraft on display")]
         public Transform stand;
         public float turnSpeed = 9f;
-        [Range(0f, 1f)] public float propellerSpeed = 0.3f;
+        [Range(0f, 1f)] public float propellerSpeed = 0.06f;
         public EnvironmentWeather weather;
 
         [Header("Aircraft texts")]
@@ -84,6 +84,7 @@ namespace UAVSimulator.UI
             latitude.text = SimulatorSettings.Latitude;
             longitude.text = SimulatorSettings.Longitude;
             coordinateMessage.text = CoordinateHelp;
+            SurroundingReflections.AddTo(stand.gameObject, weather);
             models = new GameObject[aircraft.Length];
             aircraftIndex = Mathf.Clamp(SimulatorSettings.LastAircraft, 0, aircraft.Length - 1);
             locationIndex = Mathf.Clamp(SimulatorSettings.LastLocation, 0, locations.Length - 1);
@@ -177,9 +178,8 @@ namespace UAVSimulator.UI
             FlightProfile profile = craft.profile;
             weight.text = profile.mass.ToString("0.0") + " kg";
             flightTime.text = Mathf.RoundToInt(profile.batterySeconds / 60f) + " min";
-            bool plane = craft is FixedWingSimulation;
-            takeoffLabel.text = plane ? "TAKEOFF SPEED" : "HOVER THROTTLE";
-            takeoffValue.text = plane ? profile.TakeoffSpeed.ToString("F0") + " m/s" : Mathf.RoundToInt(profile.HoverThrottle * 100f) + " %";
+            takeoffLabel.text = craft.NeedsRunway ? "TAKEOFF SPEED" : "TAKEOFF";
+            takeoffValue.text = craft.NeedsRunway ? profile.TakeoffSpeed.ToString("F0") + " m/s" : "Vertical";
         }
 
         private SimulationAircraft SelectedAircraft()
@@ -200,6 +200,7 @@ namespace UAVSimulator.UI
             body.interpolation = RigidbodyInterpolation.None;
             model.GetComponent<SimulationAircraft>().enabled = false;
             foreach (AircraftVisualRig rig in model.GetComponentsInChildren<AircraftVisualRig>()) rig.idleMotor = propellerSpeed;
+            SurroundingReflections.LeaveOut(model);
             return model;
         }
 
@@ -212,7 +213,7 @@ namespace UAVSimulator.UI
         // Offers only exercises that can be finished with the chosen aircraft and location.
         private void ListExercises(Exercise wanted)
         {
-            bool plane = SelectedAircraft() is FixedWingSimulation;
+            bool plane = SelectedAircraft() != null && SelectedAircraft().NeedsRunway;
             exercises.Clear();
             foreach (Exercise exercise in TrainingDirector.MenuOrder)
                 if (TrainingDirector.IsAvailable(exercise, plane, locations[locationIndex].hasRunway)) exercises.Add(exercise);

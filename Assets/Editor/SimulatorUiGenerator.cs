@@ -3,8 +3,8 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// Creates what is missing: aircraft models in the flight prefabs, the flight screen, the menu
-// scene and the controller setup scene.
+// Creates what is missing: aircraft models in the flight prefabs, dust and smoke, the flight screen,
+// the menu scene and the controller setup scene.
 // Files that already exist are kept, so everything can be edited by hand afterwards.
 public static class SimulatorUiGenerator
 {
@@ -14,6 +14,7 @@ public static class SimulatorUiGenerator
         if (!UnityEditorInternal.InternalEditorUtility.inBatchMode &&
             !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         AircraftModelSetup.Apply();
+        EffectsBuilder.CreateIfMissing();
         FlightHudBuilder.CreateIfMissing();
         MenuSceneBuilder.CreateIfMissing();
         ControllerSetupBuilder.CreateIfMissing();

@@ -33,7 +33,7 @@ namespace UAVSimulator.UI
         {
             if (Time.realtimeSinceStartup < nextUpdate) return;
             nextUpdate = Time.realtimeSinceStartup + 0.15f;
-            status.text = aircraft.profile.aircraftName + " | " + aircraft.Mode +
+            status.text = aircraft.profile.aircraftName + " | " + aircraft.ModeName +
                 " | Alt " + aircraft.Altitude.ToString("F1") + " m | Speed " + aircraft.Airspeed.ToString("F1") +
                 " m/s | Battery " + (aircraft.Battery01 * 100f).ToString("F0") + "% | " +
                 (aircraft.Crashed ? "CRASHED - RESET" : inputManager.AwaitingSafeResume ?

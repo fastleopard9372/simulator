@@ -9,7 +9,7 @@
 
 ## Test without a controller
 
-Open `Assets/Scenes/SimulatorHub.unity` and press Play. Choose an aircraft, a location and an exercise, type the launch pad position and press **START FLIGHT**. The flight starts on the launch pad with the keyboard; no Bluetooth connection is made. The keyboard arms the motors by itself: hold the Up arrow to raise the throttle. All keys are listed in [HOW_TO_EDIT.md](../HOW_TO_EDIT.md) and in the pause menu.
+Open `Assets/Scenes/SimulatorHub.unity` and press Play. Choose an aircraft, a location and an exercise, type the launch pad position and press **START FLIGHT**. The flight starts on the launch pad with the keyboard; no Bluetooth connection is made. The keyboard arms the motors by itself: hold W to take off. How to fly is described in [README.md](../README.md#how-to-fly); all keys are also in the pause menu.
 
 To test the touch sticks with a mouse, choose **Touch sticks** in the pause menu and press **ARM** on the flight screen. Controller Setup is only needed for Bluetooth hardware.
 

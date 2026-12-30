@@ -25,8 +25,25 @@ namespace UAVSimulator.Aircraft
         public float wingAngleEffect = 6f;
         public float dragCoefficient = 0.016f;
 
+        [Header("Limits with the stick at its end")]
+        [Tooltip("Drones: fastest flight with GPS hold, in m/s.")]
+        public float maxSpeed = 10f;
+        [Tooltip("Drones: strongest lean, in degrees.")]
+        public float maxTilt = 28f;
+        [Tooltip("Metres per second.")]
+        public float climbSpeed = 4f;
+        [Tooltip("Metres per second.")]
+        public float sinkSpeed = 3f;
+        [Tooltip("Drones: turning on the spot, in degrees per second.")]
+        public float turnRate = 90f;
+        [Tooltip("Aeroplanes: strongest bank in a turn, in degrees.")]
+        public float maxBank = 45f;
+        [Tooltip("VTOL: power of the lift propellers together, in newtons. 0 means twice the weight.")]
+        public float liftThrust = 0f;
+
         // Worked out from the numbers above for the menu and the takeoff hint.
-        public float HoverThrottle { get { return mass * 9.81f / Mathf.Max(0.1f, maxThrust); } }
-        public float TakeoffSpeed { get { return Mathf.Sqrt(mass * 9.81f / Mathf.Max(0.001f, liftCoefficient)); } }
+        public float Weight { get { return mass * 9.81f; } }
+        public float TakeoffSpeed { get { return Mathf.Sqrt(Weight / Mathf.Max(0.001f, liftCoefficient)); } }
+        public float LiftThrust { get { return liftThrust > 0f ? liftThrust : Weight * 2f; } }
     }
 }

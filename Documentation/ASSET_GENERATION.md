@@ -16,7 +16,7 @@ Each prefab has separate LOD0, LOD1 and LOD2 visual hierarchies, a root Rigidbod
 
 Generation skips existing texture, material, mesh, profile and prefab paths to preserve edits. Existing prefabs are not regenerated in place. Inspect and remove or rename an individual generated asset in Unity only if you intentionally want that asset regenerated. Do not delete manually modified assets without permission.
 
-The current A04 prefab has animated VTOL nacelles and lift propellers, but its flight component uses the existing fixed-wing prototype physics until a dedicated VTOL simulation is implemented. Runtime animation uses `AircraftMovingPart` for rotors, surfaces, gimbals, folding arms, landing gear, tilt and lights. These assets remain ungenerated and unverified until the Unity editor command is run.
+The A04 prefab uses `VtolSimulation`: it hovers on its lift propellers and flies forward on its wing. Runtime animation uses `AircraftMovingPart` for rotors, surfaces, gimbals, folding arms, landing gear, tilt and lights. These assets remain ungenerated and unverified until the Unity editor command is run.
 
 ## Phase 5 environments
 
@@ -31,14 +31,26 @@ All of them keep existing files. Step-by-step instructions are in [HOW_TO_EDIT.m
 
 | UAV Simulator menu | Creates when missing |
 | --- | --- |
-| **Generate UI** | Aircraft models in the flight prefabs, `FlightHud.prefab`, `SimulatorHub.unity`, `ControllerLab.unity` |
+| **Generate UI** | Aircraft models in the flight prefabs, `FlightEffects.prefab`, `FlightHud.prefab`, `SimulatorHub.unity`, `ControllerLab.unity` |
 | **Set Up Aircraft Models** | Aircraft materials, and the model inside each prefab in `Assets/Resources/Aircraft` |
 | **Rebuild Selected Aircraft Model** | Replaces the model inside the selected prefab after a change in Blender |
 | **Apply Scenery Materials** | Surface materials, matching meshes, sky, landmarks and launch pads in City and Airport |
 
 ### Aircraft models
 
-`Drone.blend`, `Survey.blend` and `VTOL.blend` in `Tools/AircraftModels` are the sources. `ExportToUnity.bat` writes the FBX files to `Assets/Models/Aircraft`. The aircraft have 17,420, 10,266 and 18,390 triangles and use one 2048 x 1024 paint texture and one normal map each. `Tools/AircraftModels/Paint` holds the paint as layered Photoshop files.
+`Drone.blend`, `Survey.blend` and `VTOL.blend` in `Tools/AircraftModels` are the sources. `ExportToUnity.bat` writes the FBX files to `Assets/Models/Aircraft`. `Tools/AircraftModels/Paint` holds the paint as layered Photoshop files.
+
+| Aircraft | Triangles | Wing span or width, m |
+| --- | ---: | ---: |
+| Camera Drone | 24,678 | 4.0 |
+| Survey Plane | 20,698 | 5.5 |
+| VTOL Plane | 23,794 | 5.5 |
+
+Each aircraft uses three pictures: colour (2048 x 2048), relief (2048 x 2048) and surface (1024 x 1024; red metal, green corner shadow, alpha smoothness). Paint, bare metal, carbon and rubber are all in these pictures, so each part needs only one of four materials.
+
+### Effects and sounds
+
+`EffectsBuilder` creates the dust and smoke prefab with the pictures in `Assets/Textures/Effects`. The seven WAV files in `Assets/Resources/Audio` are mono, 22,050 Hz, and together smaller than 0.5 MB.
 
 ### Scenery surfaces
 

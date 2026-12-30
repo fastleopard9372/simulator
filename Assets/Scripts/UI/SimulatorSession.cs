@@ -36,6 +36,7 @@ namespace UAVSimulator.UI
         public float FramesPerSecond { get; private set; }
 
         private SimulatorAudio sound;
+        private AircraftEffects effects;
         private FlightHud hud;
         private Texture2D mapPicture;
         private bool restartHeld;
@@ -72,6 +73,7 @@ namespace UAVSimulator.UI
 
             hud = ((GameObject)Instantiate(screen)).GetComponent<FlightHud>();
             Controls = gameObject.AddComponent<ControllerInputManager>();
+            Controls.SetKeyboardLayout(SimulatorSettings.WasdIsLeftStick);
             Controllers = new ControllerSwitch(Controls, hud.leftStick, hud.rightStick);
             if (SimulatorSettings.Controller != ControllerType.Bluetooth) Controllers.Select(SimulatorSettings.Controller);
             else if (Application.isMobilePlatform) Controllers.Select(ControllerType.Touch);     // until the controller is connected
@@ -84,7 +86,14 @@ namespace UAVSimulator.UI
             Training.cameraRig = CameraRig;
             Training.Begin(exercise);
             sound = gameObject.AddComponent<SimulatorAudio>();
-            sound.aircraft = Aircraft;
+            sound.Begin(Aircraft);
+            SurroundingReflections.AddTo(Aircraft.gameObject, Weather);
+            GameObject particles = Resources.Load<GameObject>("Effects/FlightEffects");
+            if (particles == null) Debug.LogWarning("Missing Assets/Resources/Effects/FlightEffects.prefab");
+            else {
+                effects = ((GameObject)Instantiate(particles)).GetComponent<AircraftEffects>();
+                effects.Begin(Aircraft, CameraRig);
+            }
             hud.Bind(this, mapPicture, mapArea);
             hud.pauseMenu.settings.Changed += ApplySettings;
             fpsStart = Time.realtimeSinceStartup;
@@ -177,9 +186,10 @@ namespace UAVSimulator.UI
         public void Restart()
         {
             Aircraft.ResetAircraft();
-            Controls.ResetThrottle();
+            Controls.Restart();
             Training.Begin(exercise);
             CameraRig.Snap();
+            if (effects != null) effects.Clear();
             if (Paused) TogglePause(); else sound.PlayUi();
         }
 
@@ -221,10 +231,9 @@ namespace UAVSimulator.UI
         public string TakeoffHelp {
             get {
                 if (Training.HasFlown) return "";
-                FlightProfile profile = Aircraft.profile;
-                return Controllers.ThrottleHelp + (Aircraft is FixedWingSimulation ?
-                    ". It lifts off at about " + profile.TakeoffSpeed.ToString("F0") + " m/s." :
-                    ". It lifts off above " + Mathf.CeilToInt(profile.HoverThrottle * 100f) + "%.");
+                if (Aircraft.NeedsRunway) return Controllers.ThrottleHelp + " for full power. It lifts off at about " +
+                    Aircraft.profile.TakeoffSpeed.ToString("F0") + " m/s.";
+                return Controllers.ThrottleHelp + " to take off." + (Aircraft.HoldsHeight ? " Let go to hover." : "");
             }
         }
 
@@ -246,6 +255,7 @@ namespace UAVSimulator.UI
         private void ApplySettings()
         {
             ApplyCameraSettings();
+            Controls.SetKeyboardLayout(SimulatorSettings.WasdIsLeftStick);
             Controllers.SetTouchLayout(SimulatorSettings.StickLayout);
             if (Weather != null && (int)Weather.graphicsPreset != SimulatorSettings.Graphics) ApplySceneGraphics();
             sound.PlayUi();
@@ -255,7 +265,7 @@ namespace UAVSimulator.UI
         {
             CameraRig.fieldOfView = SimulatorSettings.FieldOfView;
             CameraRig.followDistance = SimulatorSettings.FollowDistance;
-            CameraRig.shake = SimulatorSettings.Shake ? 0.04f : 0f;
+            CameraRig.shake = SimulatorSettings.Shake ? 1f : 0f;
         }
 
         private void ApplySceneGraphics()
