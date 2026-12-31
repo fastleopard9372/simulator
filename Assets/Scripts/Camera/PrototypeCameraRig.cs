@@ -12,6 +12,11 @@ namespace UAVSimulator.CameraSystem
         private const float FastSpeed = 25f;            // m/s at which the speed effects are complete
         private const float TiltUp = 25f, TiltDown = 90f;       // degrees, as on usual camera drones
         private const float UsualAngle = 65f;           // field of view that counts as 1x
+        // Inertia of the onboard camera in its gimbal. 0 switches each of them off.
+        private const float SoftTurn = 0.16f;           // seconds in which the camera follows the stick, with a soft start and stop
+        private const float TurnDelay = 0.12f;          // seconds by which the camera is late when the aircraft turns
+        private const float MostDelay = 15f;            // degrees
+        private const float TipOver = 0.012f;           // degrees by which the horizon tips for each degree per second of a quick lean
         private const float FpvTurn = 90f;              // degrees to each side. The onboard camera turns all the way round
         private static readonly string[] Names = { "Onboard", "FPV", "Follow", "Ground", "Free" };
 
@@ -48,6 +53,9 @@ namespace UAVSimulator.CameraSystem
         private readonly Vector2[] look = new Vector2[Names.Length];       // for each view: degrees to the right and down from its usual direction
         private float jolt, bank, tiltNow, turnNow, angle = 65f;
         private bool realPicture = true;
+        private float tiltSpeed, turnSpeed;                  // of the camera in its gimbal
+        private float late, lateSpeed, heading;              // degrees by which the camera is behind a turn of the aircraft
+        private Vector2 leanBefore, tip, tipSpeed;           // forwards and sideways: lean of the aircraft, and what the gimbal does not take away
 
         private void Awake()
         {
@@ -110,7 +118,9 @@ namespace UAVSimulator.CameraSystem
         public void Snap()
         {
             if (target == null) return;
-            Aim(1f);
+            tiltSpeed = turnSpeed = late = lateSpeed = 0f; tip = tipSpeed = Vector2.zero;
+            heading = target.eulerAngles.y; leanBefore = Lean();
+            Aim(true);
             Place(1f, 1f);
             angle = WantedView();
             cameraComponent.fieldOfView = Picture.Wider(angle);
@@ -125,7 +135,8 @@ namespace UAVSimulator.CameraSystem
         {
             if (target == null) return;
             if (body == null) body = target.GetComponent<Rigidbody>();
-            Aim(Step(7f));
+            Aim(false);
+            Inertia();
             Place(Step(8f), Step(4f));
             angle = Mathf.Lerp(angle, WantedView(), Step(4f));
             cameraComponent.fieldOfView = Picture.Wider(angle);
@@ -209,22 +220,47 @@ namespace UAVSimulator.CameraSystem
         }
 
         // The camera follows the wish of the pilot softly, like one with small motors.
-        private void Aim(float step)
+        private void Aim(bool atOnce)
         {
             Vector2 wish = look[(int)View];
-            tiltNow = Mathf.Lerp(tiltNow, RestTilt + wish.y, step);
-            turnNow = Mathf.LerpAngle(turnNow, wish.x, step);
+            if (atOnce) { tiltNow = RestTilt + wish.y; turnNow = wish.x; }
+            else if (Time.deltaTime > 0f) {
+                tiltNow = Mathf.SmoothDamp(tiltNow, RestTilt + wish.y, ref tiltSpeed, SoftTurn);
+                turnNow = Mathf.SmoothDampAngle(turnNow, wish.x, ref turnSpeed, SoftTurn);
+            }
             Tilt = tiltNow;
         }
 
         private Quaternion Aimed { get { return Quaternion.AngleAxis(turnNow, Vector3.up) * Quaternion.AngleAxis(tiltNow, Vector3.right); } }
 
+        private Vector2 Lean() { return new Vector2(Mathf.DeltaAngle(0f, target.eulerAngles.x), Mathf.DeltaAngle(0f, target.eulerAngles.z)); }
+
+        // The camera is heavy and its motors are small: it follows a turn a moment later, and a quick lean tips it for a moment.
+        private void Inertia()
+        {
+            float time = Mathf.Min(Time.deltaTime, 0.05f);
+            if (time <= 0f) return;
+            float turned = Mathf.DeltaAngle(heading, target.eulerAngles.y);
+            heading = target.eulerAngles.y;
+            if (Mathf.Abs(turned) < 30f) late = Mathf.Clamp(late - turned, -MostDelay, MostDelay);       // more is a somersault, not a turn
+            late = Mathf.SmoothDamp(late, 0f, ref lateSpeed, Mathf.Max(0.001f, TurnDelay));
+            Vector2 lean = Lean(), rate = (lean - leanBefore) / time;
+            leanBefore = lean;
+            Vector2 wanted = Vector2.ClampMagnitude(rate, 130f) * TipOver;
+            // A spring that swings a little before it is quiet again.
+            for (int i = 0; i < 3; i++) {
+                tipSpeed += ((wanted - tip) * 500f - tipSpeed * 17f) * (time / 3f);
+                tip += tipSpeed * (time / 3f);
+            }
+            tip = Vector2.ClampMagnitude(tip, 2.5f);
+        }
+
         // The onboard camera hangs in a gimbal, as on a real camera drone: its picture stays level while the aircraft leans.
         private void Gimbal()
         {
             Vector3 lean = target.eulerAngles;
-            transform.rotation = target.rotation * Quaternion.AngleAxis(-Levelled(lean.z), Vector3.forward) *
-                Quaternion.AngleAxis(-Levelled(lean.x), Vector3.right) * Aimed;
+            transform.rotation = target.rotation * Quaternion.AngleAxis(tip.y * shake - Levelled(lean.z), Vector3.forward) *
+                Quaternion.AngleAxis(tip.x * shake - Levelled(lean.x), Vector3.right) * Quaternion.AngleAxis(late, Vector3.up) * Aimed;
         }
 
         // How much of a lean the gimbal takes away: all of it up to 50 degrees, then less and less, and nothing upside down.

@@ -159,7 +159,7 @@ The views Onboard and FPV look like the video of a real camera. `CAMERA_EFFECTS=
 | Movement | The picture leans a little in fast turns and wobbles a little from the motors |
 | Video link | Far from the launch pad the video gets weak: blocks in Onboard (digital), lines and snow in FPV (analog) |
 | Rain and snow | Drops on the lens |
-| Gimbal | Onboard stays level, FPV leans with the aircraft |
+| Gimbal | Onboard stays level. It follows a quick turn a moment later, and the horizon tips a little when the aircraft changes its lean quickly. FPV is fixed: it turns and leans with the aircraft at once |
 
 Low graphics leaves out noise, colour fringes and motion blur.
 
@@ -283,6 +283,7 @@ Details are in the [test results](Documentation/TEST_RESULTS.md).
 ## Documents
 
 - **[How to edit by hand](HOW_TO_EDIT.md): start here to change anything**
+- **[Camera and flight control](Documentation/CAMERA_AND_FLIGHT_CONTROL.md): how the code works, which numbers to change, with examples**
 - [Hardware setup](Documentation/HARDWARE_SETUP.md) and [Bluetooth protocol](Documentation/BLUETOOTH_PROTOCOL.md)
 - [Unity setup](Documentation/UNITY_SETUP.md) and [Android build](Documentation/ANDROID_BUILD.md)
 - [Architecture](Documentation/ARCHITECTURE.md) and [implementation plan](Documentation/IMPLEMENTATION_PLAN.md)

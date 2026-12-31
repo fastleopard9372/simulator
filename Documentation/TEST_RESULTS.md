@@ -295,3 +295,17 @@ Unity 5.6.5f1, isolated copies on a Windows computer.
 | Time for one picture at 1280 x 720 on this PC | Measured | 1.07 to 1.13 ms without the effects, 1.22 to 1.27 ms with them. This says nothing about the phone. |
 | Fresh copy of this project | Passed | Import, **Validate Project**, C# syntax (110 files) and eighteen tests, 0 errors. |
 | Unity 5.6.7f1, APK, phone (frame rate), real remote control | Not tested | Not available on this PC. |
+
+## Inertia of the camera, guide for changing the code (2026-12-31)
+
+Unity 5.6.5f1, isolated copies on a Windows computer.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Quick turn of the drone, 88 degrees per second | Passed | Onboard is 9 to 12 degrees behind, and less than 0.3 degrees one second after the stop. |
+| Quick change of the lean, drone and plane | Passed | The horizon tips 0.9 to 1.2 degrees, and at most 0.1 degrees when it is quiet again. |
+| Quiet flight | Passed | At most 0.13 degrees behind. |
+| FPV | Passed | No delay: 0.02 degrees. |
+| Examples in `CAMERA_AND_FLIGHT_CONTROL.md` | Passed | Each of the 29 code pieces was found once in the scripts. With all changes together the project still compiles. How each change feels in flight was not tested. |
+| Fresh copy of this project | Passed | Import, **Validate Project** and eighteen tests, 0 errors. |
+| Unity 5.6.7f1, APK, phone, real remote control | Not tested | Not available on this PC. |

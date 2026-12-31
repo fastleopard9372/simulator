@@ -215,3 +215,13 @@ See the newest task at the end of this file.
 - **Tested** in isolated copies with Unity 5.6.5f1, at the end in a fresh copy of this project; details are in `Documentation/TEST_RESULTS.md`.
 - **Not tested:** Unity 5.6.7f1, an APK, the phone. The effect covers the whole screen, so the frame rate on the phone must be measured.
 - **Earlier version:** git commit `09e219a` holds every changed file as it was before this task.
+
+## Latest task: inertia of the camera, guide for changing the code (2026-12-31)
+
+- **Onboard camera:** it follows a quick turn of the aircraft a moment later and settles softly. When the aircraft changes its lean quickly, the horizon tips by about 1 degree for a moment. Turning the camera with the stick starts and stops softly.
+- **FPV:** fixed to the aircraft, so it has no delay.
+- **Camera shake off** in the settings keeps the horizon exactly level.
+- **New guide:** `Documentation/CAMERA_AND_FLIGHT_CONTROL.md` explains the camera and flight code, with 29 examples to change by hand.
+- **Tested** in isolated copies with Unity 5.6.5f1, at the end in a fresh copy of this project; details are in `Documentation/TEST_RESULTS.md`.
+- **Not tested:** Unity 5.6.7f1, an APK, the phone, a real remote control.
+- **Earlier version:** git commit `fdc258f` holds every changed file as it was before this task.

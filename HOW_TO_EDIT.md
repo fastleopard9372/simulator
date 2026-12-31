@@ -20,6 +20,7 @@ Everything here is a normal Unity, Blender or picture file. Nothing needs the in
 | Aircraft shape | `Tools/AircraftModels/*.blend` |
 | Pictures of the aircraft in the main menu | `Assets/Resources/Aircraft/Pictures` |
 | Speed, climb, lean, power, weight, battery | `Assets/Resources/Profiles` |
+| **Numbers in the code of camera and flight, with examples** | [Documentation/CAMERA_AND_FLIGHT_CONTROL.md](Documentation/CAMERA_AND_FLIGHT_CONTROL.md) |
 | Dust, wheel smoke and crash smoke | `Assets/Resources/Effects/FlightEffects.prefab` |
 | Sounds | `Assets/Resources/Audio` |
 | **Controller and its interface, camera, weather, wind and time at the start** | `Assets/StreamingAssets/simulator.env` |
@@ -127,7 +128,7 @@ Each aircraft prefab has two empty objects, **FPV view** and **Belly view**. Mov
 
 The camera of the view **Onboard** hangs in a gimbal at **Belly view**: its picture stays level. The FPV camera sits in the nose and leans with the aircraft. The angle of each object is the usual direction of its camera. The Survey Plane has its **Belly view** just in front of the nose wheel, so the wheel is not in the picture.
 
-The pilot can turn both cameras. How far is written at the top of `Assets/Scripts/Camera/PrototypeCameraRig.cs` (*TiltUp*, *TiltDown*, *FpvTurn*), how fast in `Assets/Scripts/Input/ControllerInputManager.cs` (*LookSpeed*), and for a finger in `Assets/Scripts/Input/LookArea.cs` (*DegreesPerScreen*).
+The pilot can turn both cameras. How far is written at the top of `Assets/Scripts/Camera/PrototypeCameraRig.cs` (*TiltUp*, *TiltDown*, *FpvTurn*; the inertia of the gimbal is there too: *SoftTurn*, *TurnDelay*, *MostDelay*, *TipOver*), how fast in `Assets/Scripts/Input/ControllerInputManager.cs` (*LookSpeed*), and for a finger in `Assets/Scripts/Input/LookArea.cs` (*DegreesPerScreen*).
 
 ### Picture of the real camera
 
