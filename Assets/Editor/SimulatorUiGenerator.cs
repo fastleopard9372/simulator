@@ -16,6 +16,7 @@ public static class SimulatorUiGenerator
         AircraftModelSetup.Apply();
         EffectsBuilder.CreateIfMissing();
         FlightHudBuilder.CreateIfMissing();
+        CameraSignsBuilder.CreateIfMissing();
         MenuSceneBuilder.CreateIfMissing();
         ControllerSetupBuilder.CreateIfMissing();
         // The menu has to be the first scene of the app.

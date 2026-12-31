@@ -74,6 +74,8 @@ The profile values are limits a pilot understands, such as fastest speed, strong
 
 `PrototypeCameraRig` starts with the view that the settings file names, usually **Onboard**: the picture of the aircraft's own camera, held level by its gimbal. The input only says how far the camera is turned in a frame (`lookRight`, `lookDown`, `lookAhead` in `SimulatorChannels`); the camera rig keeps the direction and the limits for each view, and tells the gimbal of the model through `CameraLook`. It keeps the horizon steady in the Follow view so that every lean is visible, and shakes with vibration and impacts.
 
+`CameraPicture` changes the finished picture of the views Onboard and FPV into that of a real camera, in one pass of the shader `CameraPicture`. `PrototypeCameraRig` tells it the view, the vibration and the distance to the pilot. The brightness is calculated from the light of the weather and the direction of the camera, not measured in the picture, because reading the picture back is slow on phones. Shutter time and ISO follow from the light, and motion blur and noise from these two. Because the lens enlarges the middle, the world is drawn with a wider angle (`Wider`), and the horizon line of the flight screen uses `HeightInPicture`.
+
 `SurroundingReflections` photographs the surroundings into a reflection probe so that the aircraft mirrors ground and buildings. In Unity 5.6.5 a probe that is started by code gives only one good picture and black ones afterwards. The class therefore makes a new probe for every picture and removes the old one half a second later. Low mirrors only the sky, Medium takes one picture and a new one when the light changes, High also takes one every 10 m.
 
 ## Phase 6 simulator flow

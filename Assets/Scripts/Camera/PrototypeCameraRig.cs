@@ -11,6 +11,7 @@ namespace UAVSimulator.CameraSystem
     {
         private const float FastSpeed = 25f;            // m/s at which the speed effects are complete
         private const float TiltUp = 25f, TiltDown = 90f;       // degrees, as on usual camera drones
+        private const float UsualAngle = 65f;           // field of view that counts as 1x
         private const float FpvTurn = 90f;              // degrees to each side. The onboard camera turns all the way round
         private static readonly string[] Names = { "Onboard", "FPV", "Follow", "Ground", "Free" };
 
@@ -30,7 +31,9 @@ namespace UAVSimulator.CameraSystem
 
         public CameraView View { get; private set; }
         public string ModeName { get { return Names[(int)View]; } }
-        public float ViewAngle { get { return cameraComponent.fieldOfView; } }
+        // The picture of a real camera, for the views Onboard and FPV.
+        public CameraPicture Picture { get; private set; }
+        public float ZoomFactor { get { return UsualAngle / fieldOfView; } }
         // Degrees below the horizon at which the onboard camera looks. 90 = straight down. FPV: below the nose.
         public float Tilt { get; private set; }
         // Degrees to the right of the nose, -180 to 180.
@@ -43,12 +46,23 @@ namespace UAVSimulator.CameraSystem
         private Rigidbody body;
         private Vector3 course = Vector3.forward;            // smoothed direction in which the aircraft points
         private readonly Vector2[] look = new Vector2[Names.Length];       // for each view: degrees to the right and down from its usual direction
-        private float jolt, bank, tiltNow, turnNow;
+        private float jolt, bank, tiltNow, turnNow, angle = 65f;
+        private bool realPicture = true;
 
         private void Awake()
         {
             cameraComponent = GetComponent<Camera>();
             groundPosition = transform.position;
+            Picture = gameObject.AddComponent<CameraPicture>();
+        }
+
+        // on: lens, exposure, noise and the other effects of a real camera. detail: also the ones that need more time.
+        public void SetPicture(bool on, bool detail)
+        {
+            realPicture = on;
+            Picture.detail = detail;
+            Picture.Choose(View, on);
+            cameraComponent.fieldOfView = Picture.Wider(angle);
         }
 
         private bool Keyboard { get { return inputManager != null && inputManager.UsesKeyboard; } }
@@ -66,7 +80,7 @@ namespace UAVSimulator.CameraSystem
             if (UnityEngine.Input.GetKey(KeyCode.X)) Zoom(Time.unscaledDeltaTime * 30f);
         }
 
-        public void Show(CameraView view) { View = view; Snap(); }
+        public void Show(CameraView view) { View = view; Picture.Choose(view, realPicture); Snap(); }
         public void NextMode() { Show((CameraView)(((int)View + 1) % (Keyboard ? Names.Length : Names.Length - 1))); }
         public void Zoom(float amount) { fieldOfView = Mathf.Clamp(fieldOfView + amount, 35f, 95f); }
 
@@ -98,7 +112,8 @@ namespace UAVSimulator.CameraSystem
             if (target == null) return;
             Aim(1f);
             Place(1f, 1f);
-            cameraComponent.fieldOfView = WantedView();
+            angle = WantedView();
+            cameraComponent.fieldOfView = Picture.Wider(angle);
         }
 
         private float Speed01 { get { return body == null ? 0f : Mathf.Clamp01(body.velocity.magnitude / FastSpeed); } }
@@ -112,8 +127,10 @@ namespace UAVSimulator.CameraSystem
             if (body == null) body = target.GetComponent<Rigidbody>();
             Aim(Step(7f));
             Place(Step(8f), Step(4f));
-            cameraComponent.fieldOfView = Mathf.Lerp(cameraComponent.fieldOfView, WantedView(), Step(4f));
+            angle = Mathf.Lerp(angle, WantedView(), Step(4f));
+            cameraComponent.fieldOfView = Picture.Wider(angle);
             Shake();
+            Picture.Show(vibration, Vector3.Distance(transform.position, groundPosition), groundDistance);
         }
 
         // Wider at high speed. The onboard camera has a fixed lens, and the camera on the ground zooms in on a distant aircraft.

@@ -16,10 +16,11 @@ public static class SimulatorProjectValidation
         "D01_CameraDrone", "A01_SurveyAircraft", "A04_VtolAircraft"
     };
     private static readonly string[] RequiredAssets = {
-        "Assets/Resources/UI/FlightHud.prefab", "Assets/Textures/UI/GameUi.png",
+        "Assets/Resources/UI/FlightHud.prefab", "Assets/Resources/UI/CameraSigns.prefab", "Assets/Textures/UI/GameUi.png",
         "Assets/Fonts/Rajdhani-SemiBold.ttf", "Assets/StreamingAssets/simulator.env",
         "Assets/Resources/Effects/FlightEffects.prefab", "Assets/Resources/Effects/Rain.mat", "Assets/Resources/Effects/Snow.mat",
         "Assets/Resources/Effects/LensDrops.mat", "Assets/Resources/Effects/AircraftShadow.mat",
+        "Assets/Resources/Effects/OnboardPicture.mat", "Assets/Resources/Effects/FpvPicture.mat",
         "Assets/Resources/Audio/Rain.wav", "Assets/Resources/Audio/Rotors.wav", "Assets/Resources/Audio/Engine.wav",
         "Assets/Resources/Audio/Wind.wav", "Assets/Resources/Audio/Impact.wav", "Assets/Resources/Audio/Click.wav",
         "Assets/Resources/Audio/Warning.wav", "Assets/Resources/Audio/Ready.wav"

@@ -129,6 +129,21 @@ The camera of the view **Onboard** hangs in a gimbal at **Belly view**: its pict
 
 The pilot can turn both cameras. How far is written at the top of `Assets/Scripts/Camera/PrototypeCameraRig.cs` (*TiltUp*, *TiltDown*, *FpvTurn*), how fast in `Assets/Scripts/Input/ControllerInputManager.cs` (*LookSpeed*), and for a finger in `Assets/Scripts/Input/LookArea.cs` (*DegreesPerScreen*).
 
+### Picture of the real camera
+
+The materials `OnboardPicture` and `FpvPicture` in `Assets/Resources/Effects` hold the look of the two cameras. Select one and move its sliders; restart the flight to see the change.
+
+| Slider | Meaning |
+| --- | --- |
+| Bent lines, Dark corners, Colour fringes, Glare | The lens |
+| Contrast, Strength of the colours, Noise | The sensor |
+| How much the brightness adapts, How much brighter the night gets | Automatic exposure |
+| Motion blur, Leaning picture, Wobble | Movement |
+| Good picture up to (metres) | Where the video link begins to get weak. Low flight makes it shorter |
+| 0 = digital blocks, 1 = lines and snow | Kind of the video link |
+
+The camera values on the screen are the prefab `Assets/Resources/UI/CameraSigns.prefab`.
+
 ### Dust, smoke and sounds
 
 - **Dust and smoke:** drag `FlightEffects.prefab` into a scene and change its three particle systems: *Dust*, *Touchdown* and *Smoke*. *Dust Per Second*, *Dust Height* and *Vibration* are on the prefab itself. Then press **Apply** and delete it from the scene.
@@ -313,7 +328,7 @@ First choose **UAV Simulator > Validate Project**. It names missing files in the
 
 | File | What to do |
 | --- | --- |
-| `FlightHud.prefab`, `FlightEffects.prefab`, `SimulatorHub.unity` or `ControllerLab.unity` | Delete it, then **UAV Simulator > Generate UI** |
+| `FlightHud.prefab`, `CameraSigns.prefab`, `FlightEffects.prefab`, `OnboardPicture.mat`, `FpvPicture.mat`, `SimulatorHub.unity` or `ControllerLab.unity` | Delete it, then **UAV Simulator > Generate UI** |
 | Model of one aircraft | **Rebuild Selected Aircraft Model** |
 | `ModernCity.unity` or `CivilianAirport.unity` | Delete it, then **UAV Simulator > Generate Environments** |
 | A city block in `Assets/World/Blocks` | Delete it, then **World > Create Missing Files** and **World > Bake Blocks** |
@@ -342,6 +357,7 @@ All paths start at `Assets/Scripts`.
 | `Environment/SurroundingReflections.cs` | Ground and buildings mirrored in the aircraft |
 | `UI/StickDisplay.cs` | The two sticks at the bottom of the screen |
 | `Camera/PrototypeCameraRig.cs` | The five cameras |
+| `Camera/CameraPicture.cs`, `UI/CameraSigns.cs` | Picture of a real camera, and its values on the screen. The shader is `Assets/Shaders/CameraPicture.shader` |
 | `Input/LookArea.cs` | Free part of the touch screen: a finger turns the camera |
 | `Input/ControllerSwitch.cs` | Keyboard, touch or remote control, as the settings file says |
 | `Input/RcLink.cs` | Searches the remote control and keeps the connection |

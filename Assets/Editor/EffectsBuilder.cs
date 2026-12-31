@@ -49,6 +49,13 @@ internal static class EffectsBuilder
         if (snow != null) { snow.SetFloat("_Width", 0.011f); snow.SetFloat("_Strength", 0.9f); snow.SetFloat("_Exposure", 0.010f); snow.SetFloat("_Swirl", 0.35f); snow.SetColor("_Color", new Color(1.1f, 1.1f, 1.12f)); }
         Look("LensDrops", "Lens Drops");
         Look("AircraftShadow", "Aircraft Shadow");
+        // Pictures of the two cameras on the aircraft. The normal values of the shader are those of a good digital camera.
+        Look("OnboardPicture", "../Camera Picture");
+        Material fpv = Look("FpvPicture", "../Camera Picture");
+        if (fpv == null) return;
+        fpv.SetFloat("_Bend", 0.32f); fpv.SetFloat("_Edge", 0.5f); fpv.SetFloat("_Fringe", 0.003f); fpv.SetFloat("_Glare", 1.3f);
+        fpv.SetFloat("_Contrast", 0.35f); fpv.SetFloat("_Colour", 0.92f); fpv.SetFloat("_Grain", 0.035f); fpv.SetFloat("_Exposure", 0.7f);
+        fpv.SetFloat("_Shutter", 1.5f); fpv.SetFloat("_Rolling", 1.4f); fpv.SetFloat("_Jello", 1f); fpv.SetFloat("_Range", 4000f); fpv.SetFloat("_Analog", 1f);
     }
 
     // Returns the material only when it is new.
@@ -56,7 +63,7 @@ internal static class EffectsBuilder
     {
         string path = "Assets/Resources/Effects/" + name + ".mat";
         if (File.Exists(path)) return null;
-        Material look = new Material(Shader.Find("UAV Simulator/World/" + shader));
+        Material look = new Material(Shader.Find(shader.StartsWith("../") ? "UAV Simulator/" + shader.Substring(3) : "UAV Simulator/World/" + shader));
         AssetDatabase.CreateAsset(look, path);
         return look;
     }

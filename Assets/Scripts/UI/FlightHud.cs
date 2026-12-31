@@ -82,6 +82,7 @@ namespace UAVSimulator.UI
         private bool completedShown, showSticks;
         private TrainingFlightMode shownMode;
         private CameraView shownView;
+        private CameraSigns cameraSigns;
 
         public void Bind(SimulatorSession owner)
         {
@@ -93,6 +94,7 @@ namespace UAVSimulator.UI
             stopPanel.SetActive(false);
             notice.text = "";
             shownView = owner.CameraRig.View;
+            cameraSigns = CameraSigns.AddTo(transform);
             ShowInterface();
         }
 
@@ -152,6 +154,7 @@ namespace UAVSimulator.UI
             if (Time.unscaledTime < nextText) return;
             nextText = Time.unscaledTime + 0.1f;
             ShowValues();
+            if (cameraSigns != null) cameraSigns.Show(session.CameraRig, SimulatorConfig.On("SHOW_CAMERA"));
             ShowController();
             ShowTraining();
             ShowMessages();
@@ -190,8 +193,7 @@ namespace UAVSimulator.UI
             Vector3 eye = rig.transform.eulerAngles;
             float pitch = Mathf.DeltaAngle(0f, eye.x), roll = Mathf.DeltaAngle(0f, eye.z);
             float halfHeight = ((RectTransform)transform).rect.height * 0.5f;
-            float distance = Mathf.Tan(Mathf.Clamp(pitch, -60f, 60f) * Mathf.Deg2Rad) /
-                Mathf.Tan(rig.ViewAngle * 0.5f * Mathf.Deg2Rad) * halfHeight;
+            float distance = rig.Picture.HeightInPicture(pitch) * halfHeight;
             Quaternion tilt = Quaternion.Euler(0f, 0f, -roll);
             horizonLine.localRotation = tilt;
             horizonLine.anchoredPosition = tilt * new Vector3(0f, Mathf.Clamp(distance, -halfHeight, halfHeight), 0f);

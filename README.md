@@ -76,11 +76,12 @@ Press the map to change between the picture of the land and one plain colour. Pr
 | --- | --- |
 | `RC_DEVICE`, `RC_PORT`, `RC_BAUD` | Name of the Bluetooth module on a phone; COM port and its speed on a computer. Empty name or port: the program searches by itself |
 | `CAMERA` | View at the start: `ONBOARD`, `FPV`, `FOLLOW`, `GROUND` |
+| `CAMERA_EFFECTS` | `ON`: the picture of a real camera. `OFF`: clean picture, a little faster |
 | `WEATHER` | `CLEAR`, `CLOUDY`, `WINDY`, `RAIN`, `WET`, `SNOW` |
 | `WIND` | `AUTO`, or 0 to 12 metres per second |
 | `TIME` | `DAY`, `SUNSET`, `NIGHT` |
 | `TRAINING` | `TAKEOFF`, `HOVER` (not for aeroplanes), `LANDING`, `DISTANCE`, `FREE`, see [Exercises](#exercises) |
-| `SHOW_MAP`, `SHOW_STICKS`, `SHOW_COMPASS`, `SHOW_TRAINING`, `SHOW_HINTS`, `SHOW_BUTTONS` | `ON` or `OFF`: parts of the flight screen |
+| `SHOW_MAP`, `SHOW_STICKS`, `SHOW_COMPASS`, `SHOW_CAMERA`, `SHOW_TRAINING`, `SHOW_HINTS`, `SHOW_BUTTONS` | `ON` or `OFF`: parts of the flight screen |
 
 - **On a phone** the file is inside the app. To change it without a new build, put a file with the same name into `Android/data/com.uavsimulator.training/files`.
 - **`simulator.example.env`** is only a copy to look at. The simulator does not read it.
@@ -145,6 +146,23 @@ For your own board, see the [Bluetooth protocol](Documentation/BLUETOOTH_PROTOCO
 | Ground | From beside the launch pad. Zooms in when the aircraft is far away |
 | Free | Only with the keyboard: move it with I, K, J, L, U, O; faster with left Shift |
 
+### Real camera picture
+
+The views Onboard and FPV look like the video of a real camera. `CAMERA_EFFECTS=OFF` in the settings file switches this off.
+
+| Effect | What you see |
+| --- | --- |
+| Lens | Slightly bent lines, darker corners, thin colour fringes at the edge. Stronger in FPV, which has a wide lens |
+| Automatic exposure | Looking at the sky or the sun makes the land darker, looking down makes it brighter |
+| Sun | Glare and reflections in the lens |
+| Shutter and ISO | Less light: longer shutter time and higher ISO. That gives more motion blur and more noise at night |
+| Movement | The picture leans a little in fast turns and wobbles a little from the motors |
+| Video link | Far from the launch pad the video gets weak: blocks in Onboard (digital), lines and snow in FPV (analog) |
+| Rain and snow | Drops on the lens |
+| Gimbal | Onboard stays level, FPV leans with the aircraft |
+
+Low graphics leaves out noise, colour fringes and motion blur.
+
 ### Flight screen
 
 | Part | What it shows |
@@ -154,6 +172,7 @@ For your own board, see the [Bluetooth protocol](Documentation/BLUETOOTH_PROTOCO
 | Compass | Direction of the aircraft |
 | Map | Aircraft, launch pad and its distance, and a grid with latitude and longitude. Four sizes; land picture or one plain colour. It grows by itself with the height until you choose a size |
 | Sticks | Position of both sticks |
+| Camera values | ISO, shutter time, lens and zoom of the camera, and a small cross in the middle. WEAK VIDEO SIGNAL far from the launch pad |
 | Camera scale | Where the camera looks, in degrees: up or down, and `L` or `R` when it is turned to a side |
 | RC sign | Signal bars, and ARMED, DISARMED or NO SIGNAL |
 | Help line | How to take off |

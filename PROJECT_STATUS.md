@@ -203,3 +203,15 @@ See the newest task at the end of this file.
 - **Tested** in isolated copies with Unity 5.6.5f1; details are in `Documentation/TEST_RESULTS.md`.
 - **Not tested:** keys pressed by hand, Unity 5.6.7f1, an APK, the phone, a real touch screen, a real remote control.
 - **Earlier version:** git commit `3ac9e96` holds every changed file as it was before this task.
+
+## Latest task: picture of a real camera (2026-12-31)
+
+- **Onboard and FPV** now look like the video of a real camera: lens, automatic exposure, glare of the sun, noise, motion blur, drops in rain and snow, and a weak video link far from the launch pad (blocks in Onboard, lines and snow in FPV).
+- **Camera values** on the flight screen: ISO, shutter time, lens and zoom, and a small cross in the middle.
+- **Settings file:** `CAMERA_EFFECTS=OFF` gives the clean picture, `SHOW_CAMERA=OFF` hides the camera values.
+- **Low graphics** leaves out noise, colour fringes and motion blur.
+- **By hand:** the sliders of the materials `OnboardPicture` and `FpvPicture`; see `HOW_TO_EDIT.md`.
+- **README:** the pictures of the Onboard camera and of the snow are new.
+- **Tested** in isolated copies with Unity 5.6.5f1, at the end in a fresh copy of this project; details are in `Documentation/TEST_RESULTS.md`.
+- **Not tested:** Unity 5.6.7f1, an APK, the phone. The effect covers the whole screen, so the frame rate on the phone must be measured.
+- **Earlier version:** git commit `09e219a` holds every changed file as it was before this task.

@@ -283,3 +283,15 @@ Unity 5.6.5f1, isolated copies on a Windows computer.
 | Start view | Passed | Camera Drone, Survey Plane and VTOL Plane start with Onboard. Pictures inspected: no wheel in front of the camera. |
 | Fresh copy of this project | Passed | Import, **Validate Project**, C# syntax (107 files) and fifteen tests, 0 errors. |
 | Keys pressed by hand, Unity 5.6.7f1, APK, phone, real touch screen, real remote control | Not tested | Not available on this PC, or needs a person at the keyboard. |
+
+## Picture of a real camera (2026-12-31)
+
+Unity 5.6.5f1, isolated copies on a Windows computer.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Look of the picture | Passed | Pictures inspected: day, sunset, night, sun, rain, snow, looking up and down, far from the launch pad, Onboard and FPV. |
+| Settings `CAMERA_EFFECTS` and `SHOW_CAMERA` | Passed | Both can be switched off. |
+| Time for one picture at 1280 x 720 on this PC | Measured | 1.07 to 1.13 ms without the effects, 1.22 to 1.27 ms with them. This says nothing about the phone. |
+| Fresh copy of this project | Passed | Import, **Validate Project**, C# syntax (110 files) and eighteen tests, 0 errors. |
+| Unity 5.6.7f1, APK, phone (frame rate), real remote control | Not tested | Not available on this PC. |

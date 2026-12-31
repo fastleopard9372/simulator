@@ -215,6 +215,7 @@ namespace UAVSimulator.UI
         {
             if (ControllerSwitch.Wanted != Controllers.Selected) Controllers.Select(ControllerSwitch.Wanted);
             if (Weather != null && StartConditions.ReadSettings()) StartConditions.ApplyTo(Weather, false);
+            ApplyCameraSettings();
             if (startView != SimulatorConfig.Text("CAMERA")) ShowStartView();
             if (startTraining != SimulatorConfig.Text("TRAINING")) BeginTraining();
             hud.ShowInterface();
@@ -338,6 +339,7 @@ namespace UAVSimulator.UI
             CameraRig.fieldOfView = SimulatorSettings.FieldOfView;
             CameraRig.followDistance = SimulatorSettings.FollowDistance;
             CameraRig.shake = SimulatorSettings.Shake ? 1f : 0f;
+            CameraRig.SetPicture(SimulatorConfig.On("CAMERA_EFFECTS"), SimulatorSettings.Graphics > 0);
         }
     }
 }
