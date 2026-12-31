@@ -182,5 +182,5 @@ See the newest task at the end of this file.
 - **New menu:** **UAV Simulator > World > Thin Out Trees In Selected Blocks**. See `HOW_TO_EDIT.md`.
 - **Tested** in isolated copies with Unity 5.6.5f1; numbers before and after are in `Documentation/TEST_RESULTS.md`.
 - **Not tested:** Unity 5.6.7f1, an APK, the phone. Frame rate and loading time on the phone are not known.
-- **Earlier version:** git commit `c60fee3` holds every changed file, except the crash message of the task before, which was not committed yet.
+- **Earlier version:** git commit `c60fee3` holds every changed file as it was before this task and the task before. Both are in commit `7bc5c96`.
 - **Open:** the 69 MB of unused files are still in the project, but no longer in the app. Two small faults in the sound: see the task before.

@@ -266,5 +266,5 @@ All rows: Unity 5.6.5f1 in isolated copies on a Windows PC (i9-12900F, GTX 1660)
 | Flights, tours, weather, camera tilt, sound, effects, simulated remote control, settings file | Passed | 0 errors. |
 | Fast flight, 9 km at 60 to 90 m/s | Passed | No place without ground. Slowest picture 28.5 ms, before 30.0 ms. |
 | **Thin Out Trees In Selected Blocks** | Passed | 27 trees became 19. Everything else stayed. |
-| Fresh copy of this project | @FRESH@ |
+| Fresh copy of this project | Passed | Import, **Validate Project**, C# syntax (106 files) and twelve tests, 0 errors. |
 | Unity 5.6.7f1, APK, phone (frame rate and loading), real touch screen, real remote control | Not tested | Not available on this PC. |
