@@ -225,8 +225,8 @@ namespace UAVSimulator.UI
             Switch(rightDisplay.gameObject, showSticks && !session.Paused);
             if (showSticks) {
                 bool keyboard = session.Controls.UsesKeyboard;
-                leftDisplay.SetUp(ThrottleIsLeft ? "THROTTLE / TURN" : "PITCH / TURN", keyboard, SimulatorSettings.WasdIsLeftStick);
-                rightDisplay.SetUp(ThrottleIsLeft ? "PITCH / ROLL" : "THROTTLE / ROLL", keyboard, !SimulatorSettings.WasdIsLeftStick);
+                leftDisplay.SetUp(ThrottleIsLeft ? "THROTTLE / TURN" : "PITCH / TURN", keyboard, true);
+                rightDisplay.SetUp(ThrottleIsLeft ? "PITCH / ROLL" : "THROTTLE / ROLL", keyboard, false);
             }
             if (controllers.Rc == null) return;
             // Good programs send 17 to 50 packets each second.
@@ -240,7 +240,7 @@ namespace UAVSimulator.UI
         private void ShowTraining()
         {
             TrainingDirector training = session.Training;
-            exerciseTitle.text = TrainingDirector.Title(training.exercise).ToUpper();
+            exerciseTitle.text = training.Title.ToUpper();
             guidance.text = training.Guidance;
             int seconds = Mathf.FloorToInt(training.FlightSeconds);
             flightTime.text = (seconds / 60) + ":" + (seconds % 60).ToString("00");

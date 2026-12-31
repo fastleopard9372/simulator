@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -10,7 +9,6 @@ using UAVSimulator.Core;
 using UAVSimulator.EnvironmentSystem;
 using UAVSimulator.FlightPhysics;
 using UAVSimulator.InputSystem;
-using UAVSimulator.Training;
 using UAVSimulator.WorldSystem;
 
 namespace UAVSimulator.UI
@@ -30,8 +28,6 @@ namespace UAVSimulator.UI
         public string title;
         [Tooltip("Name of the scene. It must also be in File > Build Settings.")]
         public string sceneName;
-        [Tooltip("Turns on the runway exercises.")]
-        public bool hasRunway;
         [Tooltip("Orange frame shown while this location is selected.")]
         public GameObject selectedFrame;
         [Tooltip("Where the aircraft stands in the menu picture. North is the blue arrow.")]
@@ -58,10 +54,6 @@ namespace UAVSimulator.UI
         public Text aircraftNumber;
         public Text aircraftTitle, aircraftDescription, weight, flightTime, takeoffValue, takeoffLabel;
 
-        [Header("Training")]
-        public Text exerciseTitle;
-        public Text exerciseTask;
-
         [Header("Launch pad position")]
         public InputField latitude;
         public InputField longitude;
@@ -72,7 +64,9 @@ namespace UAVSimulator.UI
         public Text weatherValue;
         public Text timeValue, windValue;
 
-        [Header("Controller from the settings file")]
+        [Header("Remote control")]
+        [Tooltip("Shown only with the remote control, or when something is wrong in the settings file.")]
+        public GameObject controllerPanel;
         public Text controllerName;
         public Text controllerState;
         public Image controllerLight;
@@ -87,9 +81,8 @@ namespace UAVSimulator.UI
         public Text loadingTitle;
         public Image loadingBar;
 
-        private readonly List<Exercise> exercises = new List<Exercise>();
         private GameObject[] models;
-        private int aircraftIndex, locationIndex, exerciseIndex;
+        private int aircraftIndex, locationIndex;
         private float nextState;
         private const string CoordinateHelp = "South and west are negative.";
 
@@ -112,7 +105,6 @@ namespace UAVSimulator.UI
             locationIndex = Mathf.Clamp(SimulatorSettings.LastLocation, 0, locations.Length - 1);
             ShowAircraft();
             ShowLocation();
-            ListExercises((Exercise)SimulatorSettings.LastExercise);
         }
 
         private void Update()
@@ -129,6 +121,7 @@ namespace UAVSimulator.UI
 
         private void ReadSettingsFile(bool atOnce)
         {
+            SimulatorSession.CheckSettings();
             if (ControllerSwitch.Wanted == ControllerType.Rc) RcLink.Open(); else RcLink.Close();
             if (weather == null) return;
             if (StartConditions.ReadSettings() || atOnce) StartConditions.ApplyTo(weather, atOnce);
@@ -137,16 +130,16 @@ namespace UAVSimulator.UI
             nextState = 0f;
         }
 
-        // The remote control connects already here, so it is ready when the flight begins.
+        // The remote control connects already here, so it is ready when the flight begins. Keyboard and touchscreen need no box.
         private void ShowController()
         {
-            ControllerType type = ControllerSwitch.Wanted;
-            bool rc = type == ControllerType.Rc, ready = !rc || RcLink.Open().HasSignal;
-            controllerName.text = rc ? "REMOTE CONTROL" : type == ControllerType.Touch ? "TOUCHSCREEN" : "KEYBOARD";
-            controllerState.text = SimulatorConfig.Problem.Length > 0 ? SimulatorConfig.Problem : rc ? RcLink.Open().State : "Only for testing";
-            controllerState.color = SimulatorConfig.Problem.Length > 0 ? messageError : messageNormal;
-            controllerLight.color = ready ? lightOn : lightOff;
+            bool rc = ControllerSwitch.Wanted == ControllerType.Rc, problem = SimulatorConfig.Problem.Length > 0;
+            controllerPanel.SetActive(rc || problem);
             setupButton.SetActive(rc);
+            controllerName.text = rc ? "REMOTE CONTROL" : "SETTINGS FILE";
+            controllerState.text = problem ? SimulatorConfig.Problem : rc ? RcLink.Open().State : "";
+            controllerState.color = problem ? messageError : messageNormal;
+            controllerLight.color = rc && RcLink.Open().HasSignal ? lightOn : lightOff;
         }
 
         // ---- weather ----
@@ -175,20 +168,12 @@ namespace UAVSimulator.UI
         {
             aircraftIndex = (aircraftIndex + step + aircraft.Length) % aircraft.Length;
             ShowAircraft();
-            ListExercises(exercises[exerciseIndex]);
         }
 
         public void SelectLocation(int index)
         {
             locationIndex = index;
             ShowLocation();
-            ListExercises(exercises[exerciseIndex]);
-        }
-
-        public void ChangeExercise(int step)
-        {
-            exerciseIndex = (exerciseIndex + step + exercises.Count) % exercises.Count;
-            ShowExercise();
         }
 
         public void OpenSettings() { settingsWindow.SetActive(true); }
@@ -207,20 +192,18 @@ namespace UAVSimulator.UI
             double north, east;
             if (!ReadCoordinates(out north, out east)) return;
             LocationChoice location = locations[locationIndex];
-            Exercise exercise = exercises[exerciseIndex];
             if (!Application.CanStreamedLevelBeLoaded(location.sceneName)) {
                 coordinateMessage.text = "Add the scene " + location.sceneName + " in File > Build Settings.";
                 coordinateMessage.color = messageError;
                 return;
             }
             SimulatorSettings.SetCoordinates(north, east);
-            SimulatorSettings.SetLastChoice(aircraftIndex, locationIndex, (int)exercise);
+            SimulatorSettings.SetLastChoice(aircraftIndex, locationIndex);
             GameObject holder = new GameObject("Flight session");
             DontDestroyOnLoad(holder);
             SimulatorSession session = holder.AddComponent<SimulatorSession>();
             session.aircraftPrefab = aircraft[aircraftIndex].prefabName;
             session.sceneName = location.sceneName;
-            session.exercise = exercise;
             session.latitude = north;
             session.longitude = east;
             StartCoroutine(Load(location.sceneName, location.title.ToUpper()));
@@ -278,23 +261,6 @@ namespace UAVSimulator.UI
             world.Prepare(stage.position);
             RaycastHit hit;
             if (Physics.Raycast(stage.position + Vector3.up * 3f, Vector3.down, out hit, 50f)) stage.position = hit.point;
-        }
-
-        // Offers only exercises that can be finished with the chosen aircraft and location.
-        private void ListExercises(Exercise wanted)
-        {
-            bool plane = SelectedAircraft() != null && SelectedAircraft().NeedsRunway;
-            exercises.Clear();
-            foreach (Exercise exercise in TrainingDirector.MenuOrder)
-                if (TrainingDirector.IsAvailable(exercise, plane, locations[locationIndex].hasRunway)) exercises.Add(exercise);
-            exerciseIndex = Mathf.Max(0, exercises.IndexOf(wanted));
-            ShowExercise();
-        }
-
-        private void ShowExercise()
-        {
-            exerciseTitle.text = TrainingDirector.Title(exercises[exerciseIndex]);
-            exerciseTask.text = TrainingDirector.Task(exercises[exerciseIndex]);
         }
 
         private bool ReadCoordinates(out double north, out double east)

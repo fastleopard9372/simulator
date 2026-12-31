@@ -251,12 +251,12 @@ internal static class FlightHudBuilder
         hud.hint = UiParts.Label(hint, "Text", "", UiParts.Centre, 0f, 0f, 680f, 40f, 20, TextAnchor.MiddleCenter, Color.white);
         hud.notice = UiParts.WithShadow(UiParts.Label(hud.transform, "Notice", "", UiParts.Centre, 0f, 170f, 900f, 60f, 40, TextAnchor.MiddleCenter, Color.white));
 
-        RectTransform stop = UiParts.Panel(hud.transform, "Stop message", UiParts.Centre, 0f, 120f, 500f, 220f);
+        RectTransform stop = UiParts.Panel(hud.transform, "Stop message", UiParts.Centre, 0f, 120f, 500f, 232f);
         hud.stopPanel = stop.gameObject;
-        UiParts.Picture(UiParts.Area(stop, "Warning sign", UiParts.Top, 0f, 14f, 44f, 44f), "warning", hud.danger, false);
-        hud.stopTitle = UiParts.Label(stop, "Title", "CRASHED", UiParts.Top, 0f, 58f, 480f, 46f, 38, TextAnchor.MiddleCenter, Color.white);
-        hud.stopText = UiParts.Label(stop, "Text", "", UiParts.Top, 0f, 102f, 470f, 28f, 20, TextAnchor.MiddleCenter, UiParts.Muted);
-        Button button = UiParts.TextButton(stop, "RESTART", UiParts.Bottom, 0f, 20f, 260f, 58f, 28, true);
+        UiParts.Picture(UiParts.Area(stop, "Warning sign", UiParts.Top, 0f, 12f, 42f, 42f), "warning", hud.danger, false);
+        hud.stopTitle = UiParts.Label(stop, "Title", "CRASHED", UiParts.Top, 0f, 53f, 480f, 46f, 38, TextAnchor.MiddleCenter, Color.white);
+        hud.stopText = UiParts.Label(stop, "Text", "", UiParts.Top, 0f, 100f, 470f, 52f, 20, TextAnchor.UpperCenter, UiParts.Muted);      // two lines
+        Button button = UiParts.TextButton(stop, "RESTART", UiParts.Bottom, 0f, 18f, 260f, 54f, 28, true);
         UiParts.Click(button, hud.StopButton);
         hud.stopButton = button.gameObject;
         hud.stopButtonText = button.GetComponentInChildren<Text>();
@@ -300,7 +300,6 @@ internal static class FlightHudBuilder
         panel.fieldOfView = UiParts.Selector(area, "Field of view", 0f, 0f, width, panel.ChangeFieldOfView);
         panel.cameraDistance = UiParts.Selector(area, "Camera distance", 0f, 0f, width, panel.ChangeCameraDistance);
         panel.cameraShake = UiParts.Selector(area, "Camera shake", 0f, 0f, width, panel.ChangeCameraShake);
-        panel.keyboard = UiParts.Selector(area, "Keyboard", 0f, 0f, width, panel.ChangeKeyboard);
         panel.stickLayout = UiParts.Selector(area, "Stick mode", 0f, 0f, width, panel.ChangeStickLayout);
         return panel;
     }

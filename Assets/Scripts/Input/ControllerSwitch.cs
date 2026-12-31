@@ -43,7 +43,7 @@ namespace UAVSimulator.InputSystem
         // How to raise the throttle with the active controller. A sentence that can be continued.
         public string ThrottleHelp {
             get {
-                if (Selected == ControllerType.Keyboard) return input.WasdIsLeftStick ? "Hold W" : "Hold UP ARROW";
+                if (Selected == ControllerType.Keyboard) return "Hold W";
                 if (Selected == ControllerType.Rc) return (input.Channels.arm > 0.5f ? "Push" : "Switch ARM on and push") + " the throttle stick up";
                 return (touch.armed ? "Push the " : "Press ARM, then push the ") + (touch.Layout == 2 ? "left" : "right") + " stick up";
             }

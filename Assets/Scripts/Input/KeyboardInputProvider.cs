@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace UAVSimulator.InputSystem
 {
-    // Moves two pretend sticks with the keyboard. Like real ones they need a moment to reach the end
+    // Moves two pretend sticks with the keyboard. W A S D are the left stick and the arrow keys the right one,
+    // like the hands on a remote control. Like real sticks they need a moment to reach the end
     // and spring back when the key is released.
     public sealed class KeyboardInputProvider : IInputProvider
     {
@@ -11,16 +12,13 @@ namespace UAVSimulator.InputSystem
         private const float ThrottlePerSecond = 0.5f;   // speed of the engine lever
         private const float TiltPerSecond = 0.7f;       // speed of the camera wheel
 
-        // false: arrow keys are the left stick and W A S D the right stick. true: the other way round, as the hands on a transmitter.
-        public bool wasdIsLeftStick;
         private float roll, pitch, yaw, throttle, mode, cameraTilt;
         private bool centred;
 
         public SimulatorChannels Read()
         {
-            Vector2 letters = new Vector2(Keys(KeyCode.A, KeyCode.D), Keys(KeyCode.S, KeyCode.W));
-            Vector2 arrows = new Vector2(Keys(KeyCode.LeftArrow, KeyCode.RightArrow), Keys(KeyCode.DownArrow, KeyCode.UpArrow));
-            Vector2 left = wasdIsLeftStick ? letters : arrows, right = wasdIsLeftStick ? arrows : letters;
+            Vector2 left = new Vector2(Keys(KeyCode.A, KeyCode.D), Keys(KeyCode.S, KeyCode.W));
+            Vector2 right = new Vector2(Keys(KeyCode.LeftArrow, KeyCode.RightArrow), Keys(KeyCode.DownArrow, KeyCode.UpArrow));
             left.x = Mathf.Clamp(left.x + Keys(KeyCode.Q, KeyCode.E), -1f, 1f);
 
             roll = Move(roll, right.x);

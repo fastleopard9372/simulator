@@ -20,11 +20,13 @@ namespace UAVSimulator.UI
     {
         public const string MenuScene = "SimulatorHub";
         private const float EndOfArea = 900f, WarnBefore = 1200f;       // metres to the edge of the world
+        // Used when the settings file says nothing else.
+        private const CameraView UsualView = CameraView.Onboard;
+        private const Exercise UsualExercise = Exercise.Takeoff;
 
         // Chosen in the menu.
         public string aircraftPrefab = "D01_CameraDrone";
         public string sceneName = "ModernCity";
-        public Exercise exercise = Exercise.FreeFlight;
         public double latitude, longitude;
 
         public SimulationAircraft Aircraft { get; private set; }
@@ -42,7 +44,7 @@ namespace UAVSimulator.UI
         private AircraftEffects effects;
         private WeatherEffects weatherEffects;
         private FlightHud hud;
-        private string startView;
+        private string startView, startTraining;
         private bool restartHeld;
         private float fpsStart, batteryWarning;
         private int fpsFrames;
@@ -78,7 +80,6 @@ namespace UAVSimulator.UI
 
             hud = ((GameObject)Instantiate(screen)).GetComponent<FlightHud>();
             Controls = gameObject.AddComponent<ControllerInputManager>();
-            Controls.SetKeyboardLayout(SimulatorSettings.WasdIsLeftStick);
             Controllers = new ControllerSwitch(Controls, hud.leftStick, hud.rightStick);
             Controllers.Select(ControllerSwitch.Wanted);
 
@@ -87,8 +88,7 @@ namespace UAVSimulator.UI
             Geo = new GeoReference(latitude, longitude, Aircraft.StartPosition);
             Training = gameObject.AddComponent<TrainingDirector>();
             Training.aircraft = Aircraft;
-            Training.cameraRig = CameraRig;
-            Training.Begin(exercise);
+            BeginTraining();
             sound = gameObject.AddComponent<SimulatorAudio>();
             sound.Begin(Aircraft, Weather);
             SurroundingReflections.AddTo(Aircraft.gameObject, Weather);
@@ -167,10 +167,24 @@ namespace UAVSimulator.UI
         private void ShowStartView()
         {
             startView = SimulatorConfig.Text("CAMERA");
-            CameraView wanted = SimulatorConfig.Choice("CAMERA", CameraView.Onboard);
+            CameraView wanted = SimulatorConfig.Choice("CAMERA", UsualView);
             if (wanted == CameraView.Free && !Controls.UsesKeyboard) wanted = CameraView.Onboard;
             // The nose wheel stands in front of the lower camera, so a runway aeroplane starts with the camera in its nose.
             CameraRig.Show(wanted == CameraView.Onboard && Aircraft.NeedsRunway ? CameraView.Fpv : wanted);
+        }
+
+        // TRAINING in the settings file.
+        private void BeginTraining()
+        {
+            startTraining = SimulatorConfig.Text("TRAINING");
+            Training.Begin(SimulatorConfig.Choice("TRAINING", UsualExercise));
+        }
+
+        // The menu calls this, so a wrong word in the settings file is reported before the flight.
+        public static void CheckSettings()
+        {
+            SimulatorConfig.Choice("CAMERA", UsualView);
+            SimulatorConfig.Choice("TRAINING", UsualExercise);
         }
 
         // ---- during the flight ----
@@ -203,6 +217,7 @@ namespace UAVSimulator.UI
             if (ControllerSwitch.Wanted != Controllers.Selected) Controllers.Select(ControllerSwitch.Wanted);
             if (Weather != null && StartConditions.ReadSettings()) StartConditions.ApplyTo(Weather, false);
             if (startView != SimulatorConfig.Text("CAMERA")) ShowStartView();
+            if (startTraining != SimulatorConfig.Text("TRAINING")) BeginTraining();
             hud.ShowInterface();
         }
 
@@ -234,7 +249,7 @@ namespace UAVSimulator.UI
             if (World != null) World.Prepare(Aircraft.StartPosition);
             Aircraft.ResetAircraft();
             Controls.Restart();
-            Training.Begin(exercise);
+            BeginTraining();
             CameraRig.groundDistance = 0f;
             CameraRig.Snap();
             batteryWarning = 0.25f;
@@ -311,7 +326,6 @@ namespace UAVSimulator.UI
         private void ApplySettings()
         {
             ApplyCameraSettings();
-            Controls.SetKeyboardLayout(SimulatorSettings.WasdIsLeftStick);
             Controllers.SetTouchLayout(SimulatorSettings.StickLayout);
             if (Weather != null && (int)Weather.graphicsPreset != SimulatorSettings.Graphics) {
                 Weather.graphicsPreset = (MobileGraphicsPreset)SimulatorSettings.Graphics;

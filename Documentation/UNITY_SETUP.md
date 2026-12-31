@@ -11,7 +11,7 @@
 
 1. Write `CONTROLLER=KEYBOARD` in `Assets/StreamingAssets/simulator.env`. For the touch sticks write `CONTROLLER=TOUCH`; the mouse works as a finger.
 2. Open `Assets/Scenes/SimulatorHub.unity` and press Play.
-3. Choose an aircraft, a location, the weather and an exercise, type the launch pad position and press **START FLIGHT**.
+3. Choose an aircraft, a location and the weather, type the launch pad position and press **START FLIGHT**.
 
 The keyboard arms the motors by itself: hold W to take off. With touch sticks press **ARM** first. How to fly is described in [README.md](../README.md#how-to-fly); the keys are also in the pause menu.
 

@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UAVSimulator.FlightPhysics;
-using UAVSimulator.CameraSystem;
 
 namespace UAVSimulator.Training
 {
-    public enum Exercise { BasicTakeoff, Hover, Landing, Checkpoints, ObstacleAvoidance, FpvPractice, RunwayTakeoff, RunwayLanding, FreeFlight }
+    // The names are the words for TRAINING in the settings file.
+    public enum Exercise { Takeoff, Hover, Landing, Distance, Checkpoints, Free }
 
-    // Every exercise starts on the launch pad with the motors off.
+    // The exercise of a flight. It starts on the launch pad with the motors off.
     public sealed class TrainingDirector : MonoBehaviour
     {
         private const float TakeoffHeight = 5f;
@@ -17,8 +17,7 @@ namespace UAVSimulator.Training
         private const float RunwayHalfWidth = 14f;      // metres from the runway centre line
 
         public SimulationAircraft aircraft;
-        public PrototypeCameraRig cameraRig;
-        public Exercise exercise;
+        public Exercise Selected { get; private set; }
         public int Checkpoints { get; private set; }
         public int Crashes { get; private set; }
         public float FlightSeconds { get; private set; }
@@ -33,65 +32,38 @@ namespace UAVSimulator.Training
         private int nextCheckpoint;
         private readonly List<Transform> checkpoints = new List<Transform>();
 
-        public static string Title(Exercise exercise)
-        {
-            switch (exercise) {
-                case Exercise.BasicTakeoff: return "Basic takeoff";
-                case Exercise.ObstacleAvoidance: return "Obstacle avoidance";
-                case Exercise.FpvPractice: return "FPV practice";
-                case Exercise.RunwayTakeoff: return "Runway takeoff";
-                case Exercise.RunwayLanding: return "Runway landing";
-                case Exercise.FreeFlight: return "Free flight";
-                default: return exercise.ToString();
+        public string Title { get { return Selected == Exercise.Free ? "Free flight" : Selected.ToString(); } }
+
+        private string Task {
+            get {
+                switch (Selected) {
+                    case Exercise.Takeoff: return "Climb 5 m above the " + (aircraft.NeedsRunway ? "runway" : "launch pad");
+                    case Exercise.Hover: return "Stay between 2 and 8 m, almost still, for 8 seconds";
+                    case Exercise.Landing: return aircraft.NeedsRunway ? "Take off, then land and stop on the runway" : "Take off, then land gently near the launch pad";
+                    case Exercise.Distance: return "Fly 100 m away without a crash";
+                    case Exercise.Checkpoints: return "Fly through the checkpoints";
+                    default: return "Fly anywhere you like";
+                }
             }
         }
 
-        public static string Task(Exercise exercise)
+        // An aeroplane cannot stop in the air, and checkpoints have to stand in the scene.
+        private bool IsPossible(Exercise wanted)
         {
-            switch (exercise) {
-                case Exercise.BasicTakeoff:
-                case Exercise.RunwayTakeoff: return "Climb 5 m above the launch pad";
-                case Exercise.Hover: return "Stay between 2 and 8 m, almost still, for 8 seconds";
-                case Exercise.Landing: return "Take off, then land gently near the launch pad";
-                case Exercise.RunwayLanding: return "Take off, then land and stop on the runway";
-                case Exercise.ObstacleAvoidance: return "Fly 100 m from the launch pad without a crash";
-                case Exercise.Checkpoints: return "Fly through the checkpoints";
-                case Exercise.FpvPractice: return "Fly the checkpoints with the camera of the aircraft";
-                default: return "Fly anywhere you like";
-            }
+            return wanted == Exercise.Hover ? !aircraft.NeedsRunway : wanted != Exercise.Checkpoints || checkpoints.Count > 0;
         }
 
-        // Easy exercises first.
-        public static readonly Exercise[] MenuOrder = {
-            Exercise.BasicTakeoff, Exercise.RunwayTakeoff, Exercise.Hover, Exercise.Landing, Exercise.RunwayLanding,
-            Exercise.ObstacleAvoidance, Exercise.Checkpoints, Exercise.FpvPractice, Exercise.FreeFlight
-        };
-
-        // True when the exercise can be finished with this kind of aircraft at this kind of place.
-        public static bool IsAvailable(Exercise exercise, bool fixedWing, bool runway)
+        // An exercise that is not possible becomes a takeoff.
+        public void Begin(Exercise wanted)
         {
-            switch (exercise) {
-                case Exercise.Hover:
-                case Exercise.Landing: return !fixedWing;                       // aeroplanes cannot stop in the air or on a pad
-                case Exercise.BasicTakeoff: return !(fixedWing && runway);      // "Runway takeoff" replaces it there
-                case Exercise.RunwayTakeoff:
-                case Exercise.RunwayLanding: return fixedWing && runway;
-                case Exercise.Checkpoints:
-                case Exercise.FpvPractice: return false;                        // no scene has "Training checkpoint" objects yet
-                default: return true;
-            }
-        }
-
-        public void Begin(Exercise next)
-        {
-            exercise = next;
             FlightSeconds = 0f; Checkpoints = 0; Crashes = 0; LandingError = -1f; Progress01 = 0f;
             Completed = false; HasFlown = false; countedCrash = false; steadyTime = 0f; nextCheckpoint = 0;
-            start = aircraft == null ? Vector3.zero : aircraft.StartPosition;
+            start = aircraft.StartPosition;
             checkpoints.Clear();
             foreach (Transform item in FindObjectsOfType<Transform>()) if (item.name == "Training checkpoint") checkpoints.Add(item);
             checkpoints.Sort(delegate(Transform a, Transform b) { return a.position.z.CompareTo(b.position.z); });
-            Guidance = Task(next);
+            Selected = IsPossible(wanted) ? wanted : Exercise.Takeoff;
+            Guidance = Task;
         }
 
         private void Update()
@@ -104,32 +76,28 @@ namespace UAVSimulator.Training
             if (!aircraft.Crashed) countedCrash = false;
             Vector3 position = aircraft.transform.position;
             float height = aircraft.Height, speed = aircraft.Airspeed;
-            if (exercise == Exercise.BasicTakeoff || exercise == Exercise.RunwayTakeoff) {
+            if (Selected == Exercise.Takeoff) {
                 Progress01 = Mathf.Clamp01(height / TakeoffHeight);
                 if (height > TakeoffHeight) Complete();
-            } else if (exercise == Exercise.Hover) {
+            } else if (Selected == Exercise.Hover) {
                 bool steady = height >= 2f && height <= 8f && speed < 1.5f;
                 steadyTime = steady ? steadyTime + Time.deltaTime : 0f;
                 Progress01 = Mathf.Clamp01(steadyTime / HoverSeconds);
                 if (steadyTime >= HoverSeconds) Complete();
-            } else if (exercise == Exercise.Landing || exercise == Exercise.RunwayLanding) {
-                Guidance = HasFlown ? (exercise == Exercise.Landing ? "Land gently near the launch pad" : "Land and stop on the runway") : Task(exercise);
+            } else if (Selected == Exercise.Landing) {
+                bool runway = aircraft.NeedsRunway;
+                Guidance = !HasFlown ? Task : runway ? "Land and stop on the runway" : "Land gently near the launch pad";
                 Progress01 = HasFlown ? 0.5f : 0f;
                 if (HasFlown && !aircraft.Crashed && height < 0.5f && speed < 1f) {
                     Vector2 offset = new Vector2(position.x - start.x, position.z - start.z);
-                    bool runway = exercise == Exercise.RunwayLanding;
                     LandingError = runway ? Mathf.Abs(offset.x) : offset.magnitude;
                     if (LandingError < (runway ? RunwayHalfWidth : LandingRadius)) Complete();
                 }
-            } else if (exercise == Exercise.Checkpoints || exercise == Exercise.FpvPractice) {
-                bool viewReady = exercise != Exercise.FpvPractice || cameraRig != null && cameraRig.IsCarried;
-                if (viewReady && nextCheckpoint < checkpoints.Count &&
-                    Vector3.Distance(position, checkpoints[nextCheckpoint].position) < 4f) {
-                    nextCheckpoint++; Checkpoints++; Save();
-                }
-                if (checkpoints.Count > 0) Progress01 = nextCheckpoint / (float)checkpoints.Count;
-                if (checkpoints.Count > 0 && nextCheckpoint >= checkpoints.Count) Complete();
-            } else if (exercise == Exercise.ObstacleAvoidance) {
+            } else if (Selected == Exercise.Checkpoints) {
+                if (Vector3.Distance(position, checkpoints[nextCheckpoint].position) < 4f) { nextCheckpoint++; Checkpoints++; Save(); }
+                Progress01 = nextCheckpoint / (float)checkpoints.Count;
+                if (nextCheckpoint >= checkpoints.Count) Complete();
+            } else if (Selected == Exercise.Distance) {
                 float distance = HasFlown ? Vector3.Distance(position, start) : 0f;
                 Progress01 = Mathf.Clamp01(distance / FlightDistance);
                 if (Crashes == 0 && distance >= FlightDistance) Complete();
@@ -140,7 +108,7 @@ namespace UAVSimulator.Training
 
         public void Save()
         {
-            string key = "sim.training." + exercise + ".";
+            string key = "sim.training." + Selected + ".";
             PlayerPrefs.SetInt(key + "completed", Completed ? 1 : PlayerPrefs.GetInt(key + "completed", 0));
             PlayerPrefs.SetFloat(key + "seconds", FlightSeconds);
             PlayerPrefs.SetInt(key + "checkpoints", Checkpoints);

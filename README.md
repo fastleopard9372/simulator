@@ -9,7 +9,7 @@ Unity 5.6.7f1 project for civilian virtual flight training on Android 7 phones a
 1. Open this folder in Unity **5.6.7f1**. Install Unity's Android build support if you build for Android.
 2. Wait until all files are imported. The Console must show no red errors.
 3. Open `Assets/Scenes/SimulatorHub.unity` and press Play.
-4. Choose an aircraft, a location, the weather and a training exercise. Type the latitude and longitude of the launch pad, then press **START FLIGHT**.
+4. Choose an aircraft, a location and the weather. Type the latitude and longitude of the launch pad, then press **START FLIGHT**.
 5. Hold **W** to take off. Let go, and the drone stays where it is.
 
 ## Settings file
@@ -33,6 +33,7 @@ The file is delivered with `CONTROLLER=KEYBOARD`, so the project can be tested w
 | `WEATHER` | `CLEAR`, `CLOUDY`, `WINDY`, `RAIN`, `WET`, `SNOW` |
 | `WIND` | `AUTO`, or 0 to 12 metres per second |
 | `TIME` | `DAY`, `SUNSET`, `NIGHT` |
+| `TRAINING` | Exercise of every flight: `TAKEOFF`, `HOVER` (not for aeroplanes), `LANDING`, `DISTANCE`, or `FREE` for none |
 | `SHOW_MAP`, `SHOW_STICKS`, `SHOW_COMPASS`, `SHOW_TRAINING`, `SHOW_HINTS`, `SHOW_BUTTONS` | `ON` or `OFF`: parts of the flight screen |
 
 On a phone the file is inside the app. To change it there without a new build, copy a file with the same name into the data folder of the app: `Android/data/com.uavsimulator.training/files/simulator.env`.
@@ -55,7 +56,7 @@ To land a drone, hold S until the propellers stop. An aeroplane lands with littl
 | 2 | STABILIZED: levels itself, but drifts | STABILIZED: only levels the wings | FORWARD FLIGHT: speeds up and flies like an aeroplane |
 | 3 | MANUAL: no help, can fly upside down | MANUAL: no help | MANUAL: forward flight without help |
 
-Other keys: C camera, T and G tilt the aircraft camera, Z and X zoom, M map, R restart on the launch pad, Esc pause. If you prefer to steer with W A S D, change **Settings > Keyboard**.
+Other keys: C camera, T and G tilt the aircraft camera, Z and X zoom, M map, R restart on the launch pad, Esc pause.
 
 On the remote control, the switches ARM and MODE and the buttons CAMERA and RESTART do this. Hold CAMERA and move the right stick to tilt the camera.
 
@@ -66,7 +67,7 @@ On the remote control, the switches ARM and MODE and the buttons CAMERA and REST
 - **Camera:** a flight starts with the picture of the aircraft's own camera, as a pilot sees it on a real remote control. The other views are FPV, Follow, Ground and Free.
 - **Aircraft:** Camera Drone, Survey Plane and VTOL Plane. Propellers, control surfaces, camera gimbal and lights move. The VTOL Plane takes off vertically and then flies on its wing.
 - **Effects:** dust, spray or snow under the propellers, wheel smoke on touchdown, smoke after a crash, camera shake, and motor sound that follows the throttle.
-- **Training:** takeoff, hover, landing, runway takeoff, runway landing, obstacle avoidance and free flight. The menu lists only the exercises that the chosen aircraft and location allow.
+- **Training:** every flight begins with a small exercise, the takeoff. The settings file can choose another one or none.
 - **Flight screen:** coordinates, compass, speed, height, throttle, battery, weather, both sticks, and a map with a fine latitude and longitude grid (a line every 11 m, bold lines with numbers).
 - **Pause menu:** weather, time of day, wind, graphics, volume and camera settings.
 

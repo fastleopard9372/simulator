@@ -242,13 +242,13 @@ Open the scene and move or turn **Launch pad**. Aircraft start on it, facing its
 2. Put **Launch pad** a few metres above the ground there. If the place has no runway, delete **Runway start**.
 3. Choose **File > Build Settings > Add Open Scenes**.
 4. In `SimulatorHub.unity` duplicate **City menu place** and move it to the same point of the world.
-5. Select **Menu logic** and add an entry under **Locations**: title, scene name, whether it has a runway, and the new menu place.
+5. Select **Menu logic** and add an entry under **Locations**: title, scene name and the new menu place.
 6. Under **Menu screen > Location** duplicate the **Civilian Airport** card. In its **On Click** list set the number to the place in the list, counted from 0. Drag its **Selected frame** into the new list entry.
 
 ### Training with checkpoints
 
 1. In the scene, place objects named exactly `Training checkpoint`. They are flown from south to north (rising Z), and count within 4 m.
-2. In `TrainingDirector.cs`, function `IsAvailable`, change `return false` to `return true` for `Checkpoints` and `FpvPractice`.
+2. Write `TRAINING=CHECKPOINTS` in `simulator.env`. In a scene without these objects the exercise is a takeoff.
 
 ## Screens
 
@@ -342,5 +342,3 @@ They work with `CONTROLLER=KEYBOARD`.
 | M | Show or hide the map |
 | R | Restart on the launch pad |
 | Esc | Pause |
-
-To steer with W A S D and climb with the arrow keys, choose **Settings > Keyboard > W A S D move**.

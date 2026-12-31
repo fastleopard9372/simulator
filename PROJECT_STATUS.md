@@ -113,7 +113,7 @@ See the newest task at the end of this file.
 ## Latest task: real controls, effects, realistic aircraft, finer map grid and all controller programs (2026-12-31)
 
 - **Controls:** the sticks work like those of a real remote control. Forward is forward. A drone with released sticks brakes, holds its place and keeps its height, also in wind. The VTOL Plane takes off vertically and changes to forward flight. Aeroplanes have an autopilot for height and clean turns. Three flight modes each; see `README.md`.
-- **Keys:** the left hand (W A S D) climbs and turns, the right hand (arrow keys) moves. **Settings > Keyboard** swaps the two. Both sticks are shown on the screen.
+- **Keys:** the left hand (W A S D) climbs and turns, the right hand (arrow keys) moves. **Settings > Keyboard** swaps the two (removed again in the newest task). Both sticks are shown on the screen.
 - **Belly camera:** works like a gimbal. Its picture stays level, and T and G tilt it from straight ahead to straight down.
 - **Real controller:** buttons act at once instead of being smoothed, and the measured centre of the throttle stick is used.
 - **Effects:** dust under the propellers, wheel smoke, crash smoke, vibration, camera shake, propeller blades that turn into a blurred disc, flashing lights, and new sound files.
@@ -138,3 +138,16 @@ See the newest task at the end of this file.
 - **Not tested:** Unity 5.6.7f1, an APK, frame rate on the phone, touch on a real screen, a real remote control and real Bluetooth modules.
 - **Earlier version:** git commit `6516d40` holds every changed file as it was before this task.
 - **Open:** the app no longer uses these files (69 MB). They are still in the project: `CameraDrone`, `SurveyDrone`, `VtolDrone`, `AircraftHangar`, `CityBuilding`, `ControlTower` and `Surfaces` in `Assets/ThirdParty`, `Assets/Resources/VisualUpgrades`, and the folder `Environment` in `Assets/Prefabs`, `Assets/Materials`, `Assets/Textures` and `Assets/Models`. No scene has checkpoints, so those two exercises are not offered.
+
+## Latest task: fewer choices on the screens (2026-12-31)
+
+- **Removed:** the row **Keyboard** in the settings and in the pause menu, and the boxes **Training** and **Keyboard / Only for testing** in the main menu. What the settings file decides is no longer offered as a choice on the screen.
+- **Keys:** always like the hands on a remote control: W and S climb and sink, A and D turn, the arrow keys move.
+- **Training:** every flight begins with the takeoff exercise. The new line `TRAINING` in `simulator.env` can choose another one, or none with `FREE`. `SHOW_TRAINING=OFF` hides the exercise during the flight.
+- **Main menu:** the weather stands beside the launch pad position. With `CONTROLLER=RC` the box for the connection of the remote control is still there.
+- **Mistakes in the settings file:** the menu shows a message before the flight, now also for the lines `CAMERA` and `TRAINING`.
+- **Crash message:** its text has room for two lines. Before, it touched the title and the RESTART button.
+- **Tested** in isolated copies with Unity 5.6.5f1, at the end in a fresh copy of this project; details are in `Documentation/TEST_RESULTS.md`.
+- **Not tested:** keys pressed by hand, Unity 5.6.7f1, an APK, the phone, a real touch screen, a real remote control and real Bluetooth modules.
+- **Earlier version:** git commit `a3fe73d` holds every changed file as it was before this task.
+- **Open:** the 69 MB of unused files listed in the task before are still in the project. No scene has checkpoints; `HOW_TO_EDIT.md` explains how to add them.

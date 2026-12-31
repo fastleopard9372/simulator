@@ -20,7 +20,7 @@ The scenery of Phase 5 (`EnvironmentModuleGenerator`, `EnvironmentMeshBuilder`, 
 
 `SimulatorConfig` reads `StreamingAssets/simulator.env`: one `NAME=value` in each line, `#` starts a note. A file with the same name in the data folder of the app comes first, so a phone can be changed without a new build. The program checks once a second whether the file was saved. An unknown word gives a message in the menu, and the usual value is used.
 
-`CONTROLLER` is the only switch for the interface. `ControllerSwitch.Wanted` turns it into `Rc`, `Keyboard` or `Touch`, and three places show only the parts for that controller: `SimulatorHub.ShowController`, `FlightHud.ShowInterface` and `PauseMenu.Refresh`. There is no menu for changing the controller.
+`CONTROLLER` is the only switch for the interface. `ControllerSwitch.Wanted` turns it into `Rc`, `Keyboard` or `Touch`, and three places show only the parts for that controller: `SimulatorHub.ShowController`, `FlightHud.ShowInterface` and `PauseMenu.Refresh`. There is no menu for changing the controller. The main menu has a box for the connection of the remote control; it also appears when a line of the settings file is wrong.
 
 The remote control has three layers:
 
@@ -88,7 +88,7 @@ Restarting does not reload the scene. `SimulationAircraft.ResetAircraft` puts th
 
 `GeoReference` converts scene metres to latitude and longitude (WGS84) around the launch pad: Z is north and X is east. `WorldPicture` paints the land and the city from above around the aircraft; `Minimap` moves that picture and draws the coordinate grid: thin lines at a clean coordinate step, and a bold line with its number at every fifth or tenth of them.
 
-`TrainingDirector` observes the flight and saves results. `SimulatorAudio` plays the WAV files in `Resources/Audio`; pitch and volume follow the motors and the air speed. `SimulatorSettings` stores settings and the last menu choices in PlayerPrefs, separately from calibration. Nothing uses the network.
+`TrainingDirector` observes the flight and saves results. The exercise comes from the line `TRAINING` of the settings file; one that is not possible with the aircraft or in the scene becomes a takeoff. `SimulatorAudio` plays the WAV files in `Resources/Audio`; pitch and volume follow the motors and the air speed. `SimulatorSettings` stores settings and the last menu choices in PlayerPrefs, separately from calibration. Nothing uses the network.
 
 ## Handheld controller
 

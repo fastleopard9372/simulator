@@ -28,8 +28,6 @@ namespace UAVSimulator.InputSystem
             get { return throttleCentred; }
             set { throttleCentred = value; provider.SetThrottleCentred(value); }
         }
-        // Which keys move the left stick: W A S D or the arrow keys. The others move the right stick.
-        public bool WasdIsLeftStick { get; private set; }
         public bool UsesKeyboard { get { return provider is KeyboardInputProvider; } }
         // Where the throttle stick rests, with a little room for a stick that does not return exactly.
         private float ThrottleRest { get { return throttleCentred ? 0.56f : 0.06f; } }
@@ -128,18 +126,6 @@ namespace UAVSimulator.InputSystem
 
         public void NextMode() { provider.NextMode(); }
 
-        public void UseKeyboard()
-        {
-            KeyboardInputProvider keyboard = new KeyboardInputProvider();
-            keyboard.wasdIsLeftStick = WasdIsLeftStick;
-            SetProvider(keyboard);
-        }
-
-        public void SetKeyboardLayout(bool wasdIsLeftStick)
-        {
-            WasdIsLeftStick = wasdIsLeftStick;
-            KeyboardInputProvider keyboard = provider as KeyboardInputProvider;
-            if (keyboard != null) keyboard.wasdIsLeftStick = wasdIsLeftStick;
-        }
+        public void UseKeyboard() { SetProvider(new KeyboardInputProvider()); }
     }
 }

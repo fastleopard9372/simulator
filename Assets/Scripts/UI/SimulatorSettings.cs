@@ -36,11 +36,6 @@ namespace UAVSimulator.UI
 
         // ---- controller. Which one is used is written in the settings file simulator.env ----
 
-        // Keyboard: W A S D are the left stick and the arrow keys the right one, like the hands on a remote control.
-        // Switched off, it is the other way round and W A S D move the aircraft.
-        public static bool WasdIsLeftStick { get { return PlayerPrefs.GetInt("sim.wasdLeft", 1) != 0; } }
-        public static void SetWasdIsLeftStick(bool value) { PlayerPrefs.SetInt("sim.wasdLeft", value ? 1 : 0); PlayerPrefs.Save(); }
-
         // Stick layout: 2 has the throttle on the left stick, 1 has it on the right. Saved with the calibration.
         public static int StickLayout {
             get { CalibrationProfile calibration = new CalibrationProfile(); calibration.Load(); return calibration.layout; }
@@ -54,11 +49,9 @@ namespace UAVSimulator.UI
         // ---- last choices in the menu ----
         public static int LastAircraft { get { return PlayerPrefs.GetInt("sim.lastAircraft", 0); } }
         public static int LastLocation { get { return PlayerPrefs.GetInt("sim.lastLocation", 0); } }
-        public static int LastExercise { get { return PlayerPrefs.GetInt("sim.lastExercise", 0); } }
-        public static void SetLastChoice(int aircraft, int location, int exercise)
+        public static void SetLastChoice(int aircraft, int location)
         {
-            PlayerPrefs.SetInt("sim.lastAircraft", aircraft); PlayerPrefs.SetInt("sim.lastLocation", location);
-            PlayerPrefs.SetInt("sim.lastExercise", exercise); PlayerPrefs.Save();
+            PlayerPrefs.SetInt("sim.lastAircraft", aircraft); PlayerPrefs.SetInt("sim.lastLocation", location); PlayerPrefs.Save();
         }
 
         // Coordinates of the launch pad in degrees. Text keeps every digit; a float would not.

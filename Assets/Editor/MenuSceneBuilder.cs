@@ -84,7 +84,6 @@ internal static class MenuSceneBuilder
 
         AircraftInfo(hub, screen);
         Locations(hub, screen);
-        TrainingChoice(hub, screen);
         Coordinates(hub, screen);
         Weather(hub, screen);
         Controller(hub, screen);
@@ -134,17 +133,17 @@ internal static class MenuSceneBuilder
         RectTransform panel = UiParts.Panel(screen, "Location", UiParts.BottomLeft, 40f, 24f, 404f, 172f);
         Caption(panel, "LOCATION");
         hub.locations = new LocationChoice[] {
-            Location(hub, panel, 0, "Modern City", "ModernCity", true, "City.jpg"),
-            Location(hub, panel, 1, "Civilian Airport", "CivilianAirport", true, "Airport.jpg")
+            Location(hub, panel, 0, "Modern City", "ModernCity", "City.jpg"),
+            Location(hub, panel, 1, "Civilian Airport", "CivilianAirport", "Airport.jpg")
         };
         hub.locations[0].place = Place("City", new Vector3(-24f, 0f, 24f), 0f);
         hub.locations[1].place = Place("Airport", new Vector3(3160f, 0f, -2800f), 60f);
     }
 
-    private static LocationChoice Location(SimulatorHub hub, Transform panel, int index, string title, string sceneName, bool runway, string picture)
+    private static LocationChoice Location(SimulatorHub hub, Transform panel, int index, string title, string sceneName, string picture)
     {
         LocationChoice choice = new LocationChoice();
-        choice.title = title; choice.sceneName = sceneName; choice.hasRunway = runway;
+        choice.title = title; choice.sceneName = sceneName;
         RectTransform card = UiParts.Area(panel, title, UiParts.TopLeft, 16f + index * 190f, 38f, 182f, 120f);
         RawImage image = card.gameObject.AddComponent<RawImage>();
         image.texture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/UI/" + picture);
@@ -165,21 +164,9 @@ internal static class MenuSceneBuilder
         UiParts.Picture(UiParts.Area(frame, "Edge", side, 0f, 0f, width, height), null, UiParts.Orange, false);
     }
 
-    private static void TrainingChoice(SimulatorHub hub, Transform screen)
-    {
-        RectTransform panel = UiParts.Panel(screen, "Training", UiParts.BottomLeft, 456f, 24f, 290f, 172f);
-        Caption(panel, "TRAINING");
-        UiParts.Click(UiParts.IconButton(panel, "Previous", "left", UiParts.TopLeft, 14f, 42f, 46f, 50f, 26f), hub.ChangeExercise, -1);
-        UiParts.Click(UiParts.IconButton(panel, "Next", "right", UiParts.TopRight, 14f, 42f, 46f, 50f, 26f), hub.ChangeExercise, 1);
-        hub.exerciseTitle = UiParts.Label(panel, "Exercise", "", UiParts.Top, 0f, 42f, 168f, 50f, 24, TextAnchor.MiddleCenter, Color.white);
-        hub.exerciseTitle.lineSpacing = 0.8f;
-        hub.exerciseTask = UiParts.Label(panel, "Task", "", UiParts.Top, 0f, 104f, 260f, 56f, 19, TextAnchor.UpperCenter, UiParts.Muted);
-        hub.exerciseTask.lineSpacing = 0.88f;
-    }
-
     private static void Coordinates(SimulatorHub hub, Transform screen)
     {
-        RectTransform panel = UiParts.Panel(screen, "Launch pad position", UiParts.BottomLeft, 758f, 24f, 272f, 172f);
+        RectTransform panel = UiParts.Panel(screen, "Launch pad position", UiParts.BottomLeft, 456f, 24f, 272f, 172f);
         Caption(panel, "LAUNCH PAD POSITION");
         hub.latitude = Field(hub, panel, "Latitude", 40f);
         hub.longitude = Field(hub, panel, "Longitude", 88f);
@@ -207,10 +194,10 @@ internal static class MenuSceneBuilder
         return field;
     }
 
-    // Above the training and launch pad panels.
+    // Between the launch pad position and the start button.
     private static void Weather(SimulatorHub hub, Transform screen)
     {
-        RectTransform panel = UiParts.Panel(screen, "Weather", UiParts.BottomRight, 40f, 208f, 340f, 172f);
+        RectTransform panel = UiParts.Panel(screen, "Weather", UiParts.BottomRight, 250f, 24f, 290f, 172f);
         Caption(panel, "WEATHER");
         hub.weatherValue = Choice(panel, "Weather", 36f, hub.ChangeWeather);
         hub.timeValue = Choice(panel, "Time", 80f, hub.ChangeTime);
@@ -220,15 +207,16 @@ internal static class MenuSceneBuilder
     private static Text Choice(Transform panel, string caption, float y, UnityEngine.Events.UnityAction<int> change)
     {
         UiParts.Label(panel, caption + " caption", caption, UiParts.TopLeft, 16f, y, 90f, 40f, 20, TextAnchor.MiddleLeft, UiParts.Muted);
-        UiParts.Click(UiParts.IconButton(panel, caption + " previous", "left", UiParts.TopLeft, 104f, y, 44f, 40f, 22f), change, -1);
+        UiParts.Click(UiParts.IconButton(panel, caption + " previous", "left", UiParts.TopLeft, 98f, y, 44f, 40f, 22f), change, -1);
         UiParts.Click(UiParts.IconButton(panel, caption + " next", "right", UiParts.TopRight, 14f, y, 44f, 40f, 22f), change, 1);
-        return UiParts.Label(panel, caption, "-", UiParts.TopLeft, 150f, y, 130f, 40f, 21, TextAnchor.MiddleCenter, Color.white);
+        return UiParts.Label(panel, caption, "-", UiParts.TopLeft, 144f, y, 86f, 40f, 21, TextAnchor.MiddleCenter, Color.white);
     }
 
-    // Which controller the settings file has chosen, and whether the remote control is connected.
+    // Whether the remote control is connected. Hidden while the settings file has chosen the keyboard or the touchscreen.
     private static void Controller(SimulatorHub hub, Transform screen)
     {
-        RectTransform panel = UiParts.Panel(screen, "Controller", UiParts.TopRight, 110f, 28f, 420f, 58f);
+        RectTransform panel = UiParts.Panel(screen, "Remote control", UiParts.TopRight, 110f, 28f, 420f, 58f);
+        hub.controllerPanel = panel.gameObject;
         hub.controllerLight = UiParts.Picture(UiParts.Area(panel, "Light", UiParts.Left, 16f, 0f, 14f, 14f), "circle", UiParts.Orange, false);
         hub.controllerName = UiParts.Label(panel, "Name", "", UiParts.TopLeft, 42f, 5f, 360f, 26f, 21, TextAnchor.MiddleLeft, Color.white);
         hub.controllerState = UiParts.Label(panel, "State", "", UiParts.TopLeft, 42f, 30f, 372f, 22f, 16, TextAnchor.MiddleLeft, UiParts.Muted);
@@ -247,7 +235,7 @@ internal static class MenuSceneBuilder
     {
         RectTransform area = UiParts.Fill(screen, "Settings window");
         UiParts.Picture(area, null, new Color(0.01f, 0.02f, 0.04f, 0.62f), true);
-        RectTransform window = UiParts.Panel(area, "Window", UiParts.Centre, 0f, 0f, 660f, 550f);
+        RectTransform window = UiParts.Panel(area, "Window", UiParts.Centre, 0f, 0f, 660f, 500f);
         window.GetComponent<Image>().color = new Color(0.035f, 0.065f, 0.105f, 0.97f);
         UiParts.Label(window, "Title", "SETTINGS", UiParts.TopLeft, 34f, 20f, 300f, 44f, 36, TextAnchor.MiddleLeft, Color.white);
         UiParts.Click(UiParts.IconButton(window, "Close", "close", UiParts.TopRight, 24f, 18f, 52f, 48f, 26f), hub.CloseSettings);

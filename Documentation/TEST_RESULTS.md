@@ -188,3 +188,20 @@ Work for the graphics chip, with all of the world in view:
 | City, triangles | 200,000-247,000 | 321,000-388,000 | 440,000-506,000 |
 | Airport, draw calls | 155-162 | 170-176 | 201-207 |
 | Airport, triangles | 200,000-203,000 | 223,000-232,000 | 319,000-335,000 |
+
+## Fewer choices on the screens (2026-12-31)
+
+All rows: Unity 5.6.5f1 in isolated copies on a Windows PC. Flights were flown by a test script in Play Mode.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| C# 6 syntax | Passed | 102 files, 0 errors. |
+| Compilation and **Validate Project** | Passed | No compiler errors or warnings. |
+| Nothing else changed on the screens | Passed | All values of the main menu and of the flight screen compared before and after. Different are only the removed parts, the places of the launch pad position and the weather, the renamed box of the remote control, the height of the settings window and the crash message. |
+| Interface | Passed | Menu, settings, flight, pause, crash, restart and exit. Pictures inspected at 1280 x 720, 1600 x 720 and 1024 x 768 for `KEYBOARD`, `TOUCH` and `RC`. |
+| `TRAINING` in the settings file | Passed | Every word, small letters and a change during the flight. Hover with an aeroplane becomes a takeoff. Two checkpoints placed in a scene were flown. |
+| Wrong words | Passed | `CONTROLLER`, `WEATHER`, `CAMERA` and `TRAINING` are reported in the menu. The message disappears after the correction. |
+| Remote control | Passed, with a simulated remote control | The same test as in the section above. |
+| Flights | Passed | Take-off, moving parts, landing, crash and restart of the three aircraft; water, towers and hills; tours through city and airport; weather. |
+| Fresh copy of this project | Passed | Import without errors, **Validate Project**, interface, settings file, remote control and flights. |
+| Keys pressed by hand, Unity 5.6.7f1, APK, phone, real touch screen, real remote control and Bluetooth | Not tested | Not available on this PC, or needs a person at the keyboard. |
