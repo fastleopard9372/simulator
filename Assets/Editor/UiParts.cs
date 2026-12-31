@@ -112,6 +112,13 @@ internal static class UiParts
         return fill;
     }
 
+    // Four rising bars for the signal of the remote control.
+    public static void SignalBars(Transform parent, Image[] bars, float x, float y, Color colour)
+    {
+        for (int i = 0; i < bars.Length; i++)
+            bars[i] = Picture(Area(parent, "Signal " + (i + 1), BottomLeft, x + i * 10f, y, 7f, 7f + i * 6f), null, colour, false);
+    }
+
     // ---- texts ----
 
     public static Text Label(Transform parent, string name, string value, Vector2 corner, float x, float y,

@@ -144,10 +144,21 @@ See the newest task at the end of this file.
 - **Removed:** the row **Keyboard** in the settings and in the pause menu, and the boxes **Training** and **Keyboard / Only for testing** in the main menu. What the settings file decides is no longer offered as a choice on the screen.
 - **Keys:** always like the hands on a remote control: W and S climb and sink, A and D turn, the arrow keys move.
 - **Training:** every flight begins with the takeoff exercise. The new line `TRAINING` in `simulator.env` can choose another one, or none with `FREE`. `SHOW_TRAINING=OFF` hides the exercise during the flight.
-- **Main menu:** the weather stands beside the launch pad position. With `CONTROLLER=RC` the box for the connection of the remote control is still there.
+- **Main menu:** the weather stands beside the launch pad position. With `CONTROLLER=RC` the box for the connection of the remote control is still there (a small sign since the newest task).
 - **Mistakes in the settings file:** the menu shows a message before the flight, now also for the lines `CAMERA` and `TRAINING`.
 - **Crash message:** its text has room for two lines. Before, it touched the title and the RESTART button.
 - **Tested** in isolated copies with Unity 5.6.5f1, at the end in a fresh copy of this project; details are in `Documentation/TEST_RESULTS.md`.
 - **Not tested:** keys pressed by hand, Unity 5.6.7f1, an APK, the phone, a real touch screen, a real remote control and real Bluetooth modules.
 - **Earlier version:** git commit `a3fe73d` holds every changed file as it was before this task.
 - **Open:** the 69 MB of unused files listed in the task before are still in the project. No scene has checkpoints; `HOW_TO_EDIT.md` explains how to add them.
+
+## Latest task: choosing an aircraft, small sign for the remote control (2026-12-31)
+
+- **Choosing an aircraft:** the main menu shows a card with a picture and a name for every aircraft, like the cards of the locations. One press chooses it. The two arrows and the number "1 / 3" are gone.
+- **Aircraft in the menu:** it stands larger and in the middle of the free space, on the last launch pad, so no other pad is behind it. A finger or the mouse turns it. The camera keeps every aircraft inside the free space.
+- **Remote control:** the wide box in the main menu is now a small sign: `RC` with signal bars, as on the flight screen. A red cross means no signal. Pressing the sign opens Controller Setup, where the port and the reason stand. A mistake in `simulator.env` gives one line of text, only while the mistake is there.
+- **Pictures:** `Assets/Resources/Aircraft/Pictures`. The new menu **UAV Simulator > Take Picture Of Selected Aircraft** takes them. The main menu makes the card of a new aircraft by itself; see `HOW_TO_EDIT.md`.
+- **Tested** in isolated copies with Unity 5.6.5f1, at the end in a fresh copy of this project; details are in `Documentation/TEST_RESULTS.md`.
+- **Not tested:** Unity 5.6.7f1, an APK, the phone, a real touch screen, a real remote control and real Bluetooth modules.
+- **Earlier version:** git commit `19fbf1a` holds every changed file as it was before this task.
+- **Open:** the 69 MB of unused files listed two tasks before are still in the project.

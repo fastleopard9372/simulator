@@ -20,7 +20,7 @@ The scenery of Phase 5 (`EnvironmentModuleGenerator`, `EnvironmentMeshBuilder`, 
 
 `SimulatorConfig` reads `StreamingAssets/simulator.env`: one `NAME=value` in each line, `#` starts a note. A file with the same name in the data folder of the app comes first, so a phone can be changed without a new build. The program checks once a second whether the file was saved. An unknown word gives a message in the menu, and the usual value is used.
 
-`CONTROLLER` is the only switch for the interface. `ControllerSwitch.Wanted` turns it into `Rc`, `Keyboard` or `Touch`, and three places show only the parts for that controller: `SimulatorHub.ShowController`, `FlightHud.ShowInterface` and `PauseMenu.Refresh`. There is no menu for changing the controller. The main menu has a box for the connection of the remote control; it also appears when a line of the settings file is wrong.
+`CONTROLLER` is the only switch for the interface. `ControllerSwitch.Wanted` turns it into `Rc`, `Keyboard` or `Touch`, and three places show only the parts for that controller: `SimulatorHub.ShowController`, `FlightHud.ShowInterface` and `PauseMenu.Refresh`. There is no menu for changing the controller. The main menu shows the signal of the remote control as a small sign; pressing it opens Controller Setup with the details. A wrong line of the settings file gives one line of text below it.
 
 The remote control has three layers:
 
@@ -79,7 +79,7 @@ The profile values are limits a pilot understands, such as fastest speed, strong
 
 The screens are normal Unity files that can be edited by hand: `SimulatorHub.unity` (main menu), `ControllerLab.unity` (Controller Setup) and `Resources/UI/FlightHud.prefab` (flight screen and pause menu). The builders in `Assets/Editor` create them only when they are missing.
 
-1. `SimulatorHub` shows the aircraft and location lists from its Inspector, checks the typed coordinates and creates a `SimulatorSession`.
+1. `SimulatorHub` fills one `AircraftCard` for each aircraft in its Inspector list, shows the locations, checks the typed coordinates and creates a `SimulatorSession`. `AircraftDisplay` shows the chosen aircraft: the real flight prefab with its physics switched off, about equally large for every wing span, turned by dragging.
 2. `SimulatorSession` survives the scene change. When the scene is loaded it prepares the world around the launch pad, creates the flight screen, puts the aircraft on the launch pad and connects input, camera, training and sound. It owns pause, restart and exit.
 3. `FlightHud` reads the session every frame and shows the values. It contains no flight rules.
 4. `PauseMenu` and `SettingsPanel` call the session and `SimulatorSettings`.

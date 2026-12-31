@@ -205,3 +205,22 @@ All rows: Unity 5.6.5f1 in isolated copies on a Windows PC. Flights were flown b
 | Flights | Passed | Take-off, moving parts, landing, crash and restart of the three aircraft; water, towers and hills; tours through city and airport; weather. |
 | Fresh copy of this project | Passed | Import without errors, **Validate Project**, interface, settings file, remote control and flights. |
 | Keys pressed by hand, Unity 5.6.7f1, APK, phone, real touch screen, real remote control and Bluetooth | Not tested | Not available on this PC, or needs a person at the keyboard. |
+
+## Choosing an aircraft, small sign for the remote control (2026-12-31)
+
+All rows: Unity 5.6.5f1 in isolated copies on a Windows PC. A test script pressed the buttons and flew the aircraft in Play Mode.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| C# 6 syntax | Passed | 105 files, 0 errors. |
+| Compilation and **Validate Project** | Passed | No compiler errors. |
+| Aircraft cards | Passed | Every card pressed in both places: frame, text, values and model belong together. With five aircraft the row can be dragged and the last card works. A card without a picture shows its name. |
+| Aircraft stays in the free space | Passed | A whole turn of every aircraft measured on the screen at 1280 x 720, 1600 x 720, 2160 x 1080, 1200 x 620 and 1024 x 768. It touches neither the panel nor the edge. |
+| Turning by hand | Passed, with simulated dragging | 30 % of the screen width turns the aircraft 90 degrees. It rests for 2 seconds, then turns on. |
+| Sign of the remote control | Passed, with a simulated remote control | No signal, weak signal and full signal. Pressing it opens Controller Setup with port, packets and ARM. Hidden with `KEYBOARD` and `TOUCH`. |
+| Mistakes in the settings file | Passed | One line of text, as wide as its words, also for a very long word. It disappears after the correction. |
+| Flight screen | Unchanged | 13,106 values compared before and after, no difference. |
+| **Take Picture Of Selected Aircraft** | Passed | Taken twice in a row after a new colour. Only this picture changes, and the open scene comes back. |
+| Adding an aircraft and a location as `HOW_TO_EDIT.md` describes it | Passed | The copied aircraft got its card and its picture, and flew at the copied location. |
+| Fresh copy of this project | Passed | Import, **Validate Project**, and twelve tests: interface, cards, settings file, remote control, flights of the three aircraft, tours through city and airport, camera tilt, weather. |
+| Unity 5.6.7f1, APK, phone, real touch screen, real remote control and Bluetooth | Not tested | Not available on this PC. |

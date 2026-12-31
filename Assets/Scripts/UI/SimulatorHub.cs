@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UAVSimulator.Aircraft;
@@ -18,7 +19,7 @@ namespace UAVSimulator.UI
     {
         public string title;
         [TextArea] public string description;
-        [Tooltip("Name of the prefab in Assets/Resources/Aircraft, without .prefab")]
+        [Tooltip("Name of the prefab in Assets/Resources/Aircraft, without .prefab. Its picture in the folder Pictures has the same name.")]
         public string prefabName;
     }
 
@@ -44,15 +45,16 @@ namespace UAVSimulator.UI
         [Header("Aircraft on display")]
         [Tooltip("Moves to the place of the chosen location. It carries the aircraft and the camera.")]
         public Transform stage;
+        public AircraftDisplay display;
         public WorldStreamer world;
-        public Transform stand;
-        public float turnSpeed = 9f;
-        [Range(0f, 1f)] public float propellerSpeed = 0.06f;
         public EnvironmentWeather weather;
 
-        [Header("Aircraft texts")]
-        public Text aircraftNumber;
-        public Text aircraftTitle, aircraftDescription, weight, flightTime, takeoffValue, takeoffLabel;
+        [Header("Aircraft panel")]
+        [Tooltip("Holds one card for each aircraft, in the order of the list. Missing cards are copied from the first one.")]
+        public RectTransform aircraftCards;
+        [Tooltip("With more aircraft than fit side by side, every card is this wide and the row can be dragged.")]
+        public float narrowCard = 106f;
+        public Text aircraftDescription, weight, flightTime, takeoffValue, takeoffLabel;
 
         [Header("Launch pad position")]
         public InputField latitude;
@@ -65,14 +67,19 @@ namespace UAVSimulator.UI
         public Text timeValue, windValue;
 
         [Header("Remote control")]
-        [Tooltip("Shown only with the remote control, or when something is wrong in the settings file.")]
-        public GameObject controllerPanel;
-        public Text controllerName;
-        public Text controllerState;
-        public Image controllerLight;
-        [Tooltip("Shown only with the remote control.")]
+        [Tooltip("Small sign with the signal. Shown only with the remote control.")]
+        public GameObject rcSign;
+        public Image[] rcBars = new Image[4];
+        [Tooltip("Red cross, shown while there is no signal.")]
+        public GameObject rcMissing;
+        [Tooltip("Button in the settings window. Shown only with the remote control.")]
         public GameObject setupButton;
-        public Color lightOn = new Color(0.25f, 0.85f, 0.45f), lightOff = new Color(1f, 0.48f, 0.10f);
+        public Color barGood = new Color(0.25f, 0.85f, 0.45f), barWeak = new Color(1f, 0.30f, 0.26f), barOff = new Color(1f, 1f, 1f, 0.22f);
+
+        [Header("Settings file")]
+        [Tooltip("Shown only when something is wrong in simulator.env.")]
+        public GameObject problemBox;
+        public Text problemText;
 
         [Header("Windows")]
         public SettingsPanel settings;
@@ -81,7 +88,7 @@ namespace UAVSimulator.UI
         public Text loadingTitle;
         public Image loadingBar;
 
-        private GameObject[] models;
+        private AircraftCard[] cards;
         private int aircraftIndex, locationIndex;
         private float nextState;
         private const string CoordinateHelp = "South and west are negative.";
@@ -98,18 +105,17 @@ namespace UAVSimulator.UI
             latitude.text = SimulatorSettings.Latitude;
             longitude.text = SimulatorSettings.Longitude;
             coordinateMessage.text = CoordinateHelp;
-            SurroundingReflections.AddTo(stand.gameObject, weather);
+            SurroundingReflections.AddTo(display.stand.gameObject, weather);
             if (Camera.main != null) WeatherEffects.AddTo(Camera.main.gameObject, weather);
-            models = new GameObject[aircraft.Length];
             aircraftIndex = Mathf.Clamp(SimulatorSettings.LastAircraft, 0, aircraft.Length - 1);
             locationIndex = Mathf.Clamp(SimulatorSettings.LastLocation, 0, locations.Length - 1);
+            FillCards();
             ShowAircraft();
             ShowLocation();
         }
 
         private void Update()
         {
-            stand.Rotate(0f, turnSpeed * Time.deltaTime, 0f);
             if (UnityEngine.Input.GetKeyDown(KeyCode.Escape)) CloseSettings();
             if (SimulatorConfig.LookForChanges()) ReadSettingsFile(false);
             if (Time.unscaledTime < nextState) return;
@@ -130,16 +136,18 @@ namespace UAVSimulator.UI
             nextState = 0f;
         }
 
-        // The remote control connects already here, so it is ready when the flight begins. Keyboard and touchscreen need no box.
+        // The remote control connects already here, so it is ready when the flight begins. Keyboard and touchscreen need no sign.
         private void ShowController()
         {
-            bool rc = ControllerSwitch.Wanted == ControllerType.Rc, problem = SimulatorConfig.Problem.Length > 0;
-            controllerPanel.SetActive(rc || problem);
+            problemBox.SetActive(SimulatorConfig.Problem.Length > 0);
+            problemText.text = SimulatorConfig.Problem;
+            bool rc = ControllerSwitch.Wanted == ControllerType.Rc;
+            rcSign.SetActive(rc);
             setupButton.SetActive(rc);
-            controllerName.text = rc ? "REMOTE CONTROL" : "SETTINGS FILE";
-            controllerState.text = problem ? SimulatorConfig.Problem : rc ? RcLink.Open().State : "";
-            controllerState.color = problem ? messageError : messageNormal;
-            controllerLight.color = rc && RcLink.Open().HasSignal ? lightOn : lightOff;
+            if (!rc) return;
+            int bars = RcLink.Open().Bars;
+            rcMissing.SetActive(!RcLink.Open().HasSignal);
+            for (int i = 0; i < rcBars.Length; i++) rcBars[i].color = i < bars ? bars > 1 ? barGood : barWeak : barOff;
         }
 
         // ---- weather ----
@@ -164,9 +172,9 @@ namespace UAVSimulator.UI
 
         // ---- buttons ----
 
-        public void ChangeAircraft(int step)
+        public void SelectAircraft(int index)
         {
-            aircraftIndex = (aircraftIndex + step + aircraft.Length) % aircraft.Length;
+            aircraftIndex = index;
             ShowAircraft();
         }
 
@@ -211,43 +219,41 @@ namespace UAVSimulator.UI
 
         // ---- display ----
 
+        private void FillCards()
+        {
+            int ready = aircraftCards.childCount;
+            for (int i = ready; i < aircraft.Length; i++) Instantiate(aircraftCards.GetChild(0).gameObject, aircraftCards, false);
+            for (int i = aircraft.Length; i < ready; i++) aircraftCards.GetChild(i).gameObject.SetActive(false);
+            // A row that is wider than its panel can be dragged. The next card then looks in at the edge.
+            float gap = aircraftCards.GetComponent<HorizontalLayoutGroup>().spacing;
+            if (aircraft.Length > ready) aircraftCards.sizeDelta = new Vector2(aircraft.Length * (narrowCard + gap) - gap, aircraftCards.sizeDelta.y);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(aircraftCards);
+            ScrollRect window = aircraftCards.GetComponentInParent<ScrollRect>();
+            window.horizontalNormalizedPosition = aircraftIndex / Mathf.Max(1f, aircraft.Length - 1f);
+            window.enabled = aircraft.Length > ready;
+            // A finger always moves a little when it taps. Only 2 millimetres or more count as dragging.
+            EventSystem.current.pixelDragThreshold = Mathf.Max(5, Mathf.RoundToInt(Screen.dpi * 0.08f));
+            cards = new AircraftCard[aircraft.Length];
+            for (int i = 0; i < cards.Length; i++) {
+                int index = i;
+                cards[i] = aircraftCards.GetChild(i).GetComponent<AircraftCard>();
+                cards[i].Show(aircraft[i].title, Resources.Load<Texture>("Aircraft/Pictures/" + aircraft[i].prefabName));
+                cards[i].button.onClick.AddListener(delegate { SelectAircraft(index); });
+            }
+        }
+
         private void ShowAircraft()
         {
             AircraftChoice choice = aircraft[aircraftIndex];
-            aircraftNumber.text = (aircraftIndex + 1) + " / " + aircraft.Length;
-            aircraftTitle.text = choice.title.ToUpper();
+            for (int i = 0; i < cards.Length; i++) cards[i].selectedFrame.SetActive(i == aircraftIndex);
             aircraftDescription.text = choice.description;
-            if (models[aircraftIndex] == null) models[aircraftIndex] = CreateModel(choice.prefabName);
-            for (int i = 0; i < models.Length; i++) if (models[i] != null) models[i].SetActive(i == aircraftIndex);
-            SimulationAircraft craft = SelectedAircraft();
+            SimulationAircraft craft = display.Show(choice.prefabName);
             if (craft == null || craft.profile == null) return;
             FlightProfile profile = craft.profile;
             weight.text = profile.mass.ToString("0.0") + " kg";
             flightTime.text = Mathf.RoundToInt(profile.batterySeconds / 60f) + " min";
             takeoffLabel.text = craft.NeedsRunway ? "TAKEOFF SPEED" : "TAKEOFF";
             takeoffValue.text = craft.NeedsRunway ? profile.TakeoffSpeed.ToString("F0") + " m/s" : "Vertical";
-        }
-
-        private SimulationAircraft SelectedAircraft()
-        {
-            return models[aircraftIndex] == null ? null : models[aircraftIndex].GetComponent<SimulationAircraft>();
-        }
-
-        // The real flight prefab with its physics switched off, so the menu always shows what will fly.
-        private GameObject CreateModel(string prefabName)
-        {
-            GameObject prefab = Resources.Load<GameObject>("Aircraft/" + prefabName);
-            if (prefab == null) { Debug.LogError("Missing Assets/Resources/Aircraft/" + prefabName + ".prefab"); return null; }
-            GameObject model = (GameObject)Instantiate(prefab, stand, false);
-            BoxCollider shape = model.GetComponent<BoxCollider>();
-            model.transform.localPosition = Vector3.down * (shape.center.y - shape.size.y * 0.5f);
-            Rigidbody body = model.GetComponent<Rigidbody>();
-            body.isKinematic = true;
-            body.interpolation = RigidbodyInterpolation.None;
-            model.GetComponent<SimulationAircraft>().enabled = false;
-            foreach (AircraftVisualRig rig in model.GetComponentsInChildren<AircraftVisualRig>()) rig.idleMotor = propellerSpeed;
-            SurroundingReflections.LeaveOut(model);
-            return model;
         }
 
         private void ShowLocation()

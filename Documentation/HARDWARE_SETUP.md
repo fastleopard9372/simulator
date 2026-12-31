@@ -111,7 +111,7 @@ UAV1,1,500,500,0,500,0,0,0,0*6B
    - **Phone or tablet:** pair the module in the Android Bluetooth settings. The code is usually 1234 or 0000.
    - **Windows computer with Bluetooth:** pair the module in Windows. Windows makes a COM port for it. If it makes two, the *outgoing* one is right.
    - **Windows computer with a USB serial adapter:** connect GND, and the line that goes to RX of the Bluetooth module to RX of the adapter.
-3. Start the simulator and switch the remote control on. The simulator searches for it by itself. The light in the main menu turns green: **Connected**.
+3. Start the simulator and switch the remote control on. The simulator searches for it by itself. The sign **RC** in the main menu gets green bars. A red cross means no signal: press the sign to see the reason.
 
 If several devices are connected, name yours in the settings file:
 
@@ -123,7 +123,7 @@ If several devices are connected, name yours in the settings file:
 
 ### Measure the sticks once
 
-1. In the main menu press the gear, then **CONTROLLER SETUP**. The eight bars must follow the sticks and switches.
+1. In the main menu press the sign **RC**. It opens **CONTROLLER SETUP**. The eight bars must follow the sticks and switches.
 2. Choose a stick with **NEXT CHANNEL**, then:
    - hold it at one end and press **SET MINIMUM**,
    - hold it at the other end and press **SET MAXIMUM**,
@@ -146,6 +146,8 @@ If several devices are connected, name yours in the settings file:
 **Lost signal:** half a second without a signal stops the simulation, and **NO RC SIGNAL** appears. When the signal is back, a flight goes on by itself after one second.
 
 ## When something is wrong
+
+The simulator shows its messages in **CONTROLLER SETUP** (press **RC** in the main menu) and at the start of a flight.
 
 | Problem | Check |
 | --- | --- |

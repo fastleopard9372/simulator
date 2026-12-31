@@ -60,6 +60,14 @@ namespace UAVSimulator.InputSystem
         public bool HasSignal { get { return Provider.HasSignal; } }
         public int PacketsPerSecond { get; private set; }
 
+        // 0 to 4 for the signal bars on the screens. Good programs send 17 to 50 packets each second.
+        public int Bars {
+            get {
+                int packets = HasSignal ? PacketsPerSecond : 0;
+                return packets == 0 ? 0 : packets < 6 ? 1 : packets < 10 ? 2 : packets < 14 ? 3 : 4;
+            }
+        }
+
         // One or two short sentences for the user.
         public string State {
             get {

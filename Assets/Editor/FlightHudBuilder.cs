@@ -154,8 +154,7 @@ internal static class FlightHudBuilder
         RectTransform panel = UiParts.Panel(hud.transform, "Remote control", UiParts.TopLeft, 82f, 16f, 248f, 54f);
         hud.rcPanel = panel.gameObject;
         UiParts.Label(panel, "Caption", "RC", UiParts.Left, 16f, 0f, 34f, 40f, 24, TextAnchor.MiddleLeft, Color.white);
-        for (int i = 0; i < 4; i++)
-            hud.rcBars[i] = UiParts.Picture(UiParts.Area(panel, "Signal " + (i + 1), UiParts.BottomLeft, 54f + i * 10f, 15f, 7f, 7f + i * 6f), null, hud.barOff, false);
+        UiParts.SignalBars(panel, hud.rcBars, 54f, 15f, hud.barOff);
         UiParts.Picture(UiParts.Area(panel, "Line", UiParts.Left, 106f, 0f, 1f, 34f), null, UiParts.LineColor, false);
         hud.rcState = UiParts.Label(panel, "State", "DISARMED", UiParts.Left, 118f, 0f, 124f, 40f, 23, TextAnchor.MiddleLeft, Color.white);
         panel.gameObject.SetActive(false);

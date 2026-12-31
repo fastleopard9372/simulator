@@ -11,7 +11,7 @@ Phase 4 aircraft meshes and texture atlases, and Phase 5 environment meshes, tex
 - Smoke and glow pictures (`Assets/Textures/Effects`).
 - All sounds (`Assets/Resources/Audio`). They were calculated, not recorded.
 - The three controller programs (`Firmware`).
-- Interface icons and frames (`Assets/Textures/UI/GameUi.png`). `City.jpg` and `Airport.jpg` are screenshots of this project.
+- Interface icons and frames (`Assets/Textures/UI/GameUi.png`). `City.jpg`, `Airport.jpg` and the aircraft pictures (`Assets/Resources/Aircraft/Pictures`) were taken from this project.
 
 ## Font
 

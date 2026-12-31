@@ -18,6 +18,7 @@ Everything here is a normal Unity, Blender or picture file. Nothing needs the in
 | Aircraft colour | `Assets/Materials/Aircraft` |
 | Aircraft lettering and paint | `Tools/AircraftModels/Paint/*.psd` |
 | Aircraft shape | `Tools/AircraftModels/*.blend` |
+| Pictures of the aircraft in the main menu | `Assets/Resources/Aircraft/Pictures` |
 | Speed, climb, lean, power, weight, battery | `Assets/Resources/Profiles` |
 | Dust, wheel smoke and crash smoke | `Assets/Resources/Effects/FlightEffects.prefab` |
 | Sounds | `Assets/Resources/Audio` |
@@ -129,11 +130,20 @@ The FPV camera is fixed to the nose. The camera of the view **Onboard** hangs in
 - **Dust and smoke:** drag `FlightEffects.prefab` into a scene and change its three particle systems: *Dust*, *Touchdown* and *Smoke*. *Dust Per Second*, *Dust Height* and *Vibration* are on the prefab itself. Then press **Apply** and delete it from the scene.
 - **Sounds:** save a WAV file with the same name over the old one. `Rotors`, `Engine`, `Wind` and `Rain` are repeated without a gap, so their end must fit their beginning.
 
+### Picture in the main menu
+
+The cards of the main menu show the pictures in `Assets/Resources/Aircraft/Pictures`. Each picture has the same name as its prefab.
+
+- **After a new colour or shape:** select the prefab or its picture and choose **UAV Simulator > Take Picture Of Selected Aircraft**. The new picture replaces the old one.
+- **Your own photo:** save it over the PNG file. The card shows the middle of the photo.
+- Without a picture the card shows only the name.
+
 ### Add an aircraft
 
 1. In `Assets/Resources/Aircraft` duplicate a prefab (Ctrl+D) and rename it, for example `D05_MyDrone`.
 2. Duplicate its profile too, and drag the copy into the **Profile** field of the new prefab.
-3. Open `SimulatorHub.unity`, select **Menu logic** and add an entry under **Aircraft**: title, description and prefab name.
+3. Open `SimulatorHub.unity`, select **Menu logic** and add an entry under **Aircraft**: title, description and prefab name. The menu makes its card by itself.
+4. Select the new prefab and choose **UAV Simulator > Take Picture Of Selected Aircraft**.
 
 For its own shape and paint, also do this:
 
@@ -141,7 +151,7 @@ For its own shape and paint, also do this:
 2. In `Assets/Textures/Aircraft` copy the three pictures `Drone_Paint.png`, `Drone_Paint_normal.png` and `Drone_Paint_surface.png` to `MyDrone_Paint.png` and so on.
 3. Run `ExportToUnity.bat`.
 4. In `Assets/Editor/AircraftModelSetup.cs` add `"MyDrone"` to `ModelNames` and `"D05_MyDrone"` to `PrefabNames`.
-5. Select the new prefab and choose **Rebuild Selected Aircraft Model**.
+5. Select the new prefab and choose **Rebuild Selected Aircraft Model**, then take its picture again.
 
 ## Settings file
 
@@ -234,7 +244,7 @@ Open the scene and move or turn **Launch pad**. Aircraft start on it, facing its
 
 - Aeroplanes start at **Runway start**.
 - The painted H belongs to the ground of the block `DronePort` or `Airport`. It does not move with the object.
-- In the menu picture the aircraft stands at **City menu place** or **Airport menu place** in `SimulatorHub.unity`.
+- In the menu picture the aircraft stands at **City menu place** or **Airport menu place** in `SimulatorHub.unity`. Turn this object to choose what is seen behind the aircraft.
 
 ### Add a location
 
@@ -253,6 +263,8 @@ Open the scene and move or turn **Launch pad**. Aircraft start on it, facing its
 ## Screens
 
 - **Main menu:** open `SimulatorHub.unity`, press **2D** in the Scene view and open **Menu screen**.
+  - *Aircraft display* is the free space for the aircraft. *Camera Distance* makes the aircraft larger or smaller, *Turn Speed* turns it faster or slower.
+  - *Remote control* is the small sign with the signal bars. *Settings file message* appears only when a line in `simulator.env` is wrong.
 - **Flight screen:** drag `FlightHud.prefab` into a scene. Pause menu, Stop message, Remote control, Touch controls, Camera tilt and FPV horizon are switched off. Switch them on to edit them, and off again before **Apply**.
 - **Map:** select **Minimap**.
   - *Metres Across* is the zoom.
@@ -268,6 +280,7 @@ First choose **UAV Simulator > Validate Project**. It names missing files in the
 | Problem | Check |
 | --- | --- |
 | Aircraft missing in the menu | The prefab name under **Menu logic** must match the file name |
+| The card of an aircraft shows an old picture or none | [Picture in the main menu](#picture-in-the-main-menu) |
 | "Add the scene ... in File > Build Settings" | The scene is not in the build list, or its name is different |
 | Part of an aircraft is pink or plain grey | A material slot in Blender has no material with the same name in `Assets/Materials/Aircraft` |
 | A propeller does not turn | Its name in Blender must contain `Propeller`. Then rebuild the aircraft model |
@@ -301,7 +314,8 @@ All paths start at `Assets/Scripts`.
 | Script | Job |
 | --- | --- |
 | `Core/SimulatorConfig.cs` | Reads the settings file `simulator.env` |
-| `UI/SimulatorHub.cs` | Main menu |
+| `UI/SimulatorHub.cs`, `UI/AircraftCard.cs` | Main menu and its aircraft cards |
+| `UI/AircraftDisplay.cs` | The aircraft in the main menu: size, turning, dragging |
 | `UI/SimulatorSession.cs` | One flight: start on the pad, pause, restart, exit |
 | `UI/FlightHud.cs`, `UI/PauseMenu.cs` | Flight screen and pause menu |
 | `UI/Minimap.cs`, `World/WorldPicture.cs` | Map, grid, and the picture under it |

@@ -20,15 +20,16 @@ internal static class MenuSceneBuilder
 
     public static void Create()
     {
+        AircraftPictures.CreateMissing();
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         SimulatorHub hub = new GameObject("Menu logic").AddComponent<SimulatorHub>();
-        Stage(hub);
+        Camera view = Stage(hub);
         hub.aircraft = new AircraftChoice[] {
             Aircraft("Camera Drone", "Four propellers. Stops and hovers by itself when you let go. Best for learning.", "D01_CameraDrone"),
             Aircraft("Survey Plane", "Small aeroplane. Rolls to take off, keeps its height by itself and flies wide turns.", "A01_SurveyAircraft"),
             Aircraft("VTOL Plane", "Takes off straight up like a drone. Mode 2 switches to fast flight on its wings.", "A04_VtolAircraft")
         };
-        Screen(hub);
+        Screen(hub, view);
         GameObject events = new GameObject("EventSystem");
         events.AddComponent<EventSystem>();
         events.AddComponent<StandaloneInputModule>();
@@ -45,20 +46,19 @@ internal static class MenuSceneBuilder
 
     // ---- 3D background: the real world, so the menu shows the chosen place and weather ----
 
-    private static void Stage(SimulatorHub hub)
+    private static Camera Stage(SimulatorHub hub)
     {
         hub.weather = EnvironmentSceneGenerator.Surroundings(Vector2.zero);
         hub.world = Object.FindObjectOfType<WorldStreamer>();
         hub.stage = new GameObject("Stage").transform;
-        hub.stand = new GameObject("Aircraft stand").transform;
-        hub.stand.SetParent(hub.stage, false);
-        hub.stand.localRotation = Quaternion.Euler(0f, 145f, 0f);
         Camera view = EnvironmentSceneGenerator.View();
         view.fieldOfView = 38f;
         view.transform.SetParent(hub.stage, false);
-        view.transform.localPosition = new Vector3(0f, 1.95f, -10.2f);
+        view.transform.localPosition = new Vector3(0f, 1.8f, -8f);
         view.transform.LookAt(new Vector3(0f, 0.6f, 0f));
+        view.transform.Rotate(0f, -10.5f, 0f, Space.World);         // the aircraft stands between the panel and the right edge of the screen
         hub.world.viewer = view.transform;
+        return view;
     }
 
     private static Transform Place(string name, Vector3 position, float direction)
@@ -71,9 +71,17 @@ internal static class MenuSceneBuilder
 
     // ---- menu screen ----
 
-    private static void Screen(SimulatorHub hub)
+    private static void Screen(SimulatorHub hub, Camera view)
     {
         Transform screen = UiParts.Canvas("Menu screen", 0).transform;
+        RectTransform free = UiParts.Fill(screen, "Aircraft display");
+        free.offsetMin = new Vector2(444f, 210f); free.offsetMax = new Vector2(0f, -90f);
+        UiParts.Picture(free, null, Color.clear, true);             // invisible, but it can be touched
+        hub.display = free.gameObject.AddComponent<AircraftDisplay>();
+        hub.display.view = view;
+        hub.display.stand = new GameObject("Aircraft stand").transform;
+        hub.display.stand.SetParent(hub.stage, false);
+        hub.display.stand.localRotation = Quaternion.Euler(0f, 145f, 0f);
         Shade(screen, "Top shade", 1f, 150f);
         Shade(screen, "Bottom shade", 0f, 260f);
         UiParts.Picture(UiParts.Area(screen, "Title mark", UiParts.TopLeft, 40f, 28f, 6f, 58f), null, UiParts.Orange, false);
@@ -82,11 +90,12 @@ internal static class MenuSceneBuilder
         Button settings = UiParts.IconButton(screen, "Settings button", "gear", UiParts.TopRight, 40f, 28f, 58f, 58f, 36f);
         UiParts.Click(settings, hub.OpenSettings);
 
-        AircraftInfo(hub, screen);
+        AircraftPanel(hub, screen);
         Locations(hub, screen);
         Coordinates(hub, screen);
         Weather(hub, screen);
         Controller(hub, screen);
+        Problem(hub, screen);
         Button start = UiParts.Button(screen, "Start flight", UiParts.BottomRight, 40f, 24f, 198f, 172f, UiParts.Orange);
         UiParts.Click(start, hub.StartFlight);
         UiParts.Picture(UiParts.Area(start.transform, "Icon", UiParts.Centre, 0f, 26f, 64f, 64f), "play", UiParts.Dark, false);
@@ -106,26 +115,82 @@ internal static class MenuSceneBuilder
         UiParts.Picture(area, "fade", new Color(0.01f, 0.03f, 0.06f, 0.8f), false);
     }
 
-    private static void AircraftInfo(SimulatorHub hub, Transform screen)
+    private static void AircraftPanel(SimulatorHub hub, Transform screen)
     {
-        RectTransform panel = UiParts.Panel(screen, "Aircraft", UiParts.TopLeft, 40f, 122f, 340f, 236f);
-        hub.aircraftNumber = UiParts.Label(panel, "Number", "1 / 3", UiParts.TopLeft, 20f, 12f, 100f, 24f, 19, TextAnchor.MiddleLeft, UiParts.Orange);
-        hub.aircraftTitle = UiParts.Label(panel, "Name", "CAMERA DRONE", UiParts.TopLeft, 20f, 32f, 310f, 46f, 39, TextAnchor.MiddleLeft, Color.white);
-        hub.aircraftDescription = UiParts.Label(panel, "Description", "", UiParts.TopLeft, 20f, 80f, 304f, 70f, 20, TextAnchor.UpperLeft, UiParts.Muted);
+        RectTransform panel = UiParts.Panel(screen, "Aircraft", UiParts.BottomLeft, 40f, 210f, 404f, 300f);
+        Caption(panel, "AIRCRAFT");
+        hub.aircraftCards = CardRow(panel);
+        foreach (AircraftChoice choice in hub.aircraft) {
+            AircraftCard card = Card(hub.aircraftCards, choice.title, AircraftPictures.Get(choice.prefabName), 27f, 17).gameObject.AddComponent<AircraftCard>();
+            card.button = card.GetComponent<Button>();
+            card.picture = card.GetComponent<RawImage>();
+            card.title = card.GetComponentInChildren<Text>();
+            card.selectedFrame = card.transform.Find("Selected frame").gameObject;
+        }
+        hub.aircraftDescription = UiParts.Label(panel, "Description", "", UiParts.TopLeft, 16f, 168f, 372f, 50f, 20, TextAnchor.UpperLeft, UiParts.Muted);
         hub.aircraftDescription.lineSpacing = 0.88f;
-        UiParts.Picture(UiParts.Area(panel, "Line", UiParts.TopLeft, 20f, 160f, 300f, 1f), null, UiParts.LineColor, false);
+        hub.aircraftDescription.resizeTextForBestFit = true;        // a longer text gets smaller letters
+        hub.aircraftDescription.resizeTextMinSize = 14;
+        hub.aircraftDescription.resizeTextMaxSize = 20;
+        hub.aircraftDescription.verticalOverflow = VerticalWrapMode.Truncate;
+        UiParts.Picture(UiParts.Area(panel, "Line", UiParts.TopLeft, 16f, 225f, 372f, 1f), null, UiParts.LineColor, false);
         Text label;
-        hub.weight = Stat(panel, "WEIGHT", 20f, out label);
-        hub.flightTime = Stat(panel, "FLIGHT TIME", 108f, out label);
-        hub.takeoffValue = Stat(panel, "TAKEOFF", 206f, out hub.takeoffLabel);
-        UiParts.Click(UiParts.IconButton(screen, "Previous aircraft", "left", UiParts.TopLeft, 412f, 232f, 60f, 104f, 40f), hub.ChangeAircraft, -1);
-        UiParts.Click(UiParts.IconButton(screen, "Next aircraft", "right", UiParts.TopRight, 40f, 232f, 60f, 104f, 40f), hub.ChangeAircraft, 1);
+        hub.weight = Stat(panel, "WEIGHT", 16f, out label);
+        hub.flightTime = Stat(panel, "FLIGHT TIME", 128f, out label);
+        hub.takeoffValue = Stat(panel, "TAKEOFF", 254f, out hub.takeoffLabel);
+    }
+
+    // Cards side by side. When there are more than the panel can show, the row can be dragged.
+    private static RectTransform CardRow(Transform panel)
+    {
+        RectTransform window = UiParts.Area(panel, "Cards", UiParts.TopLeft, 16f, 38f, 372f, 120f);
+        window.gameObject.AddComponent<RectMask2D>();
+        RectTransform row = UiParts.Area(window, "Row", UiParts.TopLeft, 0f, 0f, 372f, 120f);
+        HorizontalLayoutGroup list = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+        list.spacing = 9f;
+        list.childControlWidth = list.childControlHeight = true;
+        list.childForceExpandWidth = list.childForceExpandHeight = true;
+        ScrollRect scroll = window.gameObject.AddComponent<ScrollRect>();
+        scroll.content = row; scroll.viewport = window;
+        scroll.vertical = false;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        return row;
+    }
+
+    // A picture to press, with its name at the lower edge and an orange frame for the chosen one.
+    private static RectTransform Card(Transform parent, string title, Texture picture, float nameHeight, int nameSize)
+    {
+        RectTransform card = UiParts.Area(parent, title, UiParts.TopLeft, 0f, 0f, 182f, 120f);
+        RawImage image = card.gameObject.AddComponent<RawImage>();
+        image.texture = picture;
+        card.gameObject.AddComponent<Button>().targetGraphic = image;
+        RectTransform strip = Side(card, "Name background", UiParts.Bottom, nameHeight);
+        UiParts.Picture(strip, null, new Color(0.02f, 0.04f, 0.07f, 0.85f), false);
+        Text name = UiParts.Label(strip, "Name", title, UiParts.Centre, 0f, 0f, 0f, 0f, nameSize, TextAnchor.MiddleCenter, Color.white);
+        name.rectTransform.anchorMin = Vector2.zero; name.rectTransform.anchorMax = Vector2.one;
+        RectTransform frame = UiParts.Fill(card, "Selected frame");
+        foreach (Vector2 side in new Vector2[] { UiParts.Top, UiParts.Bottom, UiParts.Left, UiParts.Right })
+            UiParts.Picture(Side(frame, "Edge", side, 3f), null, UiParts.Orange, false);
+        return card;
+    }
+
+    // A strip along one side of its parent.
+    private static RectTransform Side(Transform parent, string name, Vector2 side, float thickness)
+    {
+        RectTransform strip = UiParts.Fill(parent, name);
+        bool flat = side.x == 0.5f;
+        strip.anchorMin = new Vector2(flat ? 0f : side.x, flat ? side.y : 0f);
+        strip.anchorMax = new Vector2(flat ? 1f : side.x, flat ? side.y : 1f);
+        strip.pivot = side;
+        strip.sizeDelta = flat ? new Vector2(0f, thickness) : new Vector2(thickness, 0f);
+        strip.anchoredPosition = Vector2.zero;
+        return strip;
     }
 
     private static Text Stat(Transform panel, string caption, float x, out Text label)
     {
-        label = UiParts.Label(panel, caption, caption, UiParts.TopLeft, x, 170f, 124f, 20f, 15, TextAnchor.MiddleLeft, UiParts.Muted);
-        return UiParts.Label(panel, caption + " value", "-", UiParts.TopLeft, x, 188f, 110f, 34f, 27, TextAnchor.MiddleLeft, Color.white);
+        label = UiParts.Label(panel, caption, caption, UiParts.TopLeft, x, 235f, 124f, 20f, 15, TextAnchor.MiddleLeft, UiParts.Muted);
+        return UiParts.Label(panel, caption + " value", "-", UiParts.TopLeft, x, 253f, 120f, 34f, 27, TextAnchor.MiddleLeft, Color.white);
     }
 
     private static void Locations(SimulatorHub hub, Transform screen)
@@ -136,32 +201,19 @@ internal static class MenuSceneBuilder
             Location(hub, panel, 0, "Modern City", "ModernCity", "City.jpg"),
             Location(hub, panel, 1, "Civilian Airport", "CivilianAirport", "Airport.jpg")
         };
-        hub.locations[0].place = Place("City", new Vector3(-24f, 0f, 24f), 0f);
-        hub.locations[1].place = Place("Airport", new Vector3(3160f, 0f, -2800f), 60f);
+        hub.locations[0].place = Place("City", new Vector3(-24f, 0f, 46f), 25f);
+        hub.locations[1].place = Place("Airport", new Vector3(3160f, 0f, -2778f), 45f);
     }
 
     private static LocationChoice Location(SimulatorHub hub, Transform panel, int index, string title, string sceneName, string picture)
     {
         LocationChoice choice = new LocationChoice();
         choice.title = title; choice.sceneName = sceneName;
-        RectTransform card = UiParts.Area(panel, title, UiParts.TopLeft, 16f + index * 190f, 38f, 182f, 120f);
-        RawImage image = card.gameObject.AddComponent<RawImage>();
-        image.texture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/UI/" + picture);
-        Button button = card.gameObject.AddComponent<Button>();
-        button.targetGraphic = image;
-        UiParts.Click(button, hub.SelectLocation, index);
-        UiParts.Picture(UiParts.Area(card, "Name background", UiParts.Bottom, 0f, 0f, 182f, 30f), null, new Color(0.02f, 0.04f, 0.07f, 0.85f), false);
-        UiParts.Label(card, "Name", title, UiParts.Bottom, 0f, 0f, 176f, 30f, 20, TextAnchor.MiddleCenter, Color.white);
-        RectTransform frame = UiParts.Fill(card, "Selected frame");
-        Edge(frame, UiParts.Top, 182f, 3f); Edge(frame, UiParts.Bottom, 182f, 3f);
-        Edge(frame, UiParts.Left, 3f, 120f); Edge(frame, UiParts.Right, 3f, 120f);
-        choice.selectedFrame = frame.gameObject;
+        RectTransform card = Card(panel, title, AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/UI/" + picture), 30f, 20);
+        card.anchoredPosition = new Vector2(16f + index * 190f, -38f);
+        UiParts.Click(card.GetComponent<Button>(), hub.SelectLocation, index);
+        choice.selectedFrame = card.Find("Selected frame").gameObject;
         return choice;
-    }
-
-    private static void Edge(Transform frame, Vector2 side, float width, float height)
-    {
-        UiParts.Picture(UiParts.Area(frame, "Edge", side, 0f, 0f, width, height), null, UiParts.Orange, false);
     }
 
     private static void Coordinates(SimulatorHub hub, Transform screen)
@@ -212,18 +264,30 @@ internal static class MenuSceneBuilder
         return UiParts.Label(panel, caption, "-", UiParts.TopLeft, 144f, y, 86f, 40f, 21, TextAnchor.MiddleCenter, Color.white);
     }
 
-    // Whether the remote control is connected. Hidden while the settings file has chosen the keyboard or the touchscreen.
+    // Signal of the remote control, as on the flight screen. Pressing it opens the setup with all details.
     private static void Controller(SimulatorHub hub, Transform screen)
     {
-        RectTransform panel = UiParts.Panel(screen, "Remote control", UiParts.TopRight, 110f, 28f, 420f, 58f);
-        hub.controllerPanel = panel.gameObject;
-        hub.controllerLight = UiParts.Picture(UiParts.Area(panel, "Light", UiParts.Left, 16f, 0f, 14f, 14f), "circle", UiParts.Orange, false);
-        hub.controllerName = UiParts.Label(panel, "Name", "", UiParts.TopLeft, 42f, 5f, 360f, 26f, 21, TextAnchor.MiddleLeft, Color.white);
-        hub.controllerState = UiParts.Label(panel, "State", "", UiParts.TopLeft, 42f, 30f, 372f, 22f, 16, TextAnchor.MiddleLeft, UiParts.Muted);
-        hub.controllerState.resizeTextForBestFit = true;                // a long message stays in one line
-        hub.controllerState.verticalOverflow = VerticalWrapMode.Truncate;
-        hub.controllerState.resizeTextMinSize = 11;
-        hub.controllerState.resizeTextMaxSize = 16;
+        Button sign = UiParts.Button(screen, "Remote control", UiParts.TopRight, 110f, 28f, 104f, 58f, UiParts.PanelColor);
+        UiParts.Click(sign, hub.OpenControllerSetup);
+        UiParts.Picture(UiParts.Fill(sign.transform, "Frame"), "button_line", UiParts.LineColor, false);
+        UiParts.Label(sign.transform, "Caption", "RC", UiParts.Left, 16f, 0f, 34f, 40f, 24, TextAnchor.MiddleLeft, Color.white);
+        UiParts.SignalBars(sign.transform, hub.rcBars, 53f, 17f, hub.barOff);
+        hub.rcMissing = UiParts.Picture(UiParts.Area(sign.transform, "No signal", UiParts.TopLeft, 51f, 15f, 17f, 17f), "close", hub.barWeak, false).gameObject;
+        hub.rcSign = sign.gameObject;
+    }
+
+    // One line about a mistake in the settings file. The box is as wide as its text.
+    private static void Problem(SimulatorHub hub, Transform screen)
+    {
+        RectTransform box = UiParts.Panel(screen, "Settings file message", UiParts.TopRight, 40f, 96f, 500f, 32f);
+        box.Find("Frame").gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+        HorizontalLayoutGroup row = box.gameObject.AddComponent<HorizontalLayoutGroup>();
+        row.padding = new RectOffset(14, 14, 0, 0);
+        row.childControlWidth = row.childControlHeight = true;
+        box.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        hub.problemText = UiParts.Label(box, "Message", "", UiParts.Centre, 0f, 0f, 472f, 32f, 17, TextAnchor.MiddleLeft, hub.messageError);
+        hub.problemText.horizontalOverflow = HorizontalWrapMode.Overflow;
+        hub.problemBox = box.gameObject;
     }
 
     private static void Caption(Transform panel, string text)

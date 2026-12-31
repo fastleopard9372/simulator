@@ -229,8 +229,7 @@ namespace UAVSimulator.UI
                 rightDisplay.SetUp(ThrottleIsLeft ? "PITCH / ROLL" : "THROTTLE / ROLL", keyboard, false);
             }
             if (controllers.Rc == null) return;
-            // Good programs send 17 to 50 packets each second.
-            int packets = controllers.Rc.HasSignal ? controllers.Rc.PacketsPerSecond : 0, bars = packets == 0 ? 0 : packets < 6 ? 1 : packets < 10 ? 2 : packets < 14 ? 3 : 4;
+            int bars = controllers.Rc.Bars;
             for (int i = 0; i < rcBars.Length; i++) rcBars[i].color = i < bars ? bars > 1 ? good : danger : barOff;
             bool armed = session.Controls.Channels.arm > 0.5f;
             rcState.text = !controllers.Rc.HasSignal ? "NO SIGNAL" : armed ? "ARMED" : "DISARMED";
