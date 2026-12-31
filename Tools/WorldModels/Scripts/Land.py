@@ -9,14 +9,15 @@ from PIL import Image
 MIN, SIZE, N, STEP, CELLS = -10200.0, 20480.0, 1025, 20.0, 256
 FLAT = -0.09375; WATER = -3.2; LOW, RANGE = -20.0, 2048.0                      # stored heights: LOW + value / 65535 * RANGE
 CENTRE = (0.0, 840.0); AIRPORT = (3200.0, -2800.0)
+HOUSES, FLATS, TOWN, DOWNTOWN, PARKS = 1500, 1220, 800, 460, 0.10                  # size of the city: metres from its middle to the end of every zone, and the share of parks
 VILLAGES = [(-3360, -1040, 330), (2880, 2640, 340), (-2640, 3840, 320), (720, -3600, 330), (4480, 640, 260), (-4240, -3200, 260), (-4640, 2720, 240), (2480, -4640, 230)]
 RIVER_W = [(-2600, 240), (-3000, 300), (-3500, 520), (-4000, 760), (-4500, 900)]; RIVER_E = [(2600, 240), (3000, 160), (3500, -60), (4100, -160), (4800, 40), (5500, 140), (6200, -80), (6900, -120), (7600, 100), (8400, 60), (9300, -140), (10400, -100)]
 LAKE = (-5250, 1000, 1150, 640)
-ROADS = {"Airport road": [(1000, -1480), (1040, -1800), (1500, -2150), (2150, -2300), (2900, -2700), (3340, -3100), (3760, -2900), (3800, -2500), (3525, -2400)],
+ROADS = {"Airport road": [(440, -440), (620, -800), (860, -1160), (1000, -1480), (1040, -1800), (1500, -2150), (2150, -2300), (2900, -2700), (3340, -3100), (3760, -2900), (3800, -2500), (3525, -2400)],
          "South road": [(1500, -2150), (1250, -2700), (900, -3200), (760, -3420)], "South valley": [(720, -3780), (1300, -4250), (2000, -4550), (2380, -4620)],
-         "West road": [(-2280, -360), (-2600, -520), (-3000, -820), (-3220, -980)], "West valley": [(-3500, -1200), (-3800, -1900), (-4100, -2700), (-4200, -3060)],
-         "North road": [(-760, 3160), (-1100, 3450), (-1700, 3700), (-2300, 3800), (-2500, 3830)], "North valley": [(-2780, 3880), (-3500, 3700), (-4150, 3150), (-4520, 2820)],
-         "East road": [(2280, 1240), (2600, 1700), (2760, 2200), (2820, 2480)], "Gap road": [(2280, 520), (3000, 620), (3700, 720), (4360, 680)], "Pass road": [(4600, 640), (5400, 560), (6300, 420), (7200, 480), (8300, 420), (9300, 260), (10200, 300)]}
+         "West road": [(-1160, 40), (-1500, -60), (-1900, -180), (-2280, -360), (-2600, -520), (-3000, -820), (-3220, -980)], "West valley": [(-3500, -1200), (-3800, -1900), (-4100, -2700), (-4200, -3060)],
+         "North road": [(-300, 1960), (-380, 2340), (-560, 2760), (-760, 3160), (-1100, 3450), (-1700, 3700), (-2300, 3800), (-2500, 3830)], "North valley": [(-2780, 3880), (-3500, 3700), (-4150, 3150), (-4520, 2820)],
+         "East road": [(1240, 1060), (1600, 1060), (1960, 1100), (2280, 1240), (2600, 1700), (2760, 2200), (2820, 2480)], "Gap road": [(1240, 480), (1600, 470), (1960, 480), (2280, 520), (3000, 620), (3700, 720), (4360, 680)], "Pass road": [(4600, 640), (5400, 560), (6300, 420), (7200, 480), (8300, 420), (9300, 260), (10200, 300)]}
 def spline(p, step=10.0):
     p = np.array(p, float); out = []
     for i in range(len(p) - 1):
@@ -83,11 +84,12 @@ def zones(H, work):
     basin = np.hypot(X, Z - 300); M[(slope < 0.10) & (big > 0.42)] = IDS["Field"]; M[(big < 0.40) | (slope > 0.22) | ((mid > 150) & (mixed < 0.62))] = IDS["Forest"]; M[(slope > 0.62) | (mid > 820 + 240 * mixed)] = IDS["Rock"]; M[lo < -2.5] = IDS["Water"]
     farm = (M == IDS["Field"]) & (r.random(M.shape) < 0.022) & (slope < 0.035); M[farm] = IDS["Farm"]
     d = np.hypot((X - CENTRE[0]) * 0.94, (Z - CENTRE[1]) * 1.04) + 620 * (fbm(CELLS, 16, 3, 53) - 0.5) * 2 * smooth(300, 1500, np.hypot(X, Z - CENTRE[1])); level = np.abs(nd.maximum_filter(np.abs(H - FLAT), 9)[2::4, 2::4][:256, :256]) < 0.05; e = Z < 240
-    M[(d < 2300) & level] = IDS["Houses"]; M[(d < 1750) & level] = IDS["Flats"]; M[(d < 1150) & level] = IDS["City"]; M[(d < 620) & level & (Z > 260)] = IDS["Downtown"]
-    M[(d < 2350) & level & (X > 1100) & (Z < 200) & (Z > -1000)] = IDS["Works"]; inside = (d < 2300) & level; M[inside & (r.random(M.shape) < 0.055)] = IDS["Park"]; M[inside & (np.abs(X + 640) < 90) & (np.abs(Z - 760) < 170)] = IDS["Park"]; M[inside & (np.abs(X - 720) < 130) & (np.abs(Z - 1500) < 90)] = IDS["Park"]
+    M[(d < HOUSES) & level] = IDS["Houses"]; M[(d < FLATS) & level] = IDS["Flats"]; M[(d < TOWN) & level] = IDS["City"]; M[(d < DOWNTOWN) & level & (Z > 260)] = IDS["Downtown"]
+    M[(d < HOUSES) & level & (X > 0.45 * HOUSES) & (Z < 200) & (Z > -1000)] = IDS["Works"]; inside = (d < HOUSES) & level; M[inside & (r.random(M.shape) < PARKS)] = IDS["Park"]; M[inside & (np.abs(X + 640) < 90) & (np.abs(Z - 760) < 170)] = IDS["Park"]; M[inside & (np.abs(X - 720) < 130) & (np.abs(Z - 1500) < 90)] = IDS["Park"]
     M[inside & (np.abs(X) < 125) & (Z > 270) & (Z < 1230)] = IDS["Park"]                 # green axis in front of the drone port: free air for take-off
-    for (x, z, rad), lev in zip(VILLAGES, json.load(open(os.path.join(work, "land.json")))["levels"]): dv = np.hypot(X - x, Z - z) + 90 * (mixed - 0.5) * 2; flat = nd.maximum_filter(np.abs(H - lev), 5)[2::4, 2::4][:256, :256] < 0.05; M[(dv < rad - 40) & flat] = IDS["Houses"]; M[(dv < 70) & flat] = IDS["City"]
-    M[(np.abs(Z - 240) < 5) & (np.abs(X) < 2600)] = IDS["River"]; M[(X > -90) & (X < 90) & (Z > -10) & (Z < 170)] = IDS["Place"]; ap = (X > AIRPORT[0] - 121) & (X < AIRPORT[0] + 321) & (Z > AIRPORT[1] - 121) & (Z < AIRPORT[1] + 921); M[(X > AIRPORT[0] - 520) & (X < AIRPORT[0] + 480) & (Z > AIRPORT[1] - 760) & (Z < AIRPORT[1] + 1560) & (M != IDS["Water"])] = IDS["Meadow"]; M[ap] = IDS["Place"]; M[(np.abs(X + 2080) < 41) & (np.abs(Z - 2480) < 41)] = IDS["Meadow"]
+    for (x, z, rad), lev in zip(VILLAGES, json.load(open(os.path.join(work, "land.json")))["levels"]): dv = np.hypot(X - x, Z - z) + 90 * (mixed - 0.5) * 2; flat = nd.maximum_filter(np.abs(H - lev), 5)[2::4, 2::4][:256, :256] < 0.05; M[(dv < 0.85 * rad - 40) & flat] = IDS["Houses"]; M[(dv < 70) & flat] = IDS["City"]
+    canal = (np.abs(Z - 240) < 5) & (np.abs(X) < 2600); town = M <= IDS["Park"]; beside = nd.binary_dilation(town, np.ones((3, 3))); M[canal] = np.where(beside, IDS["River"], IDS["Water"])[canal];      # with walls and streets in the city, a natural river outside
+    M[(X > -90) & (X < 90) & (Z > -10) & (Z < 170)] = IDS["Place"]; ap = (X > AIRPORT[0] - 121) & (X < AIRPORT[0] + 321) & (Z > AIRPORT[1] - 121) & (Z < AIRPORT[1] + 921); M[(X > AIRPORT[0] - 520) & (X < AIRPORT[0] + 480) & (Z > AIRPORT[1] - 760) & (Z < AIRPORT[1] + 1560) & (M != IDS["Water"])] = IDS["Meadow"]; M[ap] = IDS["Place"]; M[(np.abs(X + 2080) < 41) & (np.abs(Z - 2480) < 41)] = IDS["Meadow"]
     for p in ROADS.values():                                       # no trees and farms on the roads
         for x, z in spline(p, 20): i, j = int((x - MIN) // 80), int((z - MIN) // 80); M[j, i] = IDS["Meadow"] if 0 <= i < 256 and 0 <= j < 256 and M[j, i] in (IDS["Forest"], IDS["Farm"], IDS["Field"], IDS["Rock"]) else M[min(j, 255), min(i, 255)]
     print("cells:", {k: int((M == i).sum()) for k, i in IDS.items()}); return M

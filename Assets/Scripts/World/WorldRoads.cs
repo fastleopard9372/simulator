@@ -48,12 +48,13 @@ namespace UAVSimulator.WorldSystem
             way.Add(before);
             for (int i = 0; i + 1 < points.Count; i++) {
                 Vector2 a = points[Mathf.Max(0, i - 1)], b = points[i], c = points[i + 1], d = points[Mathf.Min(points.Count - 1, i + 2)];
-                int steps = Mathf.Max(2, (int)(c - b).magnitude);
+                int steps = Mathf.Max(2, (int)((c - b).magnitude / 3f));
                 for (int k = 1; k <= steps; k++) {
                     float t = (float)k / steps;
                     Vector2 p = 0.5f * (2f * b + (c - a) * t + (2f * a - 5f * b + 4f * c - d) * t * t + (3f * b - a - 3f * c + d) * t * t * t);
-                    rest += (p - before).magnitude; before = p;
-                    if (rest >= Piece) { way.Add(p); rest = 0f; }
+                    float move = (p - before).magnitude;
+                    if (rest + move >= Piece) { way.Add(Vector2.Lerp(before, p, (Piece - rest) / move)); rest += move - Piece; } else rest += move;
+                    before = p;
                 }
             }
             lines.Add(way);

@@ -15,6 +15,8 @@ namespace UAVSimulator.UI
         public static float FollowDistance { get { return PlayerPrefs.GetFloat("sim.distance", 6f); } }
         public static bool Shake { get { return PlayerPrefs.GetInt("sim.vibration", 1) != 0; } }
         public static bool ShowMap { get { return PlayerPrefs.GetInt("sim.map", 1) != 0; } }
+        // Map with the picture of the land, or in one plain colour.
+        public static bool MapPicture { get { return PlayerPrefs.GetInt("sim.mapPicture", 1) != 0; } }
 
         public static void SetGraphics(int value) { PlayerPrefs.SetInt("sim.graphics", Mathf.Clamp(value, 0, 2)); PlayerPrefs.Save(); ApplyGraphics(); }
         public static void ApplyGraphics()
@@ -33,13 +35,12 @@ namespace UAVSimulator.UI
         public static void SetFollowDistance(float value) { PlayerPrefs.SetFloat("sim.distance", Mathf.Clamp(value, 3f, 20f)); PlayerPrefs.Save(); }
         public static void SetShake(bool value) { PlayerPrefs.SetInt("sim.vibration", value ? 1 : 0); PlayerPrefs.Save(); }
         public static void SetShowMap(bool value) { PlayerPrefs.SetInt("sim.map", value ? 1 : 0); PlayerPrefs.Save(); }
+        public static void SetMapPicture(bool value) { PlayerPrefs.SetInt("sim.mapPicture", value ? 1 : 0); PlayerPrefs.Save(); }
 
         // ---- controller. Which one is used is written in the settings file simulator.env ----
 
         // Stick layout: 2 has the throttle on the left stick, 1 has it on the right. Saved with the calibration.
-        public static int StickLayout {
-            get { CalibrationProfile calibration = new CalibrationProfile(); calibration.Load(); return calibration.layout; }
-        }
+        public static int StickLayout { get { return CalibrationProfile.SavedLayout; } }
         public static void SetStickLayout(int value)
         {
             CalibrationProfile calibration = new CalibrationProfile();

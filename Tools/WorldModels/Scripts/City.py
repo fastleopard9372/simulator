@@ -1,7 +1,7 @@
 # Makes all model files for Unity.   blender -b --factory-startup -P City.py -- <result folder> [CityBuildings CityProps CityGrounds]
 import bpy, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import Shapes, Buildings, Props, Blocks, Places
+import Shapes, Buildings, Props, Blocks, Places, Thin
 OUT = sys.argv[sys.argv.index("--") + 1]; os.makedirs(OUT, exist_ok=True)
 def export(name):
     x = 0
@@ -20,5 +20,5 @@ for file, module in (("CityBuildings", Buildings), ("CityProps", Props)):
     export_if(file)
 near, far = fresh(); plan = []
 for n in Blocks.NAMES + Places.PLACES:
-    b = Blocks.Block(n); (getattr(Blocks, n, None) or getattr(Places, n))(b); b.ground.build(near, far); plan.append(dict(name=n, items=b.items))
+    b = Blocks.Block(n); (getattr(Blocks, n, None) or getattr(Places, n))(b); b.ground.build(near, far); plan.append(dict(name=n, items=Thin.thin(b.items)))
 export_if("CityGrounds"); json.dump(dict(blocks=plan, models=[dict(name=k, boxes=[dict(x0=q[0], y0=q[1], z0=q[2], x1=q[3], y1=q[4], z1=q[5]) for q in v]) for k, v in boxes.items()]), open(os.path.join(OUT, "CityPlan.json"), "w"), separators=(",", ":")); print("PLAN", sum(len(p["items"]) for p in plan), "things")

@@ -162,3 +162,25 @@ See the newest task at the end of this file.
 - **Not tested:** Unity 5.6.7f1, an APK, the phone, a real touch screen, a real remote control and real Bluetooth modules.
 - **Earlier version:** git commit `19fbf1a` holds every changed file as it was before this task.
 - **Open:** the 69 MB of unused files listed two tasks before are still in the project.
+
+## Latest task: a crash is a failure, no exercise box (2026-12-31)
+
+- **Crash:** the message is now **FLIGHT FAILED** with the reason: the impact was too fast, or the aircraft fell into the water. Before, "Exercise complete" could stand next to "CRASHED".
+- **Exercise box:** hidden on the flight screen, together with the message "EXERCISE COMPLETE". `SHOW_TRAINING=ON` in `simulator.env` shows both again. A crash then makes the exercise failed until the restart.
+- **Tested** in isolated copies with Unity 5.6.5f1; details are in `Documentation/TEST_RESULTS.md`.
+- **Not tested:** Unity 5.6.7f1, an APK, the phone, a real remote control.
+- **Earlier version:** git commit `c60fee3` holds every changed file as it was before this task.
+- **Open:** two small faults in the sound. The wind goes on in the pause menu, and the sound `Ready` is never played.
+
+## Latest task: faster, fewer buildings and trees, plain map (2026-12-31)
+
+- **Fewer things:** the city is smaller and has more parks. 4,003 houses instead of 10,056, 42,586 plants in the city instead of 162,541, and 42 trees on a field of forest instead of 105. The size of the world, the mountains and the airport are the same.
+- **Loading:** the world is built once and kept between the menu and the flights. The parts of the city are joined in a faster way.
+- **Flight screen:** it read the stored stick layout 43 values at a time, twice in every picture. Now it reads it once. Grid and compass are drawn again only when needed.
+- **Map:** pressing it changes between the picture of the land and one plain colour. Pressing the strip at its top changes its size.
+- **Smaller program:** `VisualUpgrades` (old models that nothing uses) was moved from `Assets/Resources` to `Assets/ThirdParty`, because Unity packs everything in `Resources` into the app. Nothing was deleted.
+- **New menu:** **UAV Simulator > World > Thin Out Trees In Selected Blocks**. See `HOW_TO_EDIT.md`.
+- **Tested** in isolated copies with Unity 5.6.5f1; numbers before and after are in `Documentation/TEST_RESULTS.md`.
+- **Not tested:** Unity 5.6.7f1, an APK, the phone. Frame rate and loading time on the phone are not known.
+- **Earlier version:** git commit `c60fee3` holds every changed file, except the crash message of the task before, which was not committed yet.
+- **Open:** the 69 MB of unused files are still in the project, but no longer in the app. Two small faults in the sound: see the task before.

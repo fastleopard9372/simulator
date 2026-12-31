@@ -120,6 +120,7 @@ namespace UAVSimulator.UI
         public void ToggleArm() { session.Controllers.ToggleTouchArm(); session.PlayClick(); }
         public void StopButton() { session.Restart(); }
         public void NextMapSize() { map.NextSize(); session.PlayClick(); }
+        public void NextMapBackground() { map.NextBackground(); session.PlayClick(); }
 
         public void ToggleMap()
         {
@@ -245,7 +246,7 @@ namespace UAVSimulator.UI
             flightTime.text = (seconds / 60) + ":" + (seconds % 60).ToString("00");
             progressBar.fillAmount = training.Progress01;
             progressBar.color = training.Completed ? good : normal;
-            if (training.Completed && !completedShown) ShowNotice("EXERCISE COMPLETE");
+            if (training.Completed && !completedShown && trainingPanel.activeSelf) ShowNotice("EXERCISE COMPLETE");
             completedShown = training.Completed;
         }
 

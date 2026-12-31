@@ -6,7 +6,7 @@ The scripts show where everything comes from, and they can make it again. Result
 
 | Script | Makes | Needs |
 | --- | --- | --- |
-| `City.py` with `Shapes.py`, `Buildings.py`, `Props.py`, `Blocks.py`, `Places.py` | Buildings, cars, lamps, ground of the blocks, and `CityPlan.json` | Blender |
+| `City.py` with `Shapes.py`, `Buildings.py`, `Props.py`, `Blocks.py`, `Places.py`, `Thin.py` | Buildings, cars, lamps, ground of the blocks, and `CityPlan.json` | Blender |
 | `Trees.py`, then `FoliagePicture.py` | Trees and `Foliage.png` | Blender, Python, photos |
 | `CityPictures.py`, then `WallPicture.py` | `CityWalls_color.jpg`, `CityWalls_data.jpg`, `FarWalls.png` | Blender, Python |
 | `GroundPictures.py`, then `GroundPicture.py` | `CityGround_color.jpg` | Python, photos |

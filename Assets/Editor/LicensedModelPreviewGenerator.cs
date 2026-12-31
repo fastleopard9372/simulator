@@ -11,14 +11,14 @@ public static class LicensedModelPreviewGenerator
     [MenuItem("UAV Simulator/Generate Licensed Model Previews")]
     public static void Generate()
     {
-        if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
-        if (!AssetDatabase.IsValidFolder("Assets/Resources/VisualUpgrades"))
-            AssetDatabase.CreateFolder("Assets/Resources", "VisualUpgrades");
+        // Not in a "Resources" folder: Unity would pack these unused models into the app.
+        if (!AssetDatabase.IsValidFolder("Assets/ThirdParty/VisualUpgrades"))
+            AssetDatabase.CreateFolder("Assets/ThirdParty", "VisualUpgrades");
         foreach (string name in Names) {
             string folder = "Assets/ThirdParty/" + name + "/";
             string prefabPath = folder + name + "_Visual.prefab";
             if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null || File.Exists(prefabPath)) {
-                CopyForRuntime(name, prefabPath);
+                CopyPreview(name, prefabPath);
                 continue;
             }
             GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(folder + name + ".fbx");
@@ -59,15 +59,15 @@ public static class LicensedModelPreviewGenerator
             foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>(true)) renderer.sharedMaterial = material;
             PrefabUtility.CreatePrefab(prefabPath, root);
             Object.DestroyImmediate(root);
-            CopyForRuntime(name, prefabPath);
+            CopyPreview(name, prefabPath);
             Debug.Log("Created licensed model preview: " + prefabPath);
         }
         AssetDatabase.SaveAssets();
     }
 
-    private static void CopyForRuntime(string name, string prefabPath)
+    private static void CopyPreview(string name, string prefabPath)
     {
-        string runtimePath = "Assets/Resources/VisualUpgrades/" + name + ".prefab";
-        if (!File.Exists(runtimePath)) AssetDatabase.CopyAsset(prefabPath, runtimePath);
+        string copyPath = "Assets/ThirdParty/VisualUpgrades/" + name + ".prefab";
+        if (!File.Exists(copyPath)) AssetDatabase.CopyAsset(prefabPath, copyPath);
     }
 }

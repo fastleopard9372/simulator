@@ -15,15 +15,12 @@ namespace UAVSimulator.WorldSystem
         private sealed class Kind
         {
             public Material[] sheets;
-            public Vector3[] points, normals, cardPoints, cardNormals;
-            public Color32[] colours, cardColours;
-            public Vector2[] picture, cardPicture;
+            public Mesh far, crowns;
+            public Vector3[] cardPoints, cardNormals;
+            public Color32[] cardColours;
+            public Vector2[] cardPicture;
             public Vector4[] cardTree;
             public int[] triangles, lowTriangles, cardTriangles;
-            public Vector3[] crownPoints, crownNormals;
-            public Color32[] crownColours;
-            public Vector2[] crownHeights;
-            public int[] crownTriangles;
         }
 
         private sealed class Shown
@@ -72,6 +69,7 @@ namespace UAVSimulator.WorldSystem
         private readonly List<FarPart> farParts = new List<FarPart>();
         private readonly Stack<View> free = new Stack<View>();
         private readonly MeshParts parts = new MeshParts();
+        private readonly List<CombineInstance> joined = new List<CombineInstance>();
         private readonly Material[] cardsOnly, cardsAndShadow, buildingShadow, allShadows;
         private int next;
 
@@ -127,14 +125,10 @@ namespace UAVSimulator.WorldSystem
             kind.sheets = new Material[block.sheets.Length];
             for (int i = 0; i < kind.sheets.Length; i++) kind.sheets[i] = data.Sheet(block.sheets[i]);
             if (block.far != null) {
-                kind.points = block.far.vertices; kind.normals = block.far.normals; kind.colours = block.far.colors32;
-                kind.picture = block.far.uv; kind.triangles = block.far.GetTriangles(0);
+                kind.far = block.far; kind.triangles = block.far.GetTriangles(0);
                 kind.lowTriangles = block.far.subMeshCount > 1 ? block.far.GetTriangles(1) : new int[0];
             }
-            if (block.crowns != null) {
-                kind.crownPoints = block.crowns.vertices; kind.crownNormals = block.crowns.normals; kind.crownColours = block.crowns.colors32;
-                kind.crownHeights = block.crowns.uv; kind.crownTriangles = block.crowns.triangles;
-            }
+            kind.crowns = block.crowns;
             if (block.cards != null) {
                 kind.cardPoints = block.cards.vertices; kind.cardNormals = block.cards.normals; kind.cardColours = block.cards.colors32;
                 kind.cardPicture = block.cards.uv; kind.cardTriangles = block.cards.triangles;
@@ -153,28 +147,39 @@ namespace UAVSimulator.WorldSystem
 
         private void BuildFar(FarPart far)
         {
-            parts.Clear();
+            joined.Clear();
+            int points = 0;
             foreach (Shown shown in far.blocks) {
-                Kind kind = shown.kind;
-                shown.firstPoint = parts.Count;
-                if (kind.points == null) continue;
-                Vector3 place = shown.item.place - far.middle;
-                for (int i = 0; i < kind.points.Length; i++) {
-                    parts.points.Add(Turned(kind.points[i], shown.item.turn) + place);
-                    parts.normals.Add(Turned(kind.normals[i], shown.item.turn));
-                }
-                parts.colours.AddRange(kind.colours);
-                parts.picture.AddRange(kind.picture);
-                AddTriangles(shown);
+                shown.firstPoint = points;
+                if (shown.kind.far == null) continue;
+                Join(shown, shown.kind.far, far.middle);
+                points += shown.kind.far.vertexCount;
             }
-            if (parts.Count == 0) return;
-            far.mesh = new Mesh();
-            far.mesh.name = "City " + far.middle.x + " " + far.middle.z;
+            if (points == 0) return;
+            far.mesh = Joined("City " + far.middle.x + " " + far.middle.z);
             far.mesh.MarkDynamic();
-            parts.Fill(far.mesh, true);
+            RefreshTriangles(far);
             far.shown = WorldLand.Part(far.mesh.name, parent, data.far);
             far.shown.transform.localPosition = far.middle;
             far.shown.GetComponent<MeshFilter>().sharedMesh = far.mesh;
+        }
+
+        private void Join(Shown shown, Mesh mesh, Vector3 middle)
+        {
+            CombineInstance piece = new CombineInstance();
+            piece.mesh = mesh;
+            piece.transform = Matrix4x4.TRS(shown.item.place - middle, shown.item.Rotation, Vector3.one);
+            joined.Add(piece);
+        }
+
+        // All points of the meshes one after the other, but only the triangles of their first parts.
+        private Mesh Joined(string name)
+        {
+            Mesh mesh = new Mesh();
+            mesh.name = name;
+            mesh.CombineMeshes(joined.ToArray(), true, true, false);
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         private void AddTriangles(Shown shown)
@@ -204,24 +209,11 @@ namespace UAVSimulator.WorldSystem
 
         private void BuildCrowns(FarPart far)
         {
-            parts.Clear();
-            foreach (Shown shown in far.blocks) {
-                Kind kind = shown.kind;
-                if (kind.crownPoints == null) continue;
-                Vector3 place = shown.item.place - far.middle; int first = parts.Count;
-                for (int i = 0; i < kind.crownPoints.Length; i++) {
-                    parts.points.Add(Turned(kind.crownPoints[i], shown.item.turn) + place);
-                    parts.normals.Add(Turned(kind.crownNormals[i], shown.item.turn));
-                }
-                parts.colours.AddRange(kind.crownColours);
-                parts.picture.AddRange(kind.crownHeights);
-                Add(kind.crownTriangles, first);
-            }
-            far.noTrees = parts.Count == 0;
+            joined.Clear();
+            foreach (Shown shown in far.blocks) if (shown.kind.crowns != null) Join(shown, shown.kind.crowns, far.middle);
+            far.noTrees = joined.Count == 0;
             if (far.noTrees) return;
-            far.crowns = new Mesh();
-            far.crowns.name = "Far trees " + far.middle.x + " " + far.middle.z;
-            parts.Fill(far.crowns, true);
+            far.crowns = Joined("Far trees " + far.middle.x + " " + far.middle.z);
             far.crowns.UploadMeshData(true);
             far.crownsShown = WorldLand.Part(far.crowns.name, parent, data.farTrees);
             far.crownsShown.transform.localPosition = far.middle;
@@ -232,11 +224,15 @@ namespace UAVSimulator.WorldSystem
         private void RefreshFar(FarPart far)
         {
             far.changed = false;
-            if (far.mesh == null) return;
+            if (far.mesh != null) RefreshTriangles(far);
+        }
+
+        private void RefreshTriangles(FarPart far)
+        {
             parts.Clear();
-            foreach (Shown shown in far.blocks) if (!shown.near && shown.kind.points != null) AddTriangles(shown);
+            foreach (Shown shown in far.blocks) if (!shown.near && shown.kind.far != null) AddTriangles(shown);
             List<int> list = parts.Triangles(0);
-            far.shown.enabled = list.Count > 0;
+            if (far.shown != null) far.shown.enabled = list.Count > 0;
             if (list.Count > 0) far.mesh.SetTriangles(list, 0, false);
         }
 

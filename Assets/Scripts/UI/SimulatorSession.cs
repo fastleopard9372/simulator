@@ -272,8 +272,7 @@ namespace UAVSimulator.UI
         public string StopReason {
             get {
                 if (Controls.AwaitingSafeResume) return Controls.SignalLost ? "NO RC SIGNAL" : "CHECK THE SWITCHES";
-                if (Aircraft.InWater) return "FELL INTO THE WATER";
-                if (Aircraft.Crashed) return "CRASHED";
+                if (Aircraft.Crashed) return "FLIGHT FAILED";
                 if (Aircraft.TippedOver) return "TIPPED OVER";
                 if (ToEdge < 0f) return "LEFT THE AREA";
                 return Aircraft.Battery01 <= 0f ? "BATTERY EMPTY" : "";
@@ -286,7 +285,8 @@ namespace UAVSimulator.UI
                 if (Controls.AwaitingSafeResume) return Controls.ArmIsOn ? Controls.ThrottleIsHigh ? "Switch ARM off and lower the throttle." : "Switch ARM off." :
                     Controls.ThrottleIsHigh ? "Lower the throttle." : "Ready";
                 string again = Controllers.Selected == ControllerType.Rc ? "Press RESTART on the remote control." : "Restart to continue from the launch pad.";
-                return Aircraft.Crashed && !Aircraft.InWater ? "The impact was faster than " + Aircraft.profile.crashSpeed.ToString("F0") + " m/s. " + again : again;
+                if (Aircraft.InWater) return "Fell into the water. " + again;
+                return Aircraft.Crashed ? "Crashed with more than " + Aircraft.profile.crashSpeed.ToString("F0") + " m/s. " + again : again;
             }
         }
 

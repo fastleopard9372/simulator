@@ -208,7 +208,8 @@ internal static class FlightHudBuilder
         UiParts.Picture(UiParts.Area(strip, "Launch pad sign", UiParts.Right, 72f, 0f, 18f, 18f), "helipad", UiParts.Orange, false);
         map.padDistance = UiParts.Label(strip, "Distance to pad", "0 m", UiParts.Right, 10f, 0f, 60f, 26f, 18, TextAnchor.MiddleRight, Color.white);
         UiParts.Picture(UiParts.Fill(area, "Frame"), "panel_line", new Color(1f, 1f, 1f, 0.35f), false);
-        UiParts.Click(UiParts.Button(area, "Next size", UiParts.Centre, 0f, 0f, 280f, 280f, Color.clear), hud.NextMapSize);
+        UiParts.Click(UiParts.Button(area, "Next background", UiParts.Centre, 0f, 0f, 280f, 280f, Color.clear), hud.NextMapBackground);
+        UiParts.Click(UiParts.Button(area, "Next size", UiParts.Top, 0f, 0f, 280f, 44f, Color.clear), hud.NextMapSize);      // on the strip, a little larger for a finger
     }
 
     private static Text GridLabel(Transform parent, string name)

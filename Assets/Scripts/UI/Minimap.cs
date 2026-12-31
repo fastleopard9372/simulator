@@ -10,14 +10,17 @@ namespace UAVSimulator.UI
     public sealed class Minimap : MonoBehaviour
     {
         private const float WholeWorld = 6000f;             // wider maps use one picture of the whole world
+        private const float GridSpare = 40f;                // pixels of grid outside the map on every side
         private const float Spare = 1.7f;                   // the painted picture is larger than the map, so it is not painted in every frame
 
-        [Tooltip("Sizes of the map in metres from one side to the other. Touching the map changes the size.")]
+        [Tooltip("Sizes of the map in metres from one side to the other. Touching the strip at the top of the map changes the size.")]
         public float[] sizes = { 250f, 800f, 2500f, 9000f };
         [Tooltip("Smallest number of thin grid lines across the map.")]
         public float gridLines = 14f;
         public Color gridColor = new Color(1f, 1f, 1f, 0.26f), mainGridColor = new Color(1f, 1f, 1f, 0.8f);
         public float gridWidth = 1f, mainGridWidth = 1.6f;
+        [Tooltip("Background of the map without the picture. Touching the map changes between the picture and this colour.")]
+        public Color plainColor = new Color(0.07f, 0.12f, 0.19f);
         public RawImage picture;
         public UiLines grid;
         public RectTransform aircraftIcon, padIcon;
@@ -29,15 +32,40 @@ namespace UAVSimulator.UI
         private Vector3 pad;
         private float nextText;
         private int size;
+        private bool plain;
+        private Color pictureColor;
+        private float[] latitudeLines, longitudeLines;      // places of the lines with numbers, in pixels from the middle
+        private int latitudes, longitudes;
+        private Vector3 gridPlace;
+        private float gridAcross;
         private bool chosen;                                // until the map is touched its size follows the height
 
         public void Set(WorldStreamer streamer, GeoReference reference, Vector3 launchPad)
         {
             world = streamer; geo = reference; pad = launchPad;
-            picture.enabled = world != null;
+            latitudeLines = new float[latitudeLabels.Length]; longitudeLines = new float[longitudeLabels.Length];
+            gridAcross = 0f;
+            pictureColor = picture.color;
+            ShowBackground();
         }
 
         public void NextSize() { chosen = true; size = (size + 1) % sizes.Length; }
+
+        // Picture of the land, or one plain colour.
+        public void NextBackground()
+        {
+            SimulatorSettings.SetMapPicture(!SimulatorSettings.MapPicture);
+            ShowBackground();
+        }
+
+        private void ShowBackground()
+        {
+            plain = world == null || !SimulatorSettings.MapPicture;
+            picture.color = plain ? plainColor : pictureColor;
+            if (!plain) return;
+            picture.texture = null;                         // the painted pictures are not needed now
+            Release();
+        }
 
         private void ChooseSize(float height)
         {
@@ -53,7 +81,7 @@ namespace UAVSimulator.UI
             if (geo == null) return;
             ChooseSize(height);
             float across = sizes[size], pixels = picture.rectTransform.rect.width, scale = pixels / across;
-            if (world != null) ShowPicture(position, across);
+            if (!plain) ShowPicture(position, across);
             aircraftIcon.localRotation = Quaternion.Euler(0f, 0f, -heading);
 
             Vector2 toPad = new Vector2(pad.x - position.x, pad.z - position.z);
@@ -66,7 +94,7 @@ namespace UAVSimulator.UI
                 nextText = Time.unscaledTime + 0.2f;
                 padDistance.text = Distance(toPad.magnitude);
             }
-            DrawGrid(position, pixels, scale, across);
+            ShowGrid(position, pixels, scale, across);
         }
 
         private static string Distance(float metres) { return metres < 1000f ? metres.ToString("F0") + " m" : (metres * 0.001f).ToString("F1") + " km"; }
@@ -92,42 +120,73 @@ namespace UAVSimulator.UI
             picture.uvRect = new Rect((position.x - area.xMin) / area.width - wide * 0.5f, (position.z - area.yMin) / area.height - wide * 0.5f, wide, wide);
         }
 
-        private void OnDestroy()
+        private void Release()
         {
             if (near != null) near.Release();
             if (whole != null) whole.Release();
+            near = whole = null;
+        }
+
+        private void OnDestroy() { Release(); }
+
+        // The lines are made for a slightly larger area. They only move with the aircraft until it comes near the edge of that area.
+        private void ShowGrid(Vector3 position, float pixels, float scale, float across)
+        {
+            Vector2 moved = new Vector2(gridPlace.x - position.x, gridPlace.z - position.z) * scale;
+            if (across != gridAcross || Mathf.Abs(moved.x) > GridSpare || Mathf.Abs(moved.y) > GridSpare) {
+                gridPlace = position; gridAcross = across; moved = Vector2.zero;
+                DrawGrid(position, pixels, scale, across);
+            }
+            grid.rectTransform.anchoredPosition = moved;
+            float half = pixels * 0.5f;
+            for (int i = 0; i < latitudeLabels.Length; i++) {
+                float y = latitudeLines[i] + moved.y;
+                Place(latitudeLabels[i], new Vector2(-half + 3f, y + 1f), i < latitudes && y > -half + 26f && y < half - 42f);
+            }
+            for (int i = 0; i < longitudeLabels.Length; i++) {
+                float x = longitudeLines[i] + moved.x;
+                Place(longitudeLabels[i], new Vector2(x + 3f, -half + 2f), i < longitudes && x > -half + 4f && x < half - 62f);
+            }
+        }
+
+        private static void Place(Text label, Vector2 at, bool on)
+        {
+            if (label.enabled != on) label.enabled = on;
+            if (on) label.rectTransform.anchoredPosition = at;
         }
 
         // Thin lines, and a main line with its coordinate at every fifth or tenth of them.
         private void DrawGrid(Vector3 position, float pixels, float scale, float across)
         {
-            float half = pixels * 0.5f, reach = across * 0.5f, spacing = across / (gridLines * 1.6f);
+            float half = pixels * 0.5f, edge = half + GridSpare, reach = edge / scale, spacing = across / (gridLines * 1.6f);
             grid.Clear();
+            latitudes = longitudes = 0;
             double step = GeoReference.GridStep(spacing / geo.MetresPerLatitude);
-            int every = MainLine(step, geo.MetresPerLatitude * scale), decimals = Decimals(step * every), used = 0;
+            int every = MainLine(step, geo.MetresPerLatitude * scale), decimals = Decimals(step * every);
             if (gridSize != null) gridSize.text = "Grid " + (step * geo.MetresPerLatitude).ToString("F0") + " m";
             for (double line = Math.Ceiling(geo.Latitude(position.z - reach) / step); ; line++) {
                 double value = line * step;
                 float y = (geo.North(value) - position.z) * scale;
-                if (y > half || value > 90.0) break;
+                if (y > edge || value > 90.0) break;
                 bool main = line % every == 0.0;
-                AddLine(new Vector2(-half, y), new Vector2(half, y), main);
-                if (main && used < latitudeLabels.Length && y > -half + 26f && y < half - 42f)
-                    Place(latitudeLabels[used++], new Vector2(-half + 3f, y + 1f), value, decimals);
+                AddLine(new Vector2(-edge, y), new Vector2(edge, y), main);
+                if (main && latitudes < latitudeLabels.Length && y > -half + 26f - GridSpare && y < half - 42f + GridSpare) {
+                    latitudeLabels[latitudes].text = GeoReference.Format(value, decimals);
+                    latitudeLines[latitudes++] = y;
+                }
             }
-            for (; used < latitudeLabels.Length; used++) latitudeLabels[used].enabled = false;
-
             step = GeoReference.GridStep(spacing / geo.MetresPerLongitude);
-            every = MainLine(step, geo.MetresPerLongitude * scale); decimals = Decimals(step * every); used = 0;
+            every = MainLine(step, geo.MetresPerLongitude * scale); decimals = Decimals(step * every);
             for (double line = Math.Ceiling(geo.Longitude(position.x - reach) / step); ; line++) {
                 float x = (geo.East(line * step) - position.x) * scale;
-                if (x > half) break;
+                if (x > edge) break;
                 bool main = line % every == 0.0;
-                AddLine(new Vector2(x, -half), new Vector2(x, half), main);
-                if (main && used < longitudeLabels.Length && x > -half + 4f && x < half - 62f)
-                    Place(longitudeLabels[used++], new Vector2(x + 3f, -half + 2f), GeoReference.Wrap(line * step), decimals);
+                AddLine(new Vector2(x, -edge), new Vector2(x, edge), main);
+                if (main && longitudes < longitudeLabels.Length && x > -half + 4f - GridSpare && x < half - 62f + GridSpare) {
+                    longitudeLabels[longitudes].text = GeoReference.Format(GeoReference.Wrap(line * step), decimals);
+                    longitudeLines[longitudes++] = x;
+                }
             }
-            for (; used < longitudeLabels.Length; used++) longitudeLabels[used].enabled = false;
         }
 
         // Main lines are far enough apart for the numbers between them.
@@ -143,14 +202,12 @@ namespace UAVSimulator.UI
             grid.Add(from, to, main ? mainGridWidth : gridWidth, main ? mainGridColor : gridColor);
         }
 
-        private static int Decimals(double step) { return Mathf.Clamp(-(int)Math.Floor(Math.Log10(step) + 1e-6), 0, 8); }
-
-        private static void Place(Text label, Vector2 at, double value, int decimals)
+        // As many digits as this step needs: 0.005 needs three, 0.0025 needs four.
+        private static int Decimals(double step)
         {
-            string text = GeoReference.Format(value, decimals);
-            if (label.text != text) label.text = text;
-            label.rectTransform.anchoredPosition = at;
-            label.enabled = true;
+            int digits = 0;
+            for (double value = step; digits < 8 && Math.Abs(value - Math.Round(value)) > 1e-4; value *= 10.0) digits++;
+            return digits;
         }
     }
 }

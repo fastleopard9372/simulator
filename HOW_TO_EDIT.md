@@ -26,6 +26,7 @@ Everything here is a normal Unity, Blender or picture file. Nothing needs the in
 | Start position | object **Launch pad** in the scene |
 | City map: where houses, parks, water and forest are | `Assets/World/Map/WorldMap.png` |
 | One city block: buildings, trees, cars | `Assets/World/Blocks` |
+| How many buildings and trees there are | [Fewer or more buildings and trees](#fewer-or-more-buildings-and-trees) |
 | Shape of a building, car or tree | `Tools/WorldModels/*.blend` |
 | Hills and mountains | menu **UAV Simulator > World > Edit Land** |
 | Pictures of walls, ground, trees, land and sky | `Assets/World/Pictures` |
@@ -195,6 +196,14 @@ City and airport are two places in one large world of 20 x 20 km. The program bu
 
 **New block:** duplicate a prefab, change it, and set **Picture Field** of the top object to a free number: 35, 40, 41, 42 or 43. Each number can be used only once. Bake, then drag the new file from `Assets/World/Baked` into the list of a zone in `World.asset`.
 
+### Fewer or more buildings and trees
+
+Buildings and trees cost the most speed. The numbers can be changed in three places:
+
+- **Forests and fields:** in **Zones** of `Assets/World/World.asset`, *Trees* is the number of trees on a field of 80 x 80 m. The forest has 42. No baking is needed.
+- **Buildings:** paint more park, field or forest in the city map, or write `Park1` and `Park2` more often in the *Blocks* of a zone.
+- **Trees in the city:** select one or more prefabs in `Assets/World/Blocks` and choose **UAV Simulator > World > Thin Out Trees In Selected Blocks**. It takes out 30 of 100 trees and bushes, those that stand closest together. This cannot be undone, so save a copy first. Then choose **Bake Blocks**. For more trees, copy them by hand in the prefab.
+
 ### Buildings, cars and trees
 
 1. Open a file in `Tools/WorldModels` with Blender 5.3 or newer. The models stand side by side and show their pictures.
@@ -258,7 +267,7 @@ Open the scene and move or turn **Launch pad**. Aircraft start on it, facing its
 ### Training with checkpoints
 
 1. In the scene, place objects named exactly `Training checkpoint`. They are flown from south to north (rising Z), and count within 4 m.
-2. Write `TRAINING=CHECKPOINTS` in `simulator.env`. In a scene without these objects the exercise is a takeoff.
+2. Write `TRAINING=CHECKPOINTS` and `SHOW_TRAINING=ON` in `simulator.env`. In a scene without these objects the exercise is a takeoff.
 
 ## Screens
 
@@ -267,8 +276,9 @@ Open the scene and move or turn **Launch pad**. Aircraft start on it, facing its
   - *Remote control* is the small sign with the signal bars. *Settings file message* appears only when a line in `simulator.env` is wrong.
 - **Flight screen:** drag `FlightHud.prefab` into a scene. Pause menu, Stop message, Remote control, Touch controls, Camera tilt and FPV horizon are switched off. Switch them on to edit them, and off again before **Apply**.
 - **Map:** select **Minimap**.
-  - *Metres Across* is the zoom.
-  - *Grid Spacing* is the smallest distance between two thin lines, in metres. The map rounds it up to a clean coordinate step: 10 gives a line every 11 m, 5 gives one every 5.6 m.
+  - Pressing the map changes between the picture of the land and one plain colour. *Plain Color* is this colour. The choice is remembered.
+  - Pressing the strip at the top of the map changes the size. *Sizes* is the list of sizes, in metres from one side to the other.
+  - *Grid Lines* is the smallest number of thin lines across the map. A larger number makes the grid finer.
   - *Grid Color* and *Grid Width* set the thin lines, *Main Grid Color* and *Main Grid Width* the bold ones.
 - **Icons:** all are in `Assets/Textures/UI/GameUi.png`, drawn in white. Each Image sets its own colour.
 - **Font:** `Assets/Fonts/Rajdhani-SemiBold.ttf` has Latin letters. For other alphabets choose another font in the Text objects.

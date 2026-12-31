@@ -67,8 +67,9 @@ On the remote control, the switches ARM and MODE and the buttons CAMERA and REST
 - **Camera:** a flight starts with the picture of the aircraft's own camera, as a pilot sees it on a real remote control. The other views are FPV, Follow, Ground and Free.
 - **Aircraft:** Camera Drone, Survey Plane and VTOL Plane. Propellers, control surfaces, camera gimbal and lights move. The VTOL Plane takes off vertically and then flies on its wing.
 - **Effects:** dust, spray or snow under the propellers, wheel smoke on touchdown, smoke after a crash, camera shake, and motor sound that follows the throttle.
-- **Training:** every flight begins with a small exercise, the takeoff. The settings file can choose another one or none.
-- **Flight screen:** coordinates, compass, speed, height, throttle, battery, weather, both sticks, and a map with a fine latitude and longitude grid (a line every 11 m, bold lines with numbers).
+- **Crash:** hitting something too fast or falling into water ends the flight with **FLIGHT FAILED**. RESTART puts the aircraft back on the launch pad.
+- **Training:** the exercises are hidden. `SHOW_TRAINING=ON` in the settings file shows them during the flight, and `TRAINING` chooses one. A crash makes the exercise failed.
+- **Flight screen:** coordinates, compass, speed, height, throttle, battery, weather, both sticks, and a map with a fine latitude and longitude grid (bold lines with numbers). Press the map to change between the picture of the land and one plain colour; press the strip at its top to change its size.
 - **Pause menu:** weather, time of day, wind, graphics, volume and camera settings.
 
 ## Controllers

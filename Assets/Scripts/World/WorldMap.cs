@@ -26,17 +26,15 @@ namespace UAVSimulator.WorldSystem
         private readonly WorldItem[] blocks = new WorldItem[Fields * Fields];
         private readonly float[,] heights;
         private readonly int points;
-        private readonly float step, lowest;
+        private readonly float step, high;
 
         public WorldMap(WorldData world)
         {
             data = world;
             points = world.land.heightmapResolution;
             step = WorldData.Size / (points - 1);
-            lowest = LandBottom;
-            heights = world.land.GetHeights(0, 0, points, points);
-            float high = world.land.size.y;
-            for (int z = 0; z < points; z++) for (int x = 0; x < points; x++) heights[z, x] = heights[z, x] * high + lowest;
+            heights = world.land.GetHeights(0, 0, points, points);          // from 0 to 1
+            high = world.land.size.y;
             ReadZones();
             PlaceSites();
             PlaceBlocks();
@@ -47,7 +45,7 @@ namespace UAVSimulator.WorldSystem
         public const float LandBottom = -20f;
         public float Step { get { return step; } }
         public int Points { get { return points; } }
-        public float PointHeight(int x, int z) { return heights[Mathf.Clamp(z, 0, points - 1), Mathf.Clamp(x, 0, points - 1)]; }
+        public float PointHeight(int x, int z) { return heights[z < 0 ? 0 : z >= points ? points - 1 : z, x < 0 ? 0 : x >= points ? points - 1 : x] * high + LandBottom; }
 
         // Height of the land, exactly as the collider of the terrain has it.
         public float Height(float x, float z)
@@ -55,7 +53,7 @@ namespace UAVSimulator.WorldSystem
             float u = Mathf.Clamp((x - WorldData.West) / step, 0f, points - 1.001f), v = Mathf.Clamp((z - WorldData.South) / step, 0f, points - 1.001f);
             int i = (int)u, j = (int)v; u -= i; v -= j;
             float a = heights[j, i], b = heights[j, i + 1], c = heights[j + 1, i], d = heights[j + 1, i + 1];
-            return u > v ? a + (b - a) * u + (d - b) * v : a + (c - a) * v + (d - c) * u;
+            return (u > v ? a + (b - a) * u + (d - b) * v : a + (c - a) * v + (d - c) * u) * high + LandBottom;
         }
 
         public Vector3 Normal(float x, float z)
@@ -86,6 +84,7 @@ namespace UAVSimulator.WorldSystem
             Color32[] pixels = data.map.GetPixels32();
             if (data.map.width != Fields || data.map.height != Fields) { Debug.LogError("The map picture must have " + Fields + " x " + Fields + " pixels."); return; }
             for (int k = 0; k < pixels.Length; k++) {
+                if (k > 0 && pixels[k].r == pixels[k - 1].r && pixels[k].g == pixels[k - 1].g && pixels[k].b == pixels[k - 1].b) { zones[k] = zones[k - 1]; continue; }
                 int best = 0, difference = int.MaxValue;
                 for (int z = 0; z < data.zones.Length; z++) {
                     Color32 c = data.zones[z].mapColour, p = pixels[k];
@@ -158,9 +157,14 @@ namespace UAVSimulator.WorldSystem
         private void CloseStreets()
         {
             if (data.edge == null || data.edgeCorner == null) return;
+            bool[] beside = new bool[Fields * Fields];              // only fields beside a block can get a street
+            for (int j = 0; j < Fields; j++)
+                for (int i = 0; i < Fields; i++)
+                    if (blocks[j * Fields + i] != null)
+                        for (int z = Mathf.Max(0, j - 1); z <= Mathf.Min(Fields - 1, j + 1); z++) for (int x = Mathf.Max(0, i - 1); x <= Mathf.Min(Fields - 1, i + 1); x++) beside[z * Fields + x] = true;
             for (int j = 0; j < Fields; j++)
                 for (int i = 0; i < Fields; i++) {
-                    if (Covered(i, j) || Zone(i, j).water) continue;
+                    if (!beside[j * Fields + i] || Covered(i, j) || Zone(i, j).water) continue;
                     bool south = Street(i, j - 1, 2), east = Street(i + 1, j, 3), north = Street(i, j + 1, 0), west = Street(i - 1, j, 1);
                     float x = Middle(i), z = Middle(j);
                     if (south) Add(data.edge, x, z, 0);

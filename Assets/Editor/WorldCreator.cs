@@ -278,17 +278,17 @@ public static class WorldCreator
         if (world.detail == null) world.detail = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "Pictures/LandDetail.png");
         if (world.roads == null) world.roads = AssetDatabase.LoadAssetAtPath<TextAsset>(Root + "Map/Roads.txt");
         if (world.zones.Length == 0) world.zones = new WorldZone[] {
-            Zone("Downtown", 230, 60, 60, 0f, "Tower1 Tower2 Tower3 Tower4 Tower1 Tower2 Tower3 Tower4 OfficeCourt HotelBlock Shopping Site"),
-            Zone("City", 240, 150, 60, 0f, "OldTown1 OldTown2 OldTown1 OldTown2 ChurchSquare LoftBlock HotelBlock SchoolBlock Market OfficeCourt Flats3"),
-            Zone("Flats", 240, 220, 80, 0f, "Flats1 Flats2 Flats3 Flats1 Flats2 Flats3 SchoolBlock Market"),
+            Zone("Downtown", 230, 60, 60, 0f, "Tower1 Tower2 Tower3 Tower4 OfficeCourt HotelBlock Shopping Site Park1 Park2"),
+            Zone("City", 240, 150, 60, 0f, "OldTown1 OldTown2 ChurchSquare LoftBlock HotelBlock SchoolBlock Market OfficeCourt Flats3 Park2"),
+            Zone("Flats", 240, 220, 80, 0f, "Flats1 Flats2 Flats3 SchoolBlock Market Park1 Park2"),
             Zone("Houses", 250, 170, 200, 0f, "Houses1 Houses2 Houses3"),
             Zone("Works", 150, 110, 170, 0f, "Works1 Works2 Works3 Works4"),
             Zone("Park", 90, 230, 90, 0f, "Park1 Park2 Park1"),
             Zone("River", 60, 120, 230, 0f, "River"),
             Zone("Farm", 180, 90, 40, 0f, "Farm"),
             Zone("Water", 30, 60, 160, 0f, ""), Zone("Place", 255, 255, 255, 0f, ""),
-            Zone("Forest", 20, 100, 40, 105f, ""), Zone("Field", 200, 190, 120, 0.7f, ""),
-            Zone("Meadow", 150, 190, 110, 3f, ""), Zone("Rock", 128, 128, 128, 2f, "")
+            Zone("Forest", 20, 100, 40, 42f, ""), Zone("Field", 200, 190, 120, 0.3f, ""),
+            Zone("Meadow", 150, 190, 110, 1.5f, ""), Zone("Rock", 128, 128, 128, 0.8f, "")
         };
         foreach (WorldZone zone in world.zones) { zone.river |= zone.name == "River"; zone.water |= zone.name == "Water"; }
         if (world.sites.Length == 0) world.sites = new WorldSite[] { Site("DronePort", 0f, 0f, new Rect(-120f, -40f, 240f, 240f)), Site("Airport", 3200f, -2800f, new Rect(-150f, -760f, 490f, 2320f)) };

@@ -12,6 +12,9 @@ namespace UAVSimulator.UI
         public Text headingValue;
         public float pixelsPerDegree = 2.7f;
         private float shown = -1f;
+        private int shownNumber = -1;
+
+        private void OnEnable() { shown = -1f; }
 
         public void Show(float heading)
         {
@@ -31,9 +34,10 @@ namespace UAVSimulator.UI
                 float x = Mathf.DeltaAngle(heading, i * 45f) * pixelsPerDegree;
                 float strength = Mathf.Clamp01(1.25f - Mathf.Abs(x) / edge * 1.25f);
                 letters[i].rectTransform.anchoredPosition = new Vector2(x, letters[i].rectTransform.anchoredPosition.y);
-                Color tint = letters[i].color; tint.a = strength; letters[i].color = tint;
+                letters[i].canvasRenderer.SetAlpha(strength);        // cheaper than a new colour, which builds the text again
             }
-            headingValue.text = (Mathf.RoundToInt(heading) % 360).ToString("000");
+            int number = Mathf.RoundToInt(heading) % 360;
+            if (number != shownNumber) { shownNumber = number; headingValue.text = number.ToString("000"); }
         }
     }
 }

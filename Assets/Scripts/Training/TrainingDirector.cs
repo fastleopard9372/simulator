@@ -69,11 +69,10 @@ namespace UAVSimulator.Training
         private void Update()
         {
             if (aircraft == null || Time.timeScale == 0f) return;
+            if (aircraft.Crashed) { Fail(); return; }
             if (aircraft.Height > 2f) HasFlown = true;
             if (Completed) return;
             if (aircraft.Motor01 > 0f || HasFlown) FlightSeconds += Time.deltaTime;
-            if (aircraft.Crashed && !countedCrash) { Crashes++; countedCrash = true; Save(); }
-            if (!aircraft.Crashed) countedCrash = false;
             Vector3 position = aircraft.transform.position;
             float height = aircraft.Height, speed = aircraft.Airspeed;
             if (Selected == Exercise.Takeoff) {
@@ -88,7 +87,7 @@ namespace UAVSimulator.Training
                 bool runway = aircraft.NeedsRunway;
                 Guidance = !HasFlown ? Task : runway ? "Land and stop on the runway" : "Land gently near the launch pad";
                 Progress01 = HasFlown ? 0.5f : 0f;
-                if (HasFlown && !aircraft.Crashed && height < 0.5f && speed < 1f) {
+                if (HasFlown && height < 0.5f && speed < 1f) {
                     Vector2 offset = new Vector2(position.x - start.x, position.z - start.z);
                     LandingError = runway ? Mathf.Abs(offset.x) : offset.magnitude;
                     if (LandingError < (runway ? RunwayHalfWidth : LandingRadius)) Complete();
@@ -102,6 +101,15 @@ namespace UAVSimulator.Training
                 Progress01 = Mathf.Clamp01(distance / FlightDistance);
                 if (Crashes == 0 && distance >= FlightDistance) Complete();
             }
+        }
+
+        // A crash ends every exercise, also one that was complete already. Restarting begins it again.
+        private void Fail()
+        {
+            if (countedCrash) return;
+            countedCrash = true; Crashes++;
+            Completed = false; Progress01 = 0f; Guidance = "Failed: crashed";
+            Save();
         }
 
         private void Complete() { Completed = true; Progress01 = 1f; Guidance = "Exercise complete"; Save(); }

@@ -224,3 +224,47 @@ All rows: Unity 5.6.5f1 in isolated copies on a Windows PC. A test script presse
 | Adding an aircraft and a location as `HOW_TO_EDIT.md` describes it | Passed | The copied aircraft got its card and its picture, and flew at the copied location. |
 | Fresh copy of this project | Passed | Import, **Validate Project**, and twelve tests: interface, cards, settings file, remote control, flights of the three aircraft, tours through city and airport, camera tilt, weather. |
 | Unity 5.6.7f1, APK, phone, real touch screen, real remote control and Bluetooth | Not tested | Not available on this PC. |
+
+## A crash is a failure, no exercise box (2026-12-31)
+
+All rows: Unity 5.6.5f1 in isolated copies on a Windows PC, flown by a test script in Play Mode.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Crash on the ground, against a tower and into the river | Passed | **FLIGHT FAILED** with the right reason, motors off. |
+| Exercise after a crash | Passed | Failed, also when it was complete before. It begins again after the restart. |
+| Exercise box and its message | Passed | Hidden with `SHOW_TRAINING=OFF`. |
+| Other endings: tipped over, left the area, battery empty, no RC signal | Passed | Messages as before. |
+| Interface, settings file, flights of the three aircraft, simulated remote control | Passed | Seven tests, 0 errors. |
+| Sound during a flight | Passed, with two faults | Recorded at the listener: motors follow the power. The wind goes on in the pause menu, and `Ready` is never played. |
+| Unity 5.6.7f1, APK, phone, real remote control | Not tested | Not available on this PC. |
+
+## Faster, fewer buildings and trees, plain map (2026-12-31)
+
+All rows: Unity 5.6.5f1 in isolated copies on a Windows PC (i9-12900F, GTX 1660), graphics level Medium. The times are for this PC. **The phone was not measured.**
+
+| Measured | Before | Now |
+| --- | ---: | ---: |
+| Houses in the world | 10,056 | 4,003 |
+| Trees, bushes and hedges in the city | 162,541 | 42,586 |
+| Trees in the woods | 2,604,722 | 1,054,865 |
+| Points in one picture, launch pad in the city | 797,000 | 461,000 |
+| Triangles in one picture, launch pad in the city | 496,000 | 327,000 |
+| Drawing one picture at 1280 x 720, average of six places | 1.47 ms | 1.16 ms |
+| Flight screen, script time for each picture | 1.13 ms | 0.04 ms |
+| Memory waste of the flight screen for each picture | 13,190 bytes | 297 bytes |
+| Meshes in the memory during a flight | 151 MB | 85 MB |
+| Windows program: menu to first flight | 247 ms | 116 ms |
+| Windows program: back to the menu | 295 to 363 ms | 177 to 214 ms |
+| Windows program: first picture of the menu | 0.57 s | 0.52 s |
+| Size of the Windows program | 247 MB | 175 MB |
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Pressing the map | Passed | Picture, plain colour, picture. The strip at the top still changes the size. |
+| Interface at 1280 x 720, 1600 x 720 and 1024 x 768 | Passed | 0 errors. |
+| Flights, tours, weather, camera tilt, sound, effects, simulated remote control, settings file | Passed | 0 errors. |
+| Fast flight, 9 km at 60 to 90 m/s | Passed | No place without ground. Slowest picture 28.5 ms, before 30.0 ms. |
+| **Thin Out Trees In Selected Blocks** | Passed | 27 trees became 19. Everything else stayed. |
+| Fresh copy of this project | @FRESH@ |
+| Unity 5.6.7f1, APK, phone (frame rate and loading), real touch screen, real remote control | Not tested | Not available on this PC. |

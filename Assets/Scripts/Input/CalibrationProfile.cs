@@ -16,6 +16,15 @@ namespace UAVSimulator.InputSystem
         public int layout = 2;
         private readonly float[] filtered = new float[8];
         private bool initialized;
+        private static int savedLayout;
+
+        // The stick layout alone. The flight screen asks for it in every frame, so it is read from the storage only once.
+        public static int SavedLayout {
+            get {
+                if (savedLayout == 0) savedLayout = PlayerPrefs.GetInt(Prefix + "layout", 2) == 1 ? 1 : 2;
+                return savedLayout;
+            }
+        }
 
         public CalibrationProfile()
         {
@@ -36,7 +45,8 @@ namespace UAVSimulator.InputSystem
             deadZone = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "deadZone", 0.04f), 0f, 0.3f);
             sensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "sensitivity", 1f), 0.2f, 2f);
             smoothing = Mathf.Clamp01(PlayerPrefs.GetFloat(Prefix + "smoothing", 0.12f));
-            layout = PlayerPrefs.GetInt(Prefix + "layout", 2) == 1 ? 1 : 2;
+            savedLayout = 0;
+            layout = SavedLayout;
             initialized = false;
         }
 
@@ -53,6 +63,7 @@ namespace UAVSimulator.InputSystem
             PlayerPrefs.SetFloat(Prefix + "sensitivity", sensitivity);
             PlayerPrefs.SetFloat(Prefix + "smoothing", smoothing);
             PlayerPrefs.SetInt(Prefix + "layout", layout);
+            savedLayout = 0;
             PlayerPrefs.Save();
         }
 

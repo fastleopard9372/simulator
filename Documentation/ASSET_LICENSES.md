@@ -41,7 +41,7 @@ The textures in `Assets/ThirdParty/Surfaces` belong to the first scenery and are
 
 ## Downloaded visual model library
 
-The following models were downloaded on 2026-12-30. Each source page states CC0 1.0. The FBX meshes and their 2048 x 2048 color and normal maps are in `Assets/ThirdParty`. **The app no longer uses any of them**, nor the copies in `Assets/Resources/VisualUpgrades`.
+The following models were downloaded on 2026-12-30. Each source page states CC0 1.0. The FBX meshes and their 2048 x 2048 color and normal maps are in `Assets/ThirdParty`. **The app no longer uses any of them**, nor the copies in `Assets/ThirdParty/VisualUpgrades`.
 
 | Asset | Creator/source | Triangles | Imported FBX SHA-256 |
 | --- | --- | ---: | --- |
@@ -57,4 +57,3 @@ The last two were downloaded as GLB and converted to FBX with Blender 5.3. Their
 ## Audio
 
 All sound files are original work; see the top of this page. No external audio files or licenses are used.
-

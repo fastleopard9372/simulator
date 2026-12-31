@@ -14,6 +14,7 @@ public static class WorldBaker
     private static readonly Vector3 Water = new Vector3(0.20f, 0.27f, 0.26f);      // the same colour as in TopView.shader
     private static readonly Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>();
     private static readonly Dictionary<string, Color> leafColours = new Dictionary<string, Color>();
+    private static Mesh simpleHedge;
     private static WorldData world;
     private static WorldModels models;
 
@@ -180,11 +181,26 @@ public static class WorldBaker
             part.tint = new Color(part.tint.r * tint.r, part.tint.g * tint.g, part.tint.b * tint.b);
             AddTree(part, trees, 0f);
             WorldTree kind = world.Tree(part.Name);
-            if (kind == null) AddTree(part, cards, 1f);
+            if (kind == null) { if (part.Name == "Hedge") part.mesh = SimpleHedge(part.mesh); AddTree(part, cards, 1f); }
             else TreeShapes.AddCard(cards, kind, part.Foot, part.Turn, part.Scale.y, part.tint);
         }
         block.trees = Store(block, block.trees, "trees", trees, false);
         block.cards = Store(block, block.cards, "cards", cards, true);
+    }
+
+    // A hedge for the distance: two sides and the top, made from the middle third of the model.
+    private static Mesh SimpleHedge(Mesh hedge)
+    {
+        if (simpleHedge != null) return simpleHedge;
+        Vector3[] points = hedge.vertices;
+        float third = hedge.bounds.extents.x / 3f * 1.02f;
+        List<int> triangles = new List<int>(); int[] all = hedge.triangles;
+        for (int i = 0; i < all.Length; i += 3)
+            if (Mathf.Abs(points[all[i]].x) < third && Mathf.Abs(points[all[i + 1]].x) < third && Mathf.Abs(points[all[i + 2]].x) < third) { triangles.Add(all[i]); triangles.Add(all[i + 1]); triangles.Add(all[i + 2]); }
+        for (int i = 0; i < points.Length; i++) points[i].x *= 3f;
+        simpleHedge = Object.Instantiate(hedge);
+        simpleHedge.name = "Hedge"; simpleHedge.vertices = points; simpleHedge.triangles = triangles.ToArray();
+        return simpleHedge;
     }
 
     // Single trees for the woods, with the way to their foot in every point.
