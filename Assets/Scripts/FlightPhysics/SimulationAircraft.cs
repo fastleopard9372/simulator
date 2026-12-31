@@ -18,8 +18,8 @@ namespace UAVSimulator.FlightPhysics
         public TrainingFlightMode Mode { get; private set; }
         // Lying still on its side or upside down, so it cannot take off again.
         public bool TippedOver { get; private set; }
-        // Below the ground, which happens after flying past the edge of the scene.
-        public bool OutsideScene { get { return body.position.y < startPosition.y - 5f; } }
+        // Fell into a river or a lake.
+        public bool InWater { get; private set; }
         // Metres between the lowest point of the aircraft and whatever is below it.
         public float GroundDistance { get; private set; }
         public Vector3 GroundPoint { get; private set; }
@@ -44,6 +44,7 @@ namespace UAVSimulator.FlightPhysics
             get { SimulatorChannels c = inputManager == null ? new SimulatorChannels() : inputManager.Channels; return new Vector3(c.pitch, c.yaw, c.roll); }
         }
 
+        private const int WaterLayer = 4;               // "Water" in the list of layers of Unity
         protected Rigidbody body;
         private BoxCollider shape;
         private Vector3 startPosition;
@@ -74,10 +75,11 @@ namespace UAVSimulator.FlightPhysics
             Mode = c.mode > 0.8f ? TrainingFlightMode.Manual :
                 c.mode > 0.4f ? TrainingFlightMode.Stabilized : TrainingFlightMode.Training;
             inputManager.ThrottleCentred = HoldsHeight;
-            if (Motor01 > 0f) Battery01 = Mathf.Max(0f, Battery01 -
+            inputManager.InFlight = !Grounded && !Crashed;
+            if (Motor01 > 0f) Battery01 = Mathf.Max(0f, Battery01 - EnvironmentWeather.BatteryUse *
                 Time.fixedDeltaTime * (0.25f + Motor01 * 0.75f) / Mathf.Max(1f, profile.batterySeconds));
             if (Crashed) { StopMotors(); return; }
-            bool armed = inputManager.ProviderName == "Keyboard" || c.arm > 0.5f;
+            bool armed = inputManager.UsesKeyboard || c.arm > 0.5f;
             if (Battery01 <= 0f) { armed = false; c.throttle = 0f; }           // an aeroplane can still glide
             Fly(c, armed, body.velocity - WindSpeed());
         }
@@ -97,7 +99,7 @@ namespace UAVSimulator.FlightPhysics
         // or ARM is switched on, and stop after landing while the throttle stick is held down.
         protected bool MotorsOn(SimulatorChannels c, bool armed)
         {
-            bool keyboard = inputManager.ProviderName == "Keyboard", flying = motorsOn && !Grounded;
+            bool keyboard = inputManager.UsesKeyboard, flying = motorsOn && !Grounded;
             if (armed && (c.throttle > (HoldsHeight ? 0.6f : 0.05f) || !wasArmed && !keyboard)) motorsOn = true;
             // While the drone holds its height, switching ARM off in the air does not drop it.
             if (!armed && !(flying && HoldsHeight) || Battery01 <= 0f) motorsOn = false;
@@ -114,7 +116,7 @@ namespace UAVSimulator.FlightPhysics
             float time = Time.time, steady = EnvironmentWeather.Wind.magnitude;
             Vector3 gust = new Vector3(Mathf.PerlinNoise(time * 0.35f, 0.3f) - 0.5f, (Mathf.PerlinNoise(time * 0.5f, 7.1f) - 0.5f) * 0.4f,
                 Mathf.PerlinNoise(3.7f, time * 0.31f) - 0.5f) * (1f + steady * 2.5f);
-            return (EnvironmentWeather.Wind * 3.5f + gust) * profile.windStrength * 2.5f * Mathf.Clamp01(0.2f + GroundDistance / 8f);
+            return (EnvironmentWeather.Wind * EnvironmentWeather.MetresPerSecond + gust) * profile.windStrength * 2.5f * Mathf.Clamp01(0.2f + GroundDistance / 8f);
         }
 
         private void MeasureGround()
@@ -142,7 +144,8 @@ namespace UAVSimulator.FlightPhysics
                     Mathf.Abs(Vector3.Dot(collision.relativeVelocity, contacts[i].normal)));
             LastImpact = impactSpeed;
             Impacts++;
-            if (profile != null && impactSpeed > profile.crashSpeed) {
+            InWater |= collision.gameObject.layer == WaterLayer;
+            if (profile != null && impactSpeed > profile.crashSpeed || InWater) {
                 Crashed = true;
                 StopMotors();
             }
@@ -159,17 +162,17 @@ namespace UAVSimulator.FlightPhysics
             body.Sleep();
             Battery01 = 1f;
             StopMotors();
-            Crashed = false;
+            Crashed = InWater = false;
             TippedOver = false;
             tippedSeconds = 0f;
             Impacts = 0;
             LastImpact = 0f;
         }
 
-        public float Altitude { get { return Mathf.Max(0f, body.position.y); } }
+        public float Altitude { get { return body.position.y; } }
         public float Airspeed { get { return body.velocity.magnitude; } }
-        // Height above the launch pad.
-        public float Height { get { return Mathf.Max(0f, body.position.y - startPosition.y); } }
+        // Height above the launch pad, as on a real remote control. Negative in a valley below it.
+        public float Height { get { return body.position.y - startPosition.y; } }
         public Vector3 StartPosition { get { return startPosition; } }
     }
 }

@@ -8,8 +8,9 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UAVSimulator.EnvironmentSystem;
 using UAVSimulator.UI;
+using UAVSimulator.WorldSystem;
 
-// Creates the first version of the main menu scene: a launch pad at the airport and the menu screen.
+// Creates the first version of the main menu scene: the aircraft on the launch pad of the chosen place, and the menu screen.
 // An existing scene is never changed: edit it by hand, or delete it to get this version again.
 internal static class MenuSceneBuilder
 {
@@ -19,13 +20,9 @@ internal static class MenuSceneBuilder
 
     public static void Create()
     {
-        SceneryMaterials.Prepare();
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         SimulatorHub hub = new GameObject("Menu logic").AddComponent<SimulatorHub>();
-        hub.weather = Stage();
-        hub.stand = new GameObject("Aircraft stand").transform;
-        hub.stand.position = new Vector3(0f, 0.16f, 0f);
-        hub.stand.rotation = Quaternion.Euler(0f, 145f, 0f);
+        Stage(hub);
         hub.aircraft = new AircraftChoice[] {
             Aircraft("Camera Drone", "Four propellers. Stops and hovers by itself when you let go. Best for learning.", "D01_CameraDrone"),
             Aircraft("Survey Plane", "Small aeroplane. Rolls to take off, keeps its height by itself and flies wide turns.", "A01_SurveyAircraft"),
@@ -46,67 +43,30 @@ internal static class MenuSceneBuilder
         return choice;
     }
 
-    // ---- 3D background ----
+    // ---- 3D background: the real world, so the menu shows the chosen place and weather ----
 
-    private static EnvironmentWeather Stage()
+    private static void Stage(SimulatorHub hub)
     {
-        Transform stage = new GameObject("Background").transform;
-        GameObject grass = GameObject.CreatePrimitive(PrimitiveType.Plane);
-        Object.DestroyImmediate(grass.GetComponent<Collider>());
-        grass.name = "Grass";
-        grass.transform.SetParent(stage, false);
-        grass.transform.localScale = new Vector3(60f, 1f, 60f);
-        grass.transform.position = new Vector3(0f, -0.06f, 0f);
-        grass.GetComponent<Renderer>().sharedMaterial = SceneryMaterials.Surface("AirportGrass");
-        Vector3 size = new Vector3(90f, 0.1f, 80f);
-        GameObject apron = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        Object.DestroyImmediate(apron.GetComponent<Collider>());
-        apron.name = "Concrete ground";
-        apron.transform.SetParent(stage, false);
-        apron.transform.localScale = size;
-        apron.transform.position = new Vector3(0f, -0.05f, 18f);
-        apron.GetComponent<MeshFilter>().sharedMesh = SceneryMeshes.Box(size, new Vector2(10f, 10f));
-        apron.GetComponent<Renderer>().sharedMaterial = SceneryMaterials.Surface("Apron");
-        SceneryMaterials.AddLaunchPad(stage, new Vector3(0f, 0.08f, 0f), new Vector3(11f, 0.16f, 11f), "Airport_3");
-        Model(stage, "AircraftHangar", new Vector3(-13f, 0f, 46f), 165f, 11f);
-        Model(stage, "ControlTower", new Vector3(37f, 0f, 84f), 0f, 27f);
-
-        Light sun = new GameObject("Sun").AddComponent<Light>();
-        sun.type = LightType.Directional;
-        EnvironmentWeather weather = new GameObject("Weather and graphics").AddComponent<EnvironmentWeather>();
-        weather.sun = sun;
-        weather.phase = DayPhase.Day;
-        RenderSettings.skybox = SceneryMaterials.Surface("Sky");
-
-        GameObject view = new GameObject("Main Camera");
-        view.tag = "MainCamera";
-        Camera camera = view.AddComponent<Camera>();
-        camera.fieldOfView = 38f;
-        view.AddComponent<AudioListener>();
-        view.transform.position = new Vector3(-0.9f, 1.95f, -9.8f);
-        view.transform.LookAt(new Vector3(-0.9f, 0.75f, 0f));
-        return weather;
+        hub.weather = EnvironmentSceneGenerator.Surroundings(Vector2.zero);
+        hub.world = Object.FindObjectOfType<WorldStreamer>();
+        hub.stage = new GameObject("Stage").transform;
+        hub.stand = new GameObject("Aircraft stand").transform;
+        hub.stand.SetParent(hub.stage, false);
+        hub.stand.localRotation = Quaternion.Euler(0f, 145f, 0f);
+        Camera view = EnvironmentSceneGenerator.View();
+        view.fieldOfView = 38f;
+        view.transform.SetParent(hub.stage, false);
+        view.transform.localPosition = new Vector3(0f, 1.95f, -10.2f);
+        view.transform.LookAt(new Vector3(0f, 0.6f, 0f));
+        hub.world.viewer = view.transform;
     }
 
-    // Downloaded building scaled to the given height and standing on the ground.
-    private static void Model(Transform stage, string name, Vector3 position, float turn, float height)
+    private static Transform Place(string name, Vector3 position, float direction)
     {
-        GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ThirdParty/" + name + "/" + name + "_Visual.prefab");
-        if (source == null) { Debug.LogWarning("Menu background model not found: " + name); return; }
-        GameObject model = (GameObject)PrefabUtility.InstantiatePrefab(source);
-        model.transform.SetParent(stage, false);
-        model.transform.rotation = Quaternion.Euler(0f, turn, 0f) * model.transform.rotation;
-        model.transform.localScale *= height / Size(model).size.y;
-        Bounds bounds = Size(model);
-        model.transform.position += position - new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
-    }
-
-    private static Bounds Size(GameObject model)
-    {
-        Renderer[] parts = model.GetComponentsInChildren<Renderer>();
-        Bounds bounds = parts[0].bounds;
-        foreach (Renderer part in parts) bounds.Encapsulate(part.bounds);
-        return bounds;
+        Transform place = new GameObject(name + " menu place").transform;
+        place.position = position;
+        place.rotation = Quaternion.Euler(0f, direction, 0f);
+        return place;
     }
 
     // ---- menu screen ----
@@ -126,6 +86,8 @@ internal static class MenuSceneBuilder
         Locations(hub, screen);
         TrainingChoice(hub, screen);
         Coordinates(hub, screen);
+        Weather(hub, screen);
+        Controller(hub, screen);
         Button start = UiParts.Button(screen, "Start flight", UiParts.BottomRight, 40f, 24f, 198f, 172f, UiParts.Orange);
         UiParts.Click(start, hub.StartFlight);
         UiParts.Picture(UiParts.Area(start.transform, "Icon", UiParts.Centre, 0f, 26f, 64f, 64f), "play", UiParts.Dark, false);
@@ -172,9 +134,11 @@ internal static class MenuSceneBuilder
         RectTransform panel = UiParts.Panel(screen, "Location", UiParts.BottomLeft, 40f, 24f, 404f, 172f);
         Caption(panel, "LOCATION");
         hub.locations = new LocationChoice[] {
-            Location(hub, panel, 0, "Modern City", "ModernCity", false, "City.jpg"),
+            Location(hub, panel, 0, "Modern City", "ModernCity", true, "City.jpg"),
             Location(hub, panel, 1, "Civilian Airport", "CivilianAirport", true, "Airport.jpg")
         };
+        hub.locations[0].place = Place("City", new Vector3(-24f, 0f, 24f), 0f);
+        hub.locations[1].place = Place("Airport", new Vector3(3160f, 0f, -2800f), 60f);
     }
 
     private static LocationChoice Location(SimulatorHub hub, Transform panel, int index, string title, string sceneName, bool runway, string picture)
@@ -243,6 +207,37 @@ internal static class MenuSceneBuilder
         return field;
     }
 
+    // Above the training and launch pad panels.
+    private static void Weather(SimulatorHub hub, Transform screen)
+    {
+        RectTransform panel = UiParts.Panel(screen, "Weather", UiParts.BottomRight, 40f, 208f, 340f, 172f);
+        Caption(panel, "WEATHER");
+        hub.weatherValue = Choice(panel, "Weather", 36f, hub.ChangeWeather);
+        hub.timeValue = Choice(panel, "Time", 80f, hub.ChangeTime);
+        hub.windValue = Choice(panel, "Wind", 124f, hub.ChangeWind);
+    }
+
+    private static Text Choice(Transform panel, string caption, float y, UnityEngine.Events.UnityAction<int> change)
+    {
+        UiParts.Label(panel, caption + " caption", caption, UiParts.TopLeft, 16f, y, 90f, 40f, 20, TextAnchor.MiddleLeft, UiParts.Muted);
+        UiParts.Click(UiParts.IconButton(panel, caption + " previous", "left", UiParts.TopLeft, 104f, y, 44f, 40f, 22f), change, -1);
+        UiParts.Click(UiParts.IconButton(panel, caption + " next", "right", UiParts.TopRight, 14f, y, 44f, 40f, 22f), change, 1);
+        return UiParts.Label(panel, caption, "-", UiParts.TopLeft, 150f, y, 130f, 40f, 21, TextAnchor.MiddleCenter, Color.white);
+    }
+
+    // Which controller the settings file has chosen, and whether the remote control is connected.
+    private static void Controller(SimulatorHub hub, Transform screen)
+    {
+        RectTransform panel = UiParts.Panel(screen, "Controller", UiParts.TopRight, 110f, 28f, 420f, 58f);
+        hub.controllerLight = UiParts.Picture(UiParts.Area(panel, "Light", UiParts.Left, 16f, 0f, 14f, 14f), "circle", UiParts.Orange, false);
+        hub.controllerName = UiParts.Label(panel, "Name", "", UiParts.TopLeft, 42f, 5f, 360f, 26f, 21, TextAnchor.MiddleLeft, Color.white);
+        hub.controllerState = UiParts.Label(panel, "State", "", UiParts.TopLeft, 42f, 30f, 372f, 22f, 16, TextAnchor.MiddleLeft, UiParts.Muted);
+        hub.controllerState.resizeTextForBestFit = true;                // a long message stays in one line
+        hub.controllerState.verticalOverflow = VerticalWrapMode.Truncate;
+        hub.controllerState.resizeTextMinSize = 11;
+        hub.controllerState.resizeTextMaxSize = 16;
+    }
+
     private static void Caption(Transform panel, string text)
     {
         UiParts.Label(panel, "Caption", text, UiParts.TopLeft, 16f, 8f, 250f, 26f, 18, TextAnchor.MiddleLeft, UiParts.Orange);
@@ -257,7 +252,9 @@ internal static class MenuSceneBuilder
         UiParts.Label(window, "Title", "SETTINGS", UiParts.TopLeft, 34f, 20f, 300f, 44f, 36, TextAnchor.MiddleLeft, Color.white);
         UiParts.Click(UiParts.IconButton(window, "Close", "close", UiParts.TopRight, 24f, 18f, 52f, 48f, 26f), hub.CloseSettings);
         hub.settings = FlightHudBuilder.SettingsRows(window, 34f, 86f, 592f);
-        UiParts.Click(UiParts.TextButton(window, "CONTROLLER SETUP", UiParts.BottomLeft, 34f, 28f, 270f, 54f, 22, false), hub.OpenControllerSetup);
+        Button setup = UiParts.TextButton(window, "CONTROLLER SETUP", UiParts.BottomLeft, 34f, 28f, 270f, 54f, 22, false);
+        UiParts.Click(setup, hub.OpenControllerSetup);
+        hub.setupButton = setup.gameObject;
         UiParts.Click(UiParts.TextButton(window, "DONE", UiParts.BottomRight, 34f, 28f, 200f, 54f, 25, true), hub.CloseSettings);
         hub.settingsWindow = area.gameObject;
         area.gameObject.SetActive(false);

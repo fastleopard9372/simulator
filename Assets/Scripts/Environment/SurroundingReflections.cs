@@ -13,7 +13,7 @@ namespace UAVSimulator.EnvironmentSystem
         private ReflectionProbe shown, next;
         private EnvironmentWeather weather;
         private MobileGraphicsPreset preset;
-        private DayPhase phase;
+        private WeatherLook look;
         private Vector3 place;
         private int picture;
 
@@ -38,7 +38,7 @@ namespace UAVSimulator.EnvironmentSystem
 
         private void Update()
         {
-            if (weather != null && (weather.graphicsPreset != preset || weather.phase != phase)) Take();
+            if (weather != null && (weather.graphicsPreset != preset || weather.Look != look)) Take();
             else if (next != null) { if (next.IsFinishedRendering(picture)) Show(); }
             else if (preset == MobileGraphicsPreset.High && (transform.position - place).magnitude > NextPictureAfter) Take();
         }
@@ -46,7 +46,7 @@ namespace UAVSimulator.EnvironmentSystem
         private void Take()
         {
             preset = weather == null ? MobileGraphicsPreset.Medium : weather.graphicsPreset;
-            phase = weather == null ? DayPhase.Day : weather.phase;
+            look = weather == null ? null : weather.Look;
             place = transform.position;
             if (next != null) Destroy(next.gameObject);
             next = null;
@@ -90,8 +90,8 @@ namespace UAVSimulator.EnvironmentSystem
             probe.resolution = 128;
             probe.size = Vector3.one * 8f;
             probe.center = OutOfUse;
-            probe.nearClipPlane = 0.1f;
-            probe.farClipPlane = 150f;
+            probe.nearClipPlane = 0.2f;
+            probe.farClipPlane = 2500f;
             probe.shadowDistance = 0f;
             probe.cullingMask = ~(1 << AircraftLayer);
             return probe;

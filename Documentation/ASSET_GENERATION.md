@@ -18,13 +18,26 @@ Generation skips existing texture, material, mesh, profile and prefab paths to p
 
 The A04 prefab uses `VtolSimulation`: it hovers on its lift propellers and flies forward on its wing. Runtime animation uses `AircraftMovingPart` for rotors, surfaces, gimbals, folding arms, landing gear, tilt and lights. These assets remain ungenerated and unverified until the Unity editor command is run.
 
-## Phase 5 environments
+## The world
 
-`Assets/Editor/EnvironmentSceneGenerator.cs` creates four scenes if their paths do not already exist. It also creates seven reusable prefabs: Tree, Streetlight, Building, Gate, LandingPad, Hangar and House. Scene variants share those modules and per-theme 512 x 512 albedo/emission atlases. The countryside uses one 64 x 64-cell terrain mesh with UVs and MeshCollider, plus conforming road and river meshes. Building and tree prefabs have three LODs. Generated static scenery is marked static for batching, while six transparent clouds drift with wind.
+City, airport, land and mountains come from normal files that can be changed by hand: Blender files, pictures, Unity prefabs and one map picture. [HOW_TO_EDIT.md](../HOW_TO_EDIT.md#the-world) shows how.
 
-The city includes high-rise, commercial and residential blocks, roads, sidewalks, a bridge, parks, trees, rooftop pads and streetlights. The airport includes a runway, taxiway, markings, lights, hangars, control tower, parking apron and pads. The countryside includes hills, mountains, river, lake, fields, houses, trees, road and open landing area. The training center includes gates, pads, obstacles, checkpoints, practice runway and buildings. Ground and structural colliders are included. Water and painted road overlays use the underlying ground collider.
+| Part | Source | In Unity |
+| --- | --- | --- |
+| 72 models: buildings, vehicles, street furniture, airport | `Tools/WorldModels/CityBuildings.blend`, `CityProps.blend` | `Assets/World/Models` |
+| Ground of the city blocks | `Tools/WorldModels/CityGrounds.blend` | `Assets/World/Models` |
+| Trees | `Tools/WorldModels/Trees.blend` | `Assets/World/Models` |
+| 33 city blocks with 2,600 objects | First version: `Tools/WorldModels/CityPlan.json` | `Assets/World/Blocks` |
+| Heights of 20 x 20 km, one point every 20 m | First version: `Tools/WorldModels/Heights.raw` | `Assets/World/Map/Land.asset` |
+| Which block or landscape stands where | | `Assets/World/Map/WorldMap.png`, `Roads.txt` |
+| Walls, ground, leaves, land and sky | `Tools/WorldModels/Scripts` | `Assets/World/Pictures` |
 
-Lighting uses one directional sun, ambient light, a procedural skybox when available, linear fog and emissive geometry. Day, sunset and night are runtime presets, so no daytime lightmap is baked into the night scene. Graphics presets vary shadows, anti-aliasing, LOD bias and fog range. The reported 30 FPS, draw-call, triangle and memory goals require profiling on the target Android device; the generator does not claim them.
+`UAV Simulator > World > Bake Blocks` makes the files in `Assets/World/Baked` from the blocks. Only these are packed into the app. The folder `Assets/World` has 74 MB: 36 MB baked files, 33 MB pictures and 5 MB of everything else.
+
+Every tall building is modelled with its real structure: floors of 3.2 m, a ground floor with entrance or shops, stepped or curved shapes, roof edges and equipment. Cars, lamps and people-sized things have their real size, so the scale is right from the air.
+
+The first scenery of this project (four scenes with simple shapes, later City and Airport with photo textures) has been replaced. Its generator scripts are still in `Assets/Editor`, but the app uses none of their files.
+
 ## Menus that build the app
 
 All of them keep existing files. Step-by-step instructions are in [HOW_TO_EDIT.md](../HOW_TO_EDIT.md).
@@ -34,7 +47,9 @@ All of them keep existing files. Step-by-step instructions are in [HOW_TO_EDIT.m
 | **Generate UI** | Aircraft models in the flight prefabs, `FlightEffects.prefab`, `FlightHud.prefab`, `SimulatorHub.unity`, `ControllerLab.unity` |
 | **Set Up Aircraft Models** | Aircraft materials, and the model inside each prefab in `Assets/Resources/Aircraft` |
 | **Rebuild Selected Aircraft Model** | Replaces the model inside the selected prefab after a change in Blender |
-| **Apply Scenery Materials** | Surface materials, matching meshes, sky, landmarks and launch pads in City and Airport |
+| **Generate Environments** | Everything of the next two lines, and the scenes `ModernCity.unity` and `CivilianAirport.unity` |
+| **World > Create Missing Files** | `World.asset`, `Weather.asset`, land, materials, block prefabs and landmarks in `Assets/World` |
+| **World > Bake Blocks** | The baked files. This one always replaces them |
 
 ### Aircraft models
 
@@ -50,12 +65,8 @@ Each aircraft uses three pictures: colour (2048 x 2048), relief (2048 x 2048) an
 
 ### Effects and sounds
 
-`EffectsBuilder` creates the dust and smoke prefab with the pictures in `Assets/Textures/Effects`. The seven WAV files in `Assets/Resources/Audio` are mono, 22,050 Hz, and together smaller than 0.5 MB.
+`EffectsBuilder` creates the dust and smoke prefab with the pictures in `Assets/Textures/Effects`, and the materials for rain, snow, drops on the camera and the shadow of the aircraft. The eight WAV files in `Assets/Resources/Audio` are mono, 22,050 Hz, and together smaller than 0.7 MB.
 
-### Scenery surfaces
+### Old downloaded models
 
-The textures in `Assets/ThirdParty/Surfaces` are at most 1024 x 1024. City facades use the small `Facade.shader`, which lights random windows at night. The sky with clouds is `Sky.shader`.
-
-### Detailed landmarks
-
-Two city buildings, three hangars and the control tower show downloaded models at Medium and High and simple shapes at Low. Their colliders do not change. **Generate Licensed Model Previews** creates the material and preview prefab of each downloaded model.
+Hangar, city building, control tower and the three old aircraft in `Assets/ThirdParty` are no longer used by the app. **Generate Licensed Model Previews** creates the material and preview prefab of each one.

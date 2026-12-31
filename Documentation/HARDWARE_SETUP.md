@@ -1,6 +1,6 @@
 # Hardware setup
 
-How to build a handheld controller for the simulator. It only tells the simulator where the sticks and switches are. It cannot control a real aircraft.
+How to build the remote control (RC) for the simulator and how to connect it. It only tells the simulator where the sticks and switches are. It cannot control a real aircraft.
 
 There are three boards to choose from. Their programs do exactly the same.
 
@@ -106,16 +106,30 @@ UAV1,1,500,500,0,500,0,0,0,0*6B
 
 ## Connect it to the simulator
 
-1. Pair the module in the Android Bluetooth settings. The code is usually 1234 or 0000.
-2. In the main menu open **SETTINGS > CONTROLLER SETUP**. Press **REFRESH LIST**, choose the module and press **CONNECT**. The eight bars must follow the sticks and switches.
-3. Measure each stick. Choose it with **NEXT CHANNEL**, then:
+1. Open `Assets/StreamingAssets/simulator.env` in a text editor and write `CONTROLLER=RC`. Now all screens show only the interface for the remote control.
+2. Prepare the connection:
+   - **Phone or tablet:** pair the module in the Android Bluetooth settings. The code is usually 1234 or 0000.
+   - **Windows computer with Bluetooth:** pair the module in Windows. Windows makes a COM port for it. If it makes two, the *outgoing* one is right.
+   - **Windows computer with a USB serial adapter:** connect GND, and the line that goes to RX of the Bluetooth module to RX of the adapter.
+3. Start the simulator and switch the remote control on. The simulator searches for it by itself. The light in the main menu turns green: **Connected**.
+
+If several devices are connected, name yours in the settings file:
+
+| Line | Example | Meaning |
+| --- | --- | --- |
+| `RC_DEVICE=` | `HC-05` | Phone: name of the paired module |
+| `RC_PORT=` | `COM5` | Computer: port |
+| `RC_BAUD=` | `9600` | Computer: speed of the port, the same as `BAUD_RATE` in the program of the remote control |
+
+### Measure the sticks once
+
+1. In the main menu press the gear, then **CONTROLLER SETUP**. The eight bars must follow the sticks and switches.
+2. Choose a stick with **NEXT CHANNEL**, then:
    - hold it at one end and press **SET MINIMUM**,
    - hold it at the other end and press **SET MAXIMUM**,
    - let go and press **SET CENTRE**.
-4. A throttle stick without a spring needs no centre. Switches need no measuring.
-5. Press **SAVE**.
-6. During a flight open the pause menu, set **Controller** to *RC controller*, choose the module and press **CONNECT**.
-7. When the message **CONTROLLER READY** appears, switch ARM off, bring the throttle to rest and press **RESUME**.
+3. A throttle stick without a spring needs no centre. Switches need no measuring.
+4. Press **SAVE**.
 
 ## Fly with it
 
@@ -124,10 +138,12 @@ UAV1,1,500,500,0,500,0,0,0,0*6B
 | Throttle | Drone and VTOL in hover: the middle keeps the height. Aeroplane: engine power |
 | ARM | On: the motors may run. Off in the air: a drone that keeps its height does not fall |
 | MODE | Middle = mode 1, side 2 = mode 2, side 3 = mode 3 |
-| CAMERA | Next camera |
+| CAMERA | Short press: next camera. Hold it and move the right stick up and down: tilt the camera |
 | RESTART | Back to the launch pad |
 
-After a restart the motors wait until the throttle stick has been at rest: in the middle or lower for drones, fully down for aeroplanes. If the connection is lost for half a second, the simulator stops. Continue as in step 7 above.
+**Before take-off** the simulator checks the switches, as a real aircraft does: ARM must be off and the throttle at rest. Rest means the middle or lower for drones, fully down for aeroplanes. The message **CHECK THE SWITCHES** says what to change.
+
+**Lost signal:** half a second without a signal stops the simulation, and **NO RC SIGNAL** appears. When the signal is back, a flight goes on by itself after one second.
 
 ## When something is wrong
 
@@ -135,11 +151,14 @@ After a restart the motors wait until the throttle stick has been at rest: in th
 | --- | --- |
 | Light does not flash | Supply, GND, and whether the program was written. PIC: pin 1 needs its 10 kΩ |
 | Light flashes, but the terminal shows nothing or strange characters | `BAUD_RATE` and the speed of the module are different, or RX is on the wrong pin |
-| Module is not in the list of the app | Pair it in the Android settings first, then press REFRESH LIST |
+| The main menu shows keys or touch sticks instead of the remote control | `CONTROLLER=RC` in `simulator.env`. If the word is not known, the menu says so |
+| Phone: "No paired remote control" | Pair the module in the Android settings first |
+| Computer: "Searching: all ports" does not end | Pair the module or plug the adapter in. Look up its COM port in the Windows Device Manager and write it in `RC_PORT`. For a USB adapter, `RC_BAUD` must fit |
+| Computer: "COM5 cannot be opened" | Another program uses the port, for example the serial monitor of the Arduino IDE. Close it |
 | One bar does not move | Wire of that stick. Minimum must be smaller than maximum |
 | A stick moves the wrong bar | CHANGE INPUT in Controller Setup, or exchange the wires |
 | A stick works the wrong way round | REVERSE in Controller Setup |
 | The drone climbs or sinks slowly with the stick released | Measure the centre of the throttle again |
 | The aircraft does not start | ARM must be on. Move the throttle to rest once, then up |
 
-**Tested so far:** all three programs were built and ran in chip simulators, and the app's packet reader accepted every packet. The real boards, MPLAB XC8, STM32CubeIDE, Keil, the Bluetooth modules and the phone have not been tested yet.
+**Tested so far:** all three programs were built and ran in chip simulators, and the app's packet reader accepted every packet. On a Windows computer a program that sends the same packets as a remote control flew the simulator: connecting, arming, flying, camera, flight mode, lost signal and restart. The real boards, a real COM port, MPLAB XC8, STM32CubeIDE, Keil, the Bluetooth modules and the phone have not been tested yet.

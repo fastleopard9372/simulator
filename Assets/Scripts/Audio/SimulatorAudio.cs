@@ -1,24 +1,28 @@
 using UnityEngine;
+using UAVSimulator.EnvironmentSystem;
 using UAVSimulator.FlightPhysics;
 using UAVSimulator.UI;
 
 namespace UAVSimulator.AudioSystem
 {
-    // Motor, wind and signal sounds. The files are in Assets/Resources/Audio: a file with the same name replaces a sound.
+    // Motor, wind, rain and signal sounds. The files are in Assets/Resources/Audio: a file with the same name replaces a sound.
     public sealed class SimulatorAudio : MonoBehaviour
     {
         private SimulationAircraft aircraft;
-        private AudioSource rotors, engine, wind, signal, impact;
+        private EnvironmentWeather weather;
+        private AudioSource rotors, engine, wind, rain, signal, impact;
         private AudioClip click, warning, ready;
         private int impacts;
 
-        public void Begin(SimulationAircraft craft)
+        public void Begin(SimulationAircraft craft, EnvironmentWeather conditions)
         {
             aircraft = craft;
+            weather = conditions;
             impacts = craft.Impacts;
             rotors = Loop("Rotors", craft.gameObject);          // on the aircraft, so it gets quieter with distance
             engine = Loop("Engine", craft.gameObject);
             wind = Loop("Wind", gameObject);
+            rain = Loop("Rain", gameObject);
             impact = craft.gameObject.AddComponent<AudioSource>();
             signal = gameObject.AddComponent<AudioSource>();
             impact.clip = Clip("Impact");
@@ -53,7 +57,8 @@ namespace UAVSimulator.AudioSystem
             float volume = SimulatorSettings.Volume;
             Motor(rotors, aircraft.LiftPower, volume, 0.62f, 0.75f);
             Motor(engine, aircraft.EnginePower, volume, 0.6f, 0.8f);
-            float air = Mathf.Clamp01(aircraft.Airspeed / 25f);
+            float air = Mathf.Clamp01(Mathf.Max(aircraft.Airspeed / 25f, EnvironmentWeather.Wind.magnitude * EnvironmentWeather.MetresPerSecond / 22f));
+            rain.volume = Mathf.MoveTowards(rain.volume, weather == null || Time.timeScale == 0f ? 0f : volume * weather.Rain * 0.55f, Time.unscaledDeltaTime);
             wind.volume = Mathf.MoveTowards(wind.volume, volume * air * 0.6f, Time.unscaledDeltaTime);
             wind.pitch = 0.75f + air * 0.6f;
             if (aircraft.Impacts != impacts) {

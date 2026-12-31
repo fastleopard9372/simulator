@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace UAVSimulator.Bluetooth
 {
-    public sealed class BluetoothSppClient : IDisposable
+    // Remote control on an Android phone: a Bluetooth module such as HC-05 that is paired in the Android settings.
+    public sealed class BluetoothSppClient : IRcClient
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
         private AndroidJavaObject bridge;
@@ -60,6 +61,7 @@ namespace UAVSimulator.Bluetooth
 #endif
             }
         }
+        public string Connection { get { return ""; } }
         public string PairedDevices()
         {
 #if UNITY_ANDROID && !UNITY_EDITOR

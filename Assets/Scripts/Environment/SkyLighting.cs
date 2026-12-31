@@ -3,50 +3,87 @@ using UnityEngine.Rendering;
 
 namespace UAVSimulator.EnvironmentSystem
 {
-    // One set of sky colours drives the sky, fog, ambient light, reflections on aircraft and window glass,
-    // so materials look the same whether a scene was opened directly or loaded from the hub.
+    // Sets the light for everything: the shaders of the world read the _Uav values, and the materials of the aircraft
+    // use the sun, the ambient light, the fog and the reflection of Unity.
     public sealed class SkyLighting
     {
         private const int Size = 32;
         private Cubemap reflection;
-        private Vector2 cloudOffset;
+        private Vector2 clouds;
 
-        public void Apply(Color sky, Color horizon, Color ground, float ambient, float windowGlow)
+        // dim: 1 in the daytime, less for clouds and rain in the evening and at night.
+        public void Apply(WeatherLook look, Color dim, float nightLights, Light sun)
         {
+            ShowInShaders(look, dim);
+            cloudShadows = look.cloudShadows * (1f - nightLights);
+            if (sun != null) {
+                sun.transform.rotation = Quaternion.LookRotation(-ToSun(look));
+                sun.color = look.sun * dim;
+                sun.intensity = 1f;
+            }
+            Color light = look.light * dim, below = look.lightBelow * dim;
             // Colours set through ambientLight are ignored while the mode is Skybox, which has no baked data here.
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = Color.Lerp(sky, horizon, 0.75f) * ambient;
-            RenderSettings.ambientEquatorColor = Color.Lerp(horizon, ground, 0.35f) * ambient * 0.9f;
-            RenderSettings.ambientGroundColor = ground * ambient * 0.8f;
-            RenderSettings.fogColor = horizon;
-            Shader.SetGlobalColor("_UavSkyColor", sky);
-            Shader.SetGlobalColor("_UavHorizonColor", horizon);
-            Shader.SetGlobalColor("_UavGroundColor", ground);
-            Shader.SetGlobalFloat("_UavNightGlow", windowGlow);
-            BuildReflection(sky, horizon, ground);
+            RenderSettings.ambientSkyColor = light;
+            RenderSettings.ambientEquatorColor = Color.Lerp(light, below, 0.45f);
+            RenderSettings.ambientGroundColor = below;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Exponential;
+            RenderSettings.fogDensity = look.haze * 0.0001f;
+            RenderSettings.fogColor = look.horizon * dim;
+            BuildReflection(look.top * dim, look.horizon * dim, look.ground * dim);
         }
 
-        // Sun position and cloud tint for the sky shader. Cloud alpha sets how much of the sky they cover.
-        public void ApplySun(Light sun, Color clouds)
+        private float cloudShadows;
+
+        private static Vector3 ToSun(WeatherLook look) { return Quaternion.Euler(-look.sunHeight, 145f, 0f) * Vector3.forward; }
+
+        public static void ShowInShaders(WeatherLook look, Color dim)
         {
-            Shader.SetGlobalColor("_UavCloudColor", clouds);
-            Shader.SetGlobalColor("_UavSunColor", sun == null ? Color.black : sun.color * sun.intensity);
-            Shader.SetGlobalVector("_UavSunDirection", sun == null ? Vector3.up : -sun.transform.forward);
+            Color light = look.light * dim, sunColour = look.sun * dim;
+            Vector3 toSun = ToSun(look);
+            Shader.SetGlobalTexture("_UavSkyPicture", look.sky);
+            Shader.SetGlobalColor("_UavSkyTint", look.skyTint * dim);
+            Shader.SetGlobalColor("_UavSkyColor", look.top * dim);
+            Shader.SetGlobalColor("_UavHorizonColor", look.horizon * dim);
+            Color hazeSun = look.horizonSun * dim; hazeSun.a = 1f;
+            Shader.SetGlobalColor("_UavHazeSun", hazeSun);
+            Shader.SetGlobalColor("_UavGroundColor", look.ground * dim);
+            Shader.SetGlobalColor("_UavSunColor", sunColour);
+            Shader.SetGlobalVector("_UavSunDirection", toSun);
+            Shader.SetGlobalColor("_UavAmbientUp", light);
+            Shader.SetGlobalColor("_UavAmbientDown", look.lightBelow * dim);
+            // Light of a shaded place compared with a sunny one.
+            float up = toSun.y;
+            Shader.SetGlobalColor("_UavShadowColor", new Color(Shade(light.r, sunColour.r * up), Shade(light.g, sunColour.g * up), Shade(light.b, sunColour.b * up)));
+            Shader.SetGlobalVector("_UavHaze", new Vector4(look.haze * 0.0001f, 0.0012f, look.skyHaze, 0f));
         }
 
-        public void MoveClouds(Vector3 wind)
+        private static float Shade(float sky, float sun) { return Mathf.Lerp(sky / Mathf.Max(0.001f, sky + sun), 1f, 0.06f); }
+
+        // Rain, snow and lamps; they change slowly while the weather changes.
+        public static void SetWeather(float wet, float snow, float nightLights, float rain)
         {
-            cloudOffset += new Vector2(wind.x + 1.2f, wind.z + 0.5f) * Time.deltaTime * 0.0006f;
-            cloudOffset.x = Mathf.Repeat(cloudOffset.x, 1f); cloudOffset.y = Mathf.Repeat(cloudOffset.y, 1f);
-            Shader.SetGlobalVector("_UavCloudOffset", cloudOffset);
+            Shader.SetGlobalVector("_UavWeather", new Vector4(wet, snow, nightLights, rain));
+        }
+
+        // wind in metres per second. The clouds are faster than the air at the ground.
+        public void Move(Vector3 wind)
+        {
+            Vector3 fast = wind * 2.5f + new Vector3(2f, 0f, 1f);
+            clouds -= new Vector2(fast.x, fast.z) * Time.deltaTime * 0.00042f;
+            clouds.x = Mathf.Repeat(clouds.x, 1f); clouds.y = Mathf.Repeat(clouds.y, 1f);
+            Shader.SetGlobalVector("_UavCloudOffset", new Vector4(0f, cloudShadows, clouds.x, clouds.y));
+            Shader.SetGlobalVector("_UavWindMove", new Vector4(wind.x, wind.y, wind.z, Mathf.Repeat(Time.time, 3600f)));
         }
 
         public void Release()
         {
-            if (reflection != null) Object.Destroy(reflection);
+            if (reflection != null) Object.DestroyImmediate(reflection);
             reflection = null;
         }
 
+        // Simple surroundings for the aircraft, until the picture of the real surroundings is ready.
         private void BuildReflection(Color sky, Color horizon, Color ground)
         {
             if (reflection == null) reflection = new Cubemap(Size, TextureFormat.RGB24, true);

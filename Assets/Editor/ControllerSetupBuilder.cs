@@ -36,7 +36,7 @@ internal static class ControllerSetupBuilder
         Transform screen = UiParts.Canvas("Controller setup screen", 0).transform;
         UiParts.Picture(UiParts.Area(screen, "Title mark", UiParts.TopLeft, 40f, 24f, 6f, 58f), null, UiParts.Orange, false);
         UiParts.Label(screen, "Title", "CONTROLLER SETUP", UiParts.TopLeft, 60f, 20f, 600f, 42f, 38, TextAnchor.MiddleLeft, Color.white);
-        UiParts.Label(screen, "Subtitle", "Pair the HC-05 or HC-06 module in the Android settings first.", UiParts.TopLeft, 60f, 58f, 700f, 26f, 21, TextAnchor.MiddleLeft, UiParts.Muted);
+        UiParts.Label(screen, "Subtitle", "Pair the HC-05 or HC-06 module in the settings of the phone or computer first.", UiParts.TopLeft, 60f, 58f, 700f, 26f, 21, TextAnchor.MiddleLeft, UiParts.Muted);
         UiParts.Click(UiParts.TextButton(screen, "BACK TO MENU", UiParts.TopRight, 40f, 26f, 210f, 54f, 23, true), panel.BackToMenu);
         Connect(panel, screen);
         Channels(panel, screen);
@@ -60,15 +60,7 @@ internal static class ControllerSetupBuilder
             panel.deviceButtons[i] = choose.gameObject;
             panel.deviceTexts[i] = UiParts.Label(area, "Device " + (i + 1), "", UiParts.TopLeft, 140f, y, 310f, 41f, 18, TextAnchor.MiddleLeft, Color.white);
         }
-        Column(area, "REFRESH LIST", 0, panel.RefreshDevices);
-        Column(area, "DISCONNECT", 1, panel.Disconnect);
-        Column(area, "RESUME", 2, panel.Resume);
-        Column(area, "KEYBOARD", 3, panel.UseKeyboard);
-    }
-
-    private static void Column(Transform area, string caption, int row, UnityAction action)
-    {
-        UiParts.Click(UiParts.TextButton(area, caption, UiParts.TopRight, 16f, 94f + row * 58f, 166f, 48f, 20, false), action);
+        UiParts.Click(UiParts.TextButton(area, "REFRESH LIST", UiParts.TopRight, 16f, 94f, 166f, 48f, 20, false), panel.RefreshDevices);
     }
 
     private static void Channels(PhaseTwoPanel panel, Transform screen)

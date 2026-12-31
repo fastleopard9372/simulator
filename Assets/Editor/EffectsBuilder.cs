@@ -12,8 +12,9 @@ internal static class EffectsBuilder
 
     public static void CreateIfMissing()
     {
-        if (File.Exists(PrefabPath)) return;
         Folder("Assets/Resources", "Effects");
+        WeatherMaterials();
+        if (File.Exists(PrefabPath)) return;
         GameObject root = new GameObject("FlightEffects");
         AircraftEffects effects = root.AddComponent<AircraftEffects>();
         Material puff = SmokeMaterial();
@@ -38,6 +39,26 @@ internal static class EffectsBuilder
         PrefabUtility.CreatePrefab(PrefabPath, root);
         Object.DestroyImmediate(root);
         Debug.Log("Created " + PrefabPath);
+    }
+
+    // Rain, snow, drops on the lens, and the shadow of the aircraft. The program loads them by their names.
+    private static void WeatherMaterials()
+    {
+        Material rain = Look("Rain", "Falling"), snow = Look("Snow", "Falling");
+        if (rain != null) { rain.SetFloat("_Width", 0.0035f); rain.SetFloat("_Strength", 0.42f); rain.SetFloat("_Exposure", 0.022f); }
+        if (snow != null) { snow.SetFloat("_Width", 0.011f); snow.SetFloat("_Strength", 0.9f); snow.SetFloat("_Exposure", 0.010f); snow.SetFloat("_Swirl", 0.35f); snow.SetColor("_Color", new Color(1.1f, 1.1f, 1.12f)); }
+        Look("LensDrops", "Lens Drops");
+        Look("AircraftShadow", "Aircraft Shadow");
+    }
+
+    // Returns the material only when it is new.
+    private static Material Look(string name, string shader)
+    {
+        string path = "Assets/Resources/Effects/" + name + ".mat";
+        if (File.Exists(path)) return null;
+        Material look = new Material(Shader.Find("UAV Simulator/World/" + shader));
+        AssetDatabase.CreateAsset(look, path);
+        return look;
     }
 
     private static ParticleSystem Particles(GameObject root, string name, Material material, Color from, Color to, int most)
@@ -106,7 +127,7 @@ internal static class EffectsBuilder
         Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (material != null) return material;
         Folder("Assets/Materials", "Effects");
-        material = new Material(Shader.Find("Particles/Alpha Blended"));
+        material = new Material(Shader.Find("UAV Simulator/World/Puff"));
         material.mainTexture = Texture("Smoke.png");
         AssetDatabase.CreateAsset(material, path);
         return material;

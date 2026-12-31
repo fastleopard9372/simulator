@@ -54,7 +54,10 @@
 
 ## Current next step
 
-Open the project in Unity 5.6.7f1 with Android build support, run **Validate Project** and **Build Android APK**, and test on the Android 7 ARMv7 phone: frame rate, memory, touch sticks and the Bluetooth controller. See the newest task at the end of this file.
+1. Write `CONTROLLER=RC` in `Assets/StreamingAssets/simulator.env` and connect the real remote control to a Windows computer. This tests it in the Unity Editor, without a phone.
+2. Open the project in Unity 5.6.7f1 with Android build support, run **Validate Project** and **Build Android APK**, and test on the Android 7 ARMv7 phone: frame rate, memory and the Bluetooth connection. If it is too slow, choose **Low** in the settings.
+
+See the newest task at the end of this file.
 
 ## Latest task: graphics selection and device-free test path
 
@@ -121,3 +124,17 @@ Open the project in Unity 5.6.7f1 with Android build support, run **Validate Pro
 - **Not tested:** Unity 5.6.7f1, an APK, frame rate on the phone, touch on a real screen, the real boards and Bluetooth modules, Microchip XC8, STM32CubeIDE, Keil and Photoshop.
 - **Earlier version:** git commit `d19fa03` holds every changed file as it was before this task.
 - **Open:** the downloaded CameraDrone, SurveyDrone and VtolDrone files and `Assets/Resources/VisualUpgrades` are unused but still in the project. No scene has checkpoints, so those two exercises are not offered.
+
+## Latest task: settings file for the controller, large world, weather and mountains (2026-12-31)
+
+- **Settings file:** `Assets/StreamingAssets/simulator.env` chooses the controller, and only the interface for this controller is shown. `RC` is the finished product; `KEYBOARD` and `TOUCH` are only for testing. The file also sets camera, weather, wind and time at the start, and which parts of the flight screen are shown. The file is delivered with `KEYBOARD`.
+- **Remote control:** connects by itself in the menu and during the flight. It now also works on a Windows computer and in the Unity Editor, over a COM port. The switches are checked before take-off. After a lost signal a flight goes on by itself.
+- **World:** one world of 20 x 20 km with city, old town, suburbs, factories, villages, airport, river, lakes, fields and forests, and snowy mountains all around. It is loaded around the aircraft. Distant parts get simpler but do not disappear.
+- **Buildings:** 72 new models in real size with real floors, windows, shops and roofs, in 33 city blocks with cars, trees and lamps.
+- **Weather:** clear, cloudy, windy, rain, wet and snow, by day, at sunset and at night. Wet and snow-covered ground, drops on the camera, wind that pushes the aircraft, and batteries that last shorter in the cold.
+- **Camera:** a flight starts with the picture of the aircraft's own camera, held level by its gimbal.
+- **Editing by hand:** Blender files in `Tools/WorldModels`, city blocks as prefabs, the city as one map picture, the land with the Unity terrain brushes. See `HOW_TO_EDIT.md`.
+- **Tested** in isolated copies with Unity 5.6.5f1; details are in `Documentation/TEST_RESULTS.md`.
+- **Not tested:** Unity 5.6.7f1, an APK, frame rate on the phone, touch on a real screen, a real remote control and real Bluetooth modules.
+- **Earlier version:** git commit `6516d40` holds every changed file as it was before this task.
+- **Open:** the app no longer uses these files (69 MB). They are still in the project: `CameraDrone`, `SurveyDrone`, `VtolDrone`, `AircraftHangar`, `CityBuilding`, `ControlTower` and `Surfaces` in `Assets/ThirdParty`, `Assets/Resources/VisualUpgrades`, and the folder `Environment` in `Assets/Prefabs`, `Assets/Materials`, `Assets/Textures` and `Assets/Models`. No scene has checkpoints, so those two exercises are not offered.

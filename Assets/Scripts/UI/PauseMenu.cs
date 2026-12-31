@@ -5,14 +5,15 @@ using UAVSimulator.InputSystem;
 namespace UAVSimulator.UI
 {
     // Pause window. Its buttons call these functions; the flight session does the work.
+    // Only the rows and the help for the chosen controller are shown.
     public sealed class PauseMenu : MonoBehaviour
     {
         public SettingsPanel settings;
-        public Text controller, device, timeOfDay, wind, framesPerSecond;
-        [Tooltip("Shown only while the RC controller is selected.")]
+        public Text device, weather, timeOfDay, wind, framesPerSecond;
+        [Tooltip("Shown only with the remote control.")]
         public GameObject deviceRow;
-        [Tooltip("List of keys, shown only while the keyboard is selected.")]
-        public Text keyboardHelp;
+        [Tooltip("How to fly with the chosen controller.")]
+        public Text help;
         [HideInInspector] public SimulatorSession session;
         private float nextRefresh;
 
@@ -27,33 +28,39 @@ namespace UAVSimulator.UI
 
         private void Refresh()
         {
-            ControllerSwitch controllers = session.Controllers;
-            controller.text = controllers.Name;
-            deviceRow.SetActive(controllers.Selected == ControllerType.Bluetooth);
-            keyboardHelp.gameObject.SetActive(controllers.Selected == ControllerType.Keyboard);
-            keyboardHelp.text = (SimulatorSettings.WasdIsLeftStick ? "W / S   up, down\nA / D   turn\nARROWS   move\n" :
-                "W A S D   move\nUP / DOWN   up, down\nLEFT / RIGHT   turn\n") +
-                "1  2  3   flight mode\nC   camera      Z / X   zoom\nT / G   tilt the belly camera\nM   map            R   restart\nESC   pause";
-            device.text = controllers.Device;
+            ControllerType type = session.Controllers.Selected;
+            deviceRow.SetActive(type == ControllerType.Rc);
+            help.text = Help(type);
+            if (session.Controllers.Rc != null) device.text = (session.Controllers.Rc.HasSignal ? "" : "Searching: ") + session.Controllers.Rc.Name;
             if (session.Weather != null) {
+                weather.text = session.Weather.weather.ToString();
                 timeOfDay.text = session.Weather.phase.ToString();
-                wind.text = session.Weather.windStrength > 0f ? session.Weather.windStrength.ToString("F2") : "Off";
+                wind.text = session.Weather.WindMetres > 0f ? session.Weather.WindMetres.ToString("F0") + " m/s" : "Off";
             }
             // Measured once a second, so there is nothing to show in the first second.
             framesPerSecond.text = session.FramesPerSecond > 0f ? session.FramesPerSecond.ToString("F0") + " FPS" : "";
         }
 
+        private static string Help(ControllerType type)
+        {
+            bool throttleLeft = SimulatorSettings.StickLayout == 2;
+            if (type == ControllerType.Rc) return "REMOTE CONTROL\n" +
+                (throttleLeft ? "Left stick   up, down, turn\nRight stick   move\n" : "Left stick   forward, back, turn\nRight stick   up, down, sideways\n") +
+                "ARM   motors on\nMODE   flight mode\nCAMERA   next view\nHold CAMERA and move the right stick   tilt\nRESTART   back to the pad";
+            if (type == ControllerType.Touch) return "TOUCHSCREEN, FOR TESTING\n" +
+                (throttleLeft ? "Left stick   up, down, turn\nRight stick   move\n" : "Left stick   forward, back, turn\nRight stick   up, down, sideways\n") +
+                "ARM   motors on\nTouch MODE   flight mode\nTouch the map   map size";
+            return "KEYBOARD, FOR TESTING\n" + (SimulatorSettings.WasdIsLeftStick ? "W / S   up, down\nA / D   turn\nARROWS   move\n" :
+                "W A S D   move\nUP / DOWN   up, down\nLEFT / RIGHT   turn\n") +
+                "1  2  3   flight mode\nC   camera      Z / X   zoom\nT / G   tilt the camera\nM   map            R   restart\nESC   pause";
+        }
+
         public void Resume() { session.Resume(); }
         public void Restart() { session.Restart(); }
         public void ExitToMenu() { session.ReturnToHub(); }
-        public void ChangeController(int step) { session.ChangeController(step); Refresh(); }
-        public void ChangeDevice(int step) { session.Controllers.StepDevice(step); Refresh(); }
-        public void Connect() { session.Connect(); Refresh(); }
-        public void ChangeTimeOfDay(int step) { if (session.Weather != null) session.Weather.ChangePhase(step); Refresh(); }
-        public void ChangeWind(int step)
-        {
-            if (session.Weather != null) { if (step > 0) session.Weather.IncreaseWind(); else session.Weather.DecreaseWind(); }
-            Refresh();
-        }
+        public void ChangeDevice(int step) { session.ChooseDevice(step); Refresh(); }
+        public void ChangeWeather(int step) { if (session.Weather != null) session.ChangeWeather(step); Refresh(); }
+        public void ChangeTimeOfDay(int step) { if (session.Weather != null) session.ChangeTimeOfDay(step); Refresh(); }
+        public void ChangeWind(int step) { if (session.Weather != null) session.ChangeWind(step); Refresh(); }
     }
 }

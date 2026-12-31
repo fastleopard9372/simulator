@@ -64,8 +64,8 @@ MonoBehaviour:
     y: 0
     width: 389
     height: 939
-  m_MinSize: {x: 277, y: 71}
-  m_MaxSize: {x: 4002, y: 4021}
+  m_MinSize: {x: 275, y: 50}
+  m_MaxSize: {x: 4000, y: 4000}
   m_ActualView: {fileID: 14}
   m_Panes:
   - {fileID: 14}
@@ -333,10 +333,10 @@ MonoBehaviour:
   m_LastProjectPath: D:\KC_data\Project\simulation
   m_IsLocked: 0
   m_FolderTreeState:
-    scrollPos: {x: 0, y: 199}
-    m_SelectedIDs: 54340000
-    m_LastClickedID: 13396
-    m_ExpandedIDs: 0000000062330000903300004636000000ca9a3bffffff7f
+    scrollPos: {x: 0, y: 215}
+    m_SelectedIDs: f4950000
+    m_LastClickedID: 38388
+    m_ExpandedIDs: 00000000fe9400002c9500008498000000ca9a3bffffff7f
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -364,7 +364,7 @@ MonoBehaviour:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs: 
     m_LastClickedID: 0
-    m_ExpandedIDs: 00000000623300009033000046360000
+    m_ExpandedIDs: 00000000fe9400002c95000084980000
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -482,7 +482,7 @@ MonoBehaviour:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs: 
     m_LastClickedID: 0
-    m_ExpandedIDs: 04e4ffff00000000
+    m_ExpandedIDs: ee85ffff00000000
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -562,13 +562,13 @@ MonoBehaviour:
       speed: 2
       m_Value: 0
   m_Rotation:
-    m_Target: {x: -0.027289089, y: -0.03538219, z: 0.00096653943, w: -0.9990008}
+    m_Target: {x: 0.050391722, y: 0.15101758, z: -0.0077086543, w: 0.98721665}
     speed: 2
-    m_Value: {x: -0.027289089, y: -0.035382185, z: 0.00096653943, w: -0.9990008}
+    m_Value: {x: 0.05039168, y: 0.15101746, z: -0.0077086478, w: 0.9872158}
   m_Size:
-    m_Target: 2549.9236
+    m_Target: 3699.862
     speed: 2
-    m_Value: 2549.9236
+    m_Value: 3699.862
   m_Ortho:
     m_Target: 0
     speed: 2

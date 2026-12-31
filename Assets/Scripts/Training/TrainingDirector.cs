@@ -56,7 +56,7 @@ namespace UAVSimulator.Training
                 case Exercise.RunwayLanding: return "Take off, then land and stop on the runway";
                 case Exercise.ObstacleAvoidance: return "Fly 100 m from the launch pad without a crash";
                 case Exercise.Checkpoints: return "Fly through the checkpoints";
-                case Exercise.FpvPractice: return "Fly the checkpoints with the FPV camera";
+                case Exercise.FpvPractice: return "Fly the checkpoints with the camera of the aircraft";
                 default: return "Fly anywhere you like";
             }
         }
@@ -122,7 +122,7 @@ namespace UAVSimulator.Training
                     if (LandingError < (runway ? RunwayHalfWidth : LandingRadius)) Complete();
                 }
             } else if (exercise == Exercise.Checkpoints || exercise == Exercise.FpvPractice) {
-                bool viewReady = exercise != Exercise.FpvPractice || cameraRig != null && cameraRig.ModeIndex == 0;
+                bool viewReady = exercise != Exercise.FpvPractice || cameraRig != null && cameraRig.IsCarried;
                 if (viewReady && nextCheckpoint < checkpoints.Count &&
                     Vector3.Distance(position, checkpoints[nextCheckpoint].position) < 4f) {
                     nextCheckpoint++; Checkpoints++; Save();

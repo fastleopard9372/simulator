@@ -5,6 +5,7 @@ using System.Collections;
 
 namespace UAVSimulator.EnvironmentSystem
 {
+    // Small panel for looking at the scenes in the editor. The flight hides it.
     public sealed class EnvironmentSceneSelector : MonoBehaviour
     {
         public EnvironmentWeather weather;
@@ -15,8 +16,6 @@ namespace UAVSimulator.EnvironmentSystem
 
         public void SelectCity() { Load(0); }
         public void SelectAirport() { Load(1); }
-        public void SelectCountryside() { if (status != null) status.text = "Countryside is not installed."; }
-        public void SelectTraining() { if (status != null) status.text = "Training Center is not installed."; }
         private void Load(int index) { StartCoroutine(LoadRoutine(index)); }
         private IEnumerator LoadRoutine(int index)
         {
@@ -24,7 +23,8 @@ namespace UAVSimulator.EnvironmentSystem
             AsyncOperation operation = SceneManager.LoadSceneAsync(SceneNames[index], LoadSceneMode.Single);
             yield return operation;
         }
-        public void NextWeather() { weather.NextPhase(); Refresh(); }
+        public void NextWeather() { weather.ChangeWeather(1); Refresh(); }
+        public void NextTime() { weather.NextPhase(); Refresh(); }
         public void NextGraphics() { weather.NextGraphicsPreset(); Refresh(); }
         public void MoreWind() { weather.IncreaseWind(); Refresh(); }
         public void LessWind() { weather.DecreaseWind(); Refresh(); }
@@ -32,8 +32,8 @@ namespace UAVSimulator.EnvironmentSystem
         private void Refresh()
         {
             if (weather != null && status != null)
-                status.text = "Weather: " + weather.phase + " | Graphics: " + weather.graphicsPreset +
-                    " | Wind: " + weather.windStrength.ToString("F1");
+                status.text = "Weather: " + weather.weather + " | Time: " + weather.phase + " | Graphics: " + weather.graphicsPreset +
+                    " | Wind: " + weather.WindMetres.ToString("F0") + " m/s";
         }
     }
 }

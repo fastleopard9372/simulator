@@ -9,12 +9,37 @@ Unity 5.6.7f1 project for civilian virtual flight training on Android 7 phones a
 1. Open this folder in Unity **5.6.7f1**. Install Unity's Android build support if you build for Android.
 2. Wait until all files are imported. The Console must show no red errors.
 3. Open `Assets/Scenes/SimulatorHub.unity` and press Play.
-4. Choose an aircraft, a location and a training exercise. Type the latitude and longitude of the launch pad, then press **START FLIGHT**.
+4. Choose an aircraft, a location, the weather and a training exercise. Type the latitude and longitude of the launch pad, then press **START FLIGHT**.
 5. Hold **W** to take off. Let go, and the drone stays where it is.
+
+## Settings file
+
+`Assets/StreamingAssets/simulator.env` is a text file with one setting in each line. Save it, and the running program changes at once.
+
+**`CONTROLLER` chooses the interface.** Only the parts for this controller are shown, in the menu, during the flight and in the pause menu.
+
+| Value | Use | What the screens show |
+| --- | --- | --- |
+| `RC` | **Finished product:** real remote control | Signal of the remote control, Controller Setup, a check of the switches before take-off |
+| `KEYBOARD` | Only for testing on a computer | Keys |
+| `TOUCH` | Only for testing on a phone or tablet | Two touch sticks and an ARM button |
+
+The file is delivered with `CONTROLLER=KEYBOARD`, so the project can be tested without a remote control. **Write `CONTROLLER=RC` for the finished product.** If the file is missing, RC is used.
+
+| Other settings | Values |
+| --- | --- |
+| `RC_DEVICE`, `RC_PORT`, `RC_BAUD` | Name of the Bluetooth module on a phone, COM port and speed on a computer. Empty: the program searches by itself |
+| `CAMERA` | View at the start: `ONBOARD` (camera of the aircraft, as on the screen of a real remote control; the Survey Plane uses the camera in its nose), `FPV`, `FOLLOW`, `GROUND` |
+| `WEATHER` | `CLEAR`, `CLOUDY`, `WINDY`, `RAIN`, `WET`, `SNOW` |
+| `WIND` | `AUTO`, or 0 to 12 metres per second |
+| `TIME` | `DAY`, `SUNSET`, `NIGHT` |
+| `SHOW_MAP`, `SHOW_STICKS`, `SHOW_COMPASS`, `SHOW_TRAINING`, `SHOW_HINTS`, `SHOW_BUTTONS` | `ON` or `OFF`: parts of the flight screen |
+
+On a phone the file is inside the app. To change it there without a new build, copy a file with the same name into the data folder of the app: `Android/data/com.uavsimulator.training/files/simulator.env`.
 
 ## How to fly
 
-The keys work like the two sticks of a remote control. The left hand has W A S D, the right hand has the arrow keys. Both sticks are drawn on the screen and move with the keys.
+A remote control has two sticks. For testing, the keys work in the same way: the left hand has W A S D, the right hand has the arrow keys. Both sticks are drawn on the screen.
 
 | | Drone and VTOL Plane in hover | Aeroplane |
 | --- | --- | --- |
@@ -30,20 +55,24 @@ To land a drone, hold S until the propellers stop. An aeroplane lands with littl
 | 2 | STABILIZED: levels itself, but drifts | STABILIZED: only levels the wings | FORWARD FLIGHT: speeds up and flies like an aeroplane |
 | 3 | MANUAL: no help, can fly upside down | MANUAL: no help | MANUAL: forward flight without help |
 
-Other keys: C camera, T and G tilt the Belly camera, Z and X zoom, M map, R restart on the launch pad, Esc pause. If you prefer to steer with W A S D, change **Settings > Keyboard**.
+Other keys: C camera, T and G tilt the aircraft camera, Z and X zoom, M map, R restart on the launch pad, Esc pause. If you prefer to steer with W A S D, change **Settings > Keyboard**.
+
+On the remote control, the switches ARM and MODE and the buttons CAMERA and RESTART do this. Hold CAMERA and move the right stick to tilt the camera.
 
 ## What is in the app
 
+- **World:** 20 x 20 km with a modern city, an old town, suburbs, villages, an airport, a river, lakes, fields, forests and snowy mountains all around. It is loaded around the aircraft while you fly, so it never ends suddenly. The Modern City and the Civilian Airport are two places in the same world: you can fly from one to the other.
+- **Weather:** clear, cloudy, windy, rain, wet and snow, each by day, at sunset and at night. Rain wets the streets and the camera, snow slowly covers the land, strong wind pushes the aircraft, and batteries last shorter in the cold.
+- **Camera:** a flight starts with the picture of the aircraft's own camera, as a pilot sees it on a real remote control. The other views are FPV, Follow, Ground and Free.
 - **Aircraft:** Camera Drone, Survey Plane and VTOL Plane. Propellers, control surfaces, camera gimbal and lights move. The VTOL Plane takes off vertically and then flies on its wing.
-- **Effects:** dust under the propellers, wheel smoke on touchdown, smoke after a crash, camera shake, and motor sound that follows the throttle.
-- **Locations:** Modern City and Civilian Airport, each with a launch pad where every flight starts.
+- **Effects:** dust, spray or snow under the propellers, wheel smoke on touchdown, smoke after a crash, camera shake, and motor sound that follows the throttle.
 - **Training:** takeoff, hover, landing, runway takeoff, runway landing, obstacle avoidance and free flight. The menu lists only the exercises that the chosen aircraft and location allow.
-- **Flight screen:** coordinates, compass, speed, height, throttle, battery, both sticks, and a map with a fine latitude and longitude grid (a line every 11 m, bold lines with numbers).
-- **Pause menu:** controller, time of day, wind, graphics, volume and camera settings.
+- **Flight screen:** coordinates, compass, speed, height, throttle, battery, weather, both sticks, and a map with a fine latitude and longitude grid (a line every 11 m, bold lines with numbers).
+- **Pause menu:** weather, time of day, wind, graphics, volume and camera settings.
 
 ## Controllers
 
-Keyboard, touch sticks and a self-built Bluetooth controller can be chosen in the pause menu.
+The finished simulator is flown with a real remote control only (`CONTROLLER=RC`). It connects by itself: over Bluetooth on a phone, and on a Windows computer over a COM port (paired Bluetooth module or USB serial adapter).
 
 There is a complete program for three boards. All three work the same way and send only to this simulator:
 
@@ -61,7 +90,7 @@ There is a complete program for three boards. All three work the same way and se
 - `dotnet run --project Tools/Validation/SourceSyntax.csproj -- Assets` checks the C# syntax without Unity.
 - **UAV Simulator > Build Android APK** builds the app. See [Android build](Documentation/ANDROID_BUILD.md).
 
-The project was tested in Unity 5.6.5f1. The required 5.6.7f1, an APK and real Android hardware remain untested.
+The project was tested in Unity 5.6.5f1 on a Windows computer. The required 5.6.7f1, an APK and real Android hardware remain untested.
 
 ## Development scenes
 

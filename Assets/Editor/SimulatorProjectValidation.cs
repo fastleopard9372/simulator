@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
+using UAVSimulator.Core;
+using UAVSimulator.InputSystem;
 
 public static class SimulatorProjectValidation
 {
@@ -15,8 +17,10 @@ public static class SimulatorProjectValidation
     };
     private static readonly string[] RequiredAssets = {
         "Assets/Resources/UI/FlightHud.prefab", "Assets/Textures/UI/GameUi.png",
-        "Assets/Fonts/Rajdhani-SemiBold.ttf", "Assets/Materials/Environment/Surfaces/Sky.mat",
-        "Assets/Resources/Effects/FlightEffects.prefab", "Assets/Resources/Audio/Rotors.wav", "Assets/Resources/Audio/Engine.wav",
+        "Assets/Fonts/Rajdhani-SemiBold.ttf", "Assets/StreamingAssets/simulator.env",
+        "Assets/Resources/Effects/FlightEffects.prefab", "Assets/Resources/Effects/Rain.mat", "Assets/Resources/Effects/Snow.mat",
+        "Assets/Resources/Effects/LensDrops.mat", "Assets/Resources/Effects/AircraftShadow.mat",
+        "Assets/Resources/Audio/Rain.wav", "Assets/Resources/Audio/Rotors.wav", "Assets/Resources/Audio/Engine.wav",
         "Assets/Resources/Audio/Wind.wav", "Assets/Resources/Audio/Impact.wav", "Assets/Resources/Audio/Click.wav",
         "Assets/Resources/Audio/Warning.wav", "Assets/Resources/Audio/Ready.wav"
     };
@@ -50,6 +54,7 @@ public static class SimulatorProjectValidation
         }
         foreach (string path in RequiredAssets)
             if (!File.Exists(path)) { Debug.LogError("Missing asset: " + path); good = false; }
+        good &= EnvironmentSceneGenerator.Check();
         if (!File.Exists("Assets/Plugins/Android/uav-spp.jar")) { Debug.LogError("Missing SPP JAR."); good = false; }
         if (!File.Exists("Assets/Plugins/Android/AndroidManifest.xml")) { Debug.LogError("Missing Android manifest."); good = false; }
         if (PlayerSettings.Android.minSdkVersion != AndroidSdkVersions.AndroidApiLevel24) {
@@ -61,6 +66,9 @@ public static class SimulatorProjectValidation
         if (PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeLeft) {
             Debug.LogError("Default orientation must be landscape left."); good = false;
         }
+        SimulatorConfig.Load();
+        if (SimulatorConfig.Choice("CONTROLLER", ControllerType.Rc) != ControllerType.Rc)
+            Debug.LogWarning("simulator.env: CONTROLLER is " + SimulatorConfig.Text("CONTROLLER") + ", which is only for testing. Write CONTROLLER=RC for the finished product.");
         if (good) Debug.Log("Source assets and build configuration checks passed. Compile, Play Mode and device tests are separate.");
         return good;
     }

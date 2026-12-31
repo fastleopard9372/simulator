@@ -159,3 +159,32 @@ Each program was built without warnings and ran in a simulator of its chip with 
 | Earlier Arduino program, for comparison | Failed | | all 86 | |
 
 Compilers used: avr-gcc, SDCC and arm-none-eabi-gcc. Real chips, Bluetooth modules, Microchip XC8, STM32CubeIDE and Keil were not tested.
+
+## Settings file, large world, weather and camera (2026-12-31)
+
+All rows: Unity 5.6.5f1 in isolated copies on a Windows PC. Flights were flown by a test script in Play Mode.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| First opening of a copy of this project with its own Library | Passed | No compiler, shader or import errors. **Validate Project** passed. |
+| C# 6 syntax | Passed | 102 files, 0 errors. |
+| Settings file | Passed | `RC`, `KEYBOARD` and `TOUCH` each show only their own parts in the menu, during the flight and in the pause menu. A saved change acts during a flight. A wrong word is reported, a missing file gives `RC`. |
+| Remote control | Passed, with a simulated remote control | A program on the computer sent the packets of the controller programs through the serial port code: search, connection, check of the switches, take-off, both sticks, flight modes, short and long CAMERA press, lost signal, continuing after one second, restart, Controller Setup. |
+| Flights in the new world | Passed | Take-off, height hold, handling, landing, crash and restart of the three aircraft repeated in both locations. |
+| Long flights | Passed | 9.2 km and 8.6 km at 60 m/s, 8.4 km at 90 m/s. There was land or city below the aircraft all the time. |
+| Time for one frame in the editor on this PC | Measured | Usually 6 ms, 99 of 100 frames below 9.1 ms, slowest 25.6 ms. A phone is much slower; see the last row. |
+| Flickering surfaces | Passed | City and airport compared from two almost equal places with the depth accuracy of a phone: only edges differ. Ten buildings with two roof faces at the same height were corrected. |
+| Weather and time of day | Passed | Clear, cloudy, windy, rain, wet and snow by day, at sunset and at night. Pictures inspected in both locations. |
+| Interface | Passed | Menu, settings, map, touch ARM, pause, crash message, restart and exit; 0 errors. |
+| Steps of `HOW_TO_EDIT.md` | Passed | New city block, new location on a hill, Blender export with baking, deleted world files and scenes created again. The menus kept all existing files. |
+| Without the old scenery and aircraft files | Passed | A copy without the 69 MB listed in `PROJECT_STATUS.md` passed the validation, the flights and the interface test. |
+| Unity 5.6.7f1, APK, phone frame rate, real touch screen, real remote control and Bluetooth | Not tested | Not available on this PC. |
+
+Work for the graphics chip, with all of the world in view:
+
+| | Low | Medium | High |
+| --- | --- | --- | --- |
+| City, draw calls | 93-129 | 120-177 | 196-250 |
+| City, triangles | 200,000-247,000 | 321,000-388,000 | 440,000-506,000 |
+| Airport, draw calls | 155-162 | 170-176 | 201-207 |
+| Airport, triangles | 200,000-203,000 | 223,000-232,000 | 319,000-335,000 |

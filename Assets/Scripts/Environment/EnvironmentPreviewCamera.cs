@@ -2,6 +2,8 @@ using UnityEngine;
 
 namespace UAVSimulator.EnvironmentSystem
 {
+    // For looking around when a scene is started in the editor without the menu.
+    // W A S D = move, Q E = down and up, arrow keys = look, left Shift = ten times as fast.
     public sealed class EnvironmentPreviewCamera : MonoBehaviour
     {
         public float moveSpeed = 14f;
@@ -17,7 +19,7 @@ namespace UAVSimulator.EnvironmentSystem
             transform.Rotate(Vector3.up, yaw * turnSpeed * Time.deltaTime, Space.World);
             transform.Rotate(Vector3.right, -pitch * turnSpeed * Time.deltaTime, Space.Self);
             transform.position += (transform.forward * forward + transform.right * sideways +
-                Vector3.up * vertical) * moveSpeed * Time.deltaTime;
+                Vector3.up * vertical) * moveSpeed * (Input.GetKey(KeyCode.LeftShift) ? 10f : 1f) * Time.deltaTime;
         }
     }
 }

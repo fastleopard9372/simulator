@@ -18,7 +18,6 @@ public static class SceneryMaterials
     private static readonly string[] Placeholders = { "City_", "Airport_", "Country_", "Training_" };
     private static readonly string[] LicensedModels = { "CameraDrone", "SurveyDrone", "VtolDrone", "AircraftHangar", "CityBuilding", "ControlTower" };
 
-    [MenuItem("UAV Simulator/Apply Scenery Materials")]
     public static void Apply()
     {
         if (!UnityEditorInternal.InternalEditorUtility.inBatchMode &&
@@ -35,7 +34,6 @@ public static class SceneryMaterials
             Scene scene = EditorSceneManager.OpenScene(path);
             int changed = path.Contains("ModernCity") ? City() : Airport();
             UpdateSky();
-            RefreshLights();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log("Scenery materials: " + changed + " surfaces updated in " + path);
@@ -462,19 +460,5 @@ public static class SceneryMaterials
         RenderSettings.skybox = Surface("Sky");
         foreach (CloudDrift cloud in Object.FindObjectsOfType<CloudDrift>())
             if (IsPlaceholder(cloud.GetComponent<Renderer>().sharedMaterial)) cloud.gameObject.SetActive(false);
-    }
-
-    // Window glow comes from the facade shader now; this list keeps only real lamps.
-    private static void RefreshLights()
-    {
-        EnvironmentWeather weather = Object.FindObjectOfType<EnvironmentWeather>();
-        if (weather == null) return;
-        List<Renderer> lamps = new List<Renderer>();
-        if (weather.emissiveRenderers != null)
-            foreach (Renderer renderer in weather.emissiveRenderers) if (renderer != null && !lamps.Contains(renderer)) lamps.Add(renderer);
-        foreach (Renderer renderer in Object.FindObjectsOfType<Renderer>())
-            if (renderer.name == "Launch pad light" && !lamps.Contains(renderer)) lamps.Add(renderer);
-        weather.emissiveRenderers = lamps.ToArray();
-        EditorUtility.SetDirty(weather);
     }
 }

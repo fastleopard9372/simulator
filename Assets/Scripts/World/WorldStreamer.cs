@@ -1,0 +1,113 @@
+using UnityEngine;
+using UAVSimulator.EnvironmentSystem;
+
+namespace UAVSimulator.WorldSystem
+{
+    // Shows the world around the camera while the aircraft flies. Everything comes from Assets/World/World.asset;
+    // this object only has to stand in the scene. The scene (0, 0) is at "Origin" in the world.
+    public sealed class WorldStreamer : MonoBehaviour
+    {
+        public WorldData data;
+        [Tooltip("Place of this scene in the world, in metres east and north of the drone port.")]
+        public Vector2 origin;
+        public EnvironmentWeather weather;
+        [Tooltip("The camera. Empty = the main camera.")]
+        public Transform viewer;
+        [Tooltip("The aircraft. Only things around it are solid.")]
+        public Transform aircraft;
+
+        public WorldMap Map { get; private set; }
+        public WorldRoads Roads { get { return roads; } }
+        // Everything that this program has made.
+        public Transform Made { get { return root; } }
+        private Transform root;
+        private WorldLand land;
+        private WorldCity city;
+        private WorldRoads roads;
+        private WorldWoods woods;
+        private WorldSolids solids;
+        private int level = -1;
+
+        // Distances for the graphics levels Low, Medium and High.
+        private static readonly float[] Near = { 90f, 160f, 240f }, Trees = { 40f, 70f, 110f }, Cards = { 320f, 600f, 1000f }, Shadows = { 90f, 250f, 500f }, LeafShadows = { 0f, 160f, 320f },
+            LowHouses = { 1200f, 2200f, 3500f }, Crowns = { 1300f, 2500f, 4000f }, Lamps = { 200f, 400f, 700f }, WoodTrees = { 14f, 24f, 40f }, FineLand = { 200f, 500f, 900f }, MiddleLand = { 1400f, 2600f, 4500f };
+
+        private void Awake() { Build(); }
+
+        public void Build()
+        {
+            if (root != null || data == null) return;
+            root = new GameObject("World").transform;
+            root.SetParent(transform, false);
+            root.position = new Vector3(-origin.x, 0f, -origin.y);
+            Shader.SetGlobalTexture("_UavDetail", data.detail);
+            Shader.SetGlobalVector("_UavWorldOrigin", new Vector4(origin.x, 0f, origin.y, 0f));
+            Map = new WorldMap(data);
+            land = new WorldLand(Map, root);
+            roads = new WorldRoads(Map, root);
+            city = new WorldCity(Map, root);
+            woods = new WorldWoods(Map, roads, root);
+            solids = new WorldSolids(Map, woods, root);
+            if (data.landmarks != null) Instantiate(data.landmarks, root, false);
+            SetLevel(weather == null ? 1 : (int)weather.graphicsPreset);
+        }
+
+        private void SetLevel(int wanted)
+        {
+            level = wanted;
+            city.near = Near[level]; city.trees = Trees[level]; city.cards = Cards[level]; city.shadows = Shadows[level]; city.leafShadows = LeafShadows[level]; city.lamps = Lamps[level];
+            city.lowHouses = LowHouses[level]; city.crowns = Crowns[level];
+            land.near = FineLand[level]; land.middle = MiddleLand[level];
+            woods.SetRange(Cards[level], WoodTrees[level]);
+            Shader.SetGlobalFloat("_UavTreeNear", Trees[level]);
+            Shader.SetGlobalFloat("_UavTreeRange", Cards[level]);
+            Shader.SetGlobalFloat("_UavCrownRange", Crowns[level]);
+        }
+
+        // Makes everything around this place ready at once: at the start of a flight and after a restart.
+        public void Prepare(Vector3 place)
+        {
+            Build();
+            Show(place - root.position, place - root.position, true);
+        }
+
+        private void LateUpdate()
+        {
+            if (root == null) return;
+            if (weather != null && (int)weather.graphicsPreset != level) SetLevel((int)weather.graphicsPreset);
+            if (viewer == null && Camera.main != null) viewer = Camera.main.transform;
+            if (viewer == null) return;
+            Vector3 camera = viewer.position - root.position;
+            Show(camera, aircraft == null ? camera : aircraft.position - root.position, false);
+        }
+
+        private void Show(Vector3 camera, Vector3 flying, bool all)
+        {
+            city.night = weather != null && weather.NightLights > 0f;
+            land.Follow(camera, all);
+            city.Follow(camera, all);
+            woods.Follow(camera, all);
+            solids.Follow(flying, all);
+        }
+
+        // ---- questions about the world, with places in this scene ----
+
+        public Vector2 Place(Vector3 scene) { return new Vector2(scene.x + origin.x, scene.z + origin.y); }
+        public float LandHeight(Vector3 scene) { return Map == null ? 0f : Map.Height(scene.x + origin.x, scene.z + origin.y); }
+        // Metres to the edge of the world. Negative = outside.
+        public float EdgeDistance(Vector3 scene)
+        {
+            Vector2 p = Place(scene);
+            return Mathf.Min(Mathf.Min(p.x - WorldData.West, WorldData.West + WorldData.Size - p.x), Mathf.Min(p.y - WorldData.South, WorldData.South + WorldData.Size - p.y));
+        }
+
+        private void OnDestroy() { if (woods != null) woods.Release(); }
+
+        // Works while playing and in the editor.
+        public static void Remove(Object thing)
+        {
+            if (thing == null) return;
+            if (Application.isPlaying) Destroy(thing); else DestroyImmediate(thing);
+        }
+    }
+}

@@ -21,17 +21,23 @@ Everything here is a normal Unity, Blender or picture file. Nothing needs the in
 | Speed, climb, lean, power, weight, battery | `Assets/Resources/Profiles` |
 | Dust, wheel smoke and crash smoke | `Assets/Resources/Effects/FlightEffects.prefab` |
 | Sounds | `Assets/Resources/Audio` |
+| **Controller and its interface, camera, weather, wind and time at the start** | `Assets/StreamingAssets/simulator.env` |
 | Start position | object **Launch pad** in the scene |
-| Time of day and wind at the start | object **Weather and graphics** in the scene |
-| Roads, grass, buildings, sky | `Assets/Materials/Environment/Surfaces` and `Assets/ThirdParty/Surfaces` |
-| Trees, houses, street lights | `Assets/Prefabs/Environment` |
+| City map: where houses, parks, water and forest are | `Assets/World/Map/WorldMap.png` |
+| One city block: buildings, trees, cars | `Assets/World/Blocks` |
+| Shape of a building, car or tree | `Tools/WorldModels/*.blend` |
+| Hills and mountains | menu **UAV Simulator > World > Edit Land** |
+| Pictures of walls, ground, trees, land and sky | `Assets/World/Pictures` |
+| Rain, snow, light, haze and usual wind | `Assets/World/Weather.asset` |
+| Tower, wind turbines, wind socks | `Assets/World/Landmarks.prefab` |
+| How far away trees and houses are drawn | numbers at the top of `Assets/Scripts/World/WorldStreamer.cs`, for Low, Medium and High graphics |
 | Main menu | scene `Assets/Scenes/SimulatorHub.unity` |
 | Flight screen and pause menu | `Assets/Resources/UI/FlightHud.prefab` |
 | Map and coordinate grid | object **Minimap** in `FlightHud.prefab` |
 | Training goals and texts | `Assets/Scripts/Training/TrainingDirector.cs` |
 | Keys | `Assets/Scripts/Input/KeyboardInputProvider.cs` |
 | Program of the handheld controller (Arduino, PIC, STM32) | `Firmware`, wiring in [Documentation/HARDWARE_SETUP.md](Documentation/HARDWARE_SETUP.md) |
-| First-start settings (volume, camera, position) | `Assets/Scripts/UI/SimulatorSettings.cs` |
+| First-start settings (volume, graphics, position) | `Assets/Scripts/UI/SimulatorSettings.cs` |
 
 To change a prefab in Unity 5.6: drag it from the Project window into a scene, change it, press **Apply** at the top of the Inspector, then delete it from the scene.
 
@@ -112,16 +118,16 @@ Select a profile in `Assets/Resources/Profiles`. Changes made while playing are 
 
 The menu works out the takeoff speed from these numbers.
 
-### FPV and Belly cameras
+### Cameras on the aircraft
 
 Each aircraft prefab has two empty objects, **FPV view** and **Belly view**. Move or turn them.
 
-The FPV camera is fixed to the nose. The Belly camera hangs in a gimbal: its picture stays level, and T and G tilt it. The angle of **Belly view** is its normal position.
+The FPV camera is fixed to the nose. The camera of the view **Onboard** hangs in a gimbal at **Belly view**: its picture stays level, and T and G (on the remote control: hold CAMERA and move the right stick) tilt it. The angle of **Belly view** is its normal position.
 
 ### Dust, smoke and sounds
 
 - **Dust and smoke:** drag `FlightEffects.prefab` into a scene and change its three particle systems: *Dust*, *Touchdown* and *Smoke*. *Dust Per Second*, *Dust Height* and *Vibration* are on the prefab itself. Then press **Apply** and delete it from the scene.
-- **Sounds:** save a WAV file with the same name over the old one. `Rotors`, `Engine` and `Wind` are repeated without a gap, so their end must fit their beginning.
+- **Sounds:** save a WAV file with the same name over the old one. `Rotors`, `Engine`, `Wind` and `Rain` are repeated without a gap, so their end must fit their beginning.
 
 ### Add an aircraft
 
@@ -137,22 +143,107 @@ For its own shape and paint, also do this:
 4. In `Assets/Editor/AircraftModelSetup.cs` add `"MyDrone"` to `ModelNames` and `"D05_MyDrone"` to `PrefabNames`.
 5. Select the new prefab and choose **Rebuild Selected Aircraft Model**.
 
-## Places
+## Settings file
+
+`Assets/StreamingAssets/simulator.env` opens in every text editor. Every setting is explained in the file, and [README.md](README.md#settings-file) has a list. While the program runs, a saved change works at once.
+
+`CONTROLLER=RC` is the finished product. `KEYBOARD` and `TOUCH` are only for testing. The screens hide everything that belongs to another controller. Which parts these are is written in three scripts: `UI/SimulatorHub.cs` (function `ShowController`), `UI/FlightHud.cs` (`ShowInterface`) and `UI/PauseMenu.cs` (`Refresh`).
+
+## The world
+
+City and airport are two places in one large world of 20 x 20 km. The program builds the world around the aircraft while it flies, so a scene looks empty in the editor. **UAV Simulator > World > Show Or Hide World In Scene** shows the world without pressing Play; nothing of it is saved. x is east and z is north. The start of the strip in the city is (0, 0), the airport is at (3200, -2800).
+
+### City map
+
+`Assets/World/Map/WorldMap.png` has 256 x 256 pixels. One pixel is a field of 80 x 80 m, north is at the top. Open it in a picture program, paint with a hard brush of 1 pixel without smoothing, and save it as PNG.
+
+| Colour (red, green, blue) | Zone |
+| --- | --- |
+| 230, 60, 60 | Downtown: towers, offices, hotel |
+| 240, 150, 60 | City: old town, church, school, market |
+| 240, 220, 80 | Blocks of flats |
+| 250, 170, 200 | Houses with gardens |
+| 150, 110, 170 | Factories |
+| 90, 230, 90 | Park |
+| 60, 120, 230 | River in the city, only from west to east |
+| 180, 90, 40 | Farm |
+| 30, 60, 160 | Lake or river outside |
+| 20, 100, 40 | Forest |
+| 200, 190, 120 / 150, 190, 110 / 128, 128, 128 | Field / meadow / rock |
+| 255, 255, 255 | Reserved for the two flying places |
+
+- Which blocks belong to a zone, and how often, is in the list **Zones** of `Assets/World/World.asset`.
+- The land under the city must be flat. Do not put blocks on hills.
+- Country roads are in `Roads.txt` next to the map. The picture of the land from far away is `Assets/World/Pictures/LandFar_color.jpg`; paint large changes there too.
+
+### City blocks
+
+1. Drag a prefab from `Assets/World/Blocks` into an empty scene. North is the blue axis (Z).
+2. Move, turn, copy or delete buildings, trees and cars. **Tint** on an object changes its colour.
+3. Press **Apply** at the top of the Inspector and delete the block from the scene.
+4. Choose **UAV Simulator > World > Bake Blocks**. It takes less than a minute. The program uses only the baked files in `Assets/World/Baked`.
+
+**New block:** duplicate a prefab, change it, and set **Picture Field** of the top object to a free number: 35, 40, 41, 42 or 43. Each number can be used only once. Bake, then drag the new file from `Assets/World/Baked` into the list of a zone in `World.asset`.
+
+### Buildings, cars and trees
+
+1. Open a file in `Tools/WorldModels` with Blender 5.3 or newer. The models stand side by side and show their pictures.
+2. Change a model. The orange dot is its place on the ground. Keep the material names, because Unity needs them.
+3. A building has a second, simple model with the same name and `_far`. It is shown from far away. Change it too.
+4. Save, then double-click `Tools/WorldModels/ExportToUnity.bat`.
+5. In Unity choose **UAV Simulator > World > Bake Blocks**.
+
+`Assets/World/Models/Models.asset` holds the boxes that the aircraft can hit, and the lamps of each model. If a building gets larger, change its boxes. A model that is not in the list is solid as a whole.
+
+### Hills and mountains
+
+1. Choose **UAV Simulator > World > Edit Land**. A new scene opens with the land.
+2. Use the brushes of the Unity terrain. Every change goes at once into `Assets/World/Map/Land.asset`; the scene does not have to be saved.
+3. Keep the city and the airport flat.
+
+The colours of the land stay the same, because they are a picture: `LandFar_color.jpg`, and `LandNear_color.jpg` for the middle 10 x 10 km.
+
+### Weather
+
+`Assets/World/Weather.asset` has one entry for each weather, for sunset and for night: sky picture, light, haze, clouds, rain, wetness, snow and usual wind. Every value has an explanation when the mouse stands on its name. To test, press Play and change the weather in the pause menu.
+
+The sky pictures `Sky….jpg` show the whole sky from below: the middle is straight up, the edge is the horizon, north is at the top. The light comes from the south-east, so the sun in the picture must stand there.
+
+Falling rain, snow and the drops on the camera are the materials `Rain`, `Snow` and `LensDrops` in `Assets/Resources/Effects`.
+
+### Pictures
+
+Most pictures in `Assets/World/Pictures` hold many things side by side. Paint over a part and save with the same name. Keep the size of the picture and the place of every part, because the models use exactly this place.
+
+| Picture | Contents |
+| --- | --- |
+| `CityWalls_color.jpg` | Walls, windows, shops, roofs, cars |
+| `CityWalls_data.jpg` | The same places. Red and green = relief, blue = glass; bright blue also shines at night |
+| `CityGround_color.jpg` | Streets, pavements, squares, lawns |
+| `Airfield_color.jpg` | Runways and landing pads |
+| `Foliage.png` | Leaves, and pictures of whole trees for the distance. Transparent around them |
+| `LandFar_color.jpg`, `LandNear_color.jpg` | The land from above, north at the top |
+| `LandDetail.png` | Fine structure of grass, earth, rock and clouds in the four colour channels |
+| `FarWalls.png` | Walls of buildings in the distance |
+
+After a change of walls, streets or trees choose **Bake Blocks**, so the distant city and the map show it too.
 
 ### Start position
 
-Open the scene and move or turn **Launch pad**. Aircraft start on it, facing its blue arrow, and restart there. The latitude and longitude typed in the menu belong to this point. North is the blue axis (Z) and east is the red axis (X).
+Open the scene and move or turn **Launch pad**. Aircraft start on it, facing its orange line, and restart there. It may stand up to 40 m above the ground: the aircraft is put on the surface below it. The latitude and longitude typed in the menu belong to this point. North is the blue axis (Z) and east is the red axis (X).
 
-### Surfaces
-
-To change a picture, save a new one with the same name in `Assets/ThirdParty/Surfaces`. To change its size on the ground, change **Tiling** in the material.
+- Aeroplanes start at **Runway start**.
+- The painted H belongs to the ground of the block `DronePort` or `Airport`. It does not move with the object.
+- In the menu picture the aircraft stands at **City menu place** or **Airport menu place** in `SimulatorHub.unity`.
 
 ### Add a location
 
-1. Duplicate a scene, for example `ModernCity`, and change the copy. It needs a **Launch pad** and a **Weather and graphics** object.
-2. Open the copy and choose **File > Build Settings > Add Open Scenes**.
-3. In `SimulatorHub.unity` select **Menu logic** and add an entry under **Locations**: title, scene name, and whether it has a runway.
-4. Under **Menu screen > Location** duplicate the **Civilian Airport** card. In its **On Click** list set the number to the place in the list, counted from 0. Drag its **Selected frame** into the new list entry.
+1. Duplicate `ModernCity.unity` and open the copy. Select **World** and change **Origin**: metres east and north of the start of the strip in the city. Choose flat, open land. **Show Or Hide World In Scene** shows it.
+2. Put **Launch pad** a few metres above the ground there. If the place has no runway, delete **Runway start**.
+3. Choose **File > Build Settings > Add Open Scenes**.
+4. In `SimulatorHub.unity` duplicate **City menu place** and move it to the same point of the world.
+5. Select **Menu logic** and add an entry under **Locations**: title, scene name, whether it has a runway, and the new menu place.
+6. Under **Menu screen > Location** duplicate the **Civilian Airport** card. In its **On Click** list set the number to the place in the list, counted from 0. Drag its **Selected frame** into the new list entry.
 
 ### Training with checkpoints
 
@@ -162,7 +253,7 @@ To change a picture, save a new one with the same name in `Assets/ThirdParty/Sur
 ## Screens
 
 - **Main menu:** open `SimulatorHub.unity`, press **2D** in the Scene view and open **Menu screen**.
-- **Flight screen:** drag `FlightHud.prefab` into a scene. Pause menu, Touch controls, Stop message and FPV horizon are switched off. Switch them on to edit them, and off again before **Apply**.
+- **Flight screen:** drag `FlightHud.prefab` into a scene. Pause menu, Stop message, Remote control, Touch controls, Camera tilt and FPV horizon are switched off. Switch them on to edit them, and off again before **Apply**.
 - **Map:** select **Minimap**.
   - *Metres Across* is the zoom.
   - *Grid Spacing* is the smallest distance between two thin lines, in metres. The map rounds it up to a clean coordinate step: 10 gives a line every 11 m, 5 gives one every 5.6 m.
@@ -184,8 +275,13 @@ First choose **UAV Simulator > Validate Project**. It names missing files in the
 | Aircraft floats above the ground or sinks in | Its Box Collider must end at the wheels or feet |
 | Does not take off | Raise Max Thrust (VTOL: Lift Thrust) or lower Mass in the profile |
 | No sound, or "Missing sound" in the Console | The file name in `Assets/Resources/Audio` is different |
-| The handheld controller does not work | [Documentation/HARDWARE_SETUP.md](Documentation/HARDWARE_SETUP.md), last section |
+| The screens belong to another controller | `CONTROLLER` in `Assets/StreamingAssets/simulator.env` |
+| The remote control does not work | [Documentation/HARDWARE_SETUP.md](Documentation/HARDWARE_SETUP.md), last section |
 | Starts in the middle of the scene | The scene has no object with the `LaunchPad` component |
+| Starts below the land | **Launch pad** or **Runway start** is lower than the land. Raise it |
+| A flight scene looks empty in the editor | This is normal. **UAV Simulator > World > Show Or Hide World In Scene** |
+| A changed block or building looks as before | **UAV Simulator > World > Bake Blocks** |
+| The aircraft flies through a building | Its boxes in `Assets/World/Models/Models.asset`. Bake afterwards |
 
 ### Getting an original back
 
@@ -193,6 +289,9 @@ First choose **UAV Simulator > Validate Project**. It names missing files in the
 | --- | --- |
 | `FlightHud.prefab`, `FlightEffects.prefab`, `SimulatorHub.unity` or `ControllerLab.unity` | Delete it, then **UAV Simulator > Generate UI** |
 | Model of one aircraft | **Rebuild Selected Aircraft Model** |
+| `ModernCity.unity` or `CivilianAirport.unity` | Delete it, then **UAV Simulator > Generate Environments** |
+| A city block in `Assets/World/Blocks` | Delete it, then **World > Create Missing Files** and **World > Bake Blocks** |
+| `Land.asset`, `Landmarks.prefab` or `Models.asset` in `Assets/World` | Delete it, then **World > Create Missing Files** |
 | Everything else | Your git commit or folder copy |
 
 ## Which script does what
@@ -201,10 +300,11 @@ All paths start at `Assets/Scripts`.
 
 | Script | Job |
 | --- | --- |
+| `Core/SimulatorConfig.cs` | Reads the settings file `simulator.env` |
 | `UI/SimulatorHub.cs` | Main menu |
 | `UI/SimulatorSession.cs` | One flight: start on the pad, pause, restart, exit |
 | `UI/FlightHud.cs`, `UI/PauseMenu.cs` | Flight screen and pause menu |
-| `UI/Minimap.cs`, `UI/MapCapture.cs` | Map, grid, and the picture under it |
+| `UI/Minimap.cs`, `World/WorldPicture.cs` | Map, grid, and the picture under it |
 | `Core/GeoReference.cs` | Metres in the scene to latitude and longitude |
 | `FlightPhysics/SimulationAircraft.cs` | Shared rules: motors on and off, wind, battery, crash, restart |
 | `FlightPhysics/MultirotorSimulation.cs`, `FixedWingSimulation.cs`, `VtolSimulation.cs` | The three kinds of aircraft and their flight modes |
@@ -215,11 +315,19 @@ All paths start at `Assets/Scripts`.
 | `Environment/SurroundingReflections.cs` | Ground and buildings mirrored in the aircraft |
 | `UI/StickDisplay.cs` | The two sticks at the bottom of the screen |
 | `Camera/PrototypeCameraRig.cs` | The five cameras |
-| `Input/ControllerSwitch.cs` | Choice of keyboard, touch or RC controller |
-| `Environment/EnvironmentWeather.cs` | Time of day, wind, fog, view distance per graphics level |
+| `Input/ControllerSwitch.cs` | Keyboard, touch or remote control, as the settings file says |
+| `Input/RcLink.cs` | Searches the remote control and keeps the connection |
+| `Bluetooth/BluetoothSppClient.cs`, `Bluetooth/SerialPortClient.cs` | Receive on a phone (Bluetooth) and on a computer (COM port) |
+| `Environment/EnvironmentWeather.cs`, `Environment/StartConditions.cs` | Weather, time of day and wind, and their first values |
+| `Environment/WeatherEffects.cs` | Falling rain and snow, drops on the camera |
+| `World/WorldStreamer.cs` | Shows the world around the aircraft; distances for each graphics level |
+| `World/WorldCity.cs`, `WorldLand.cs`, `WorldWoods.cs`, `WorldRoads.cs` | City, land, trees and country roads |
+| `World/WorldSolids.cs` | What the aircraft can hit |
 | `Audio/SimulatorAudio.cs` | Plays the sound files, with pitch and volume following the motors |
 
 ## Keys
+
+They work with `CONTROLLER=KEYBOARD`.
 
 | Key | Action |
 | --- | --- |
@@ -229,7 +337,7 @@ All paths start at `Assets/Scripts`.
 | 1, 2, 3 | Flight mode, see [README.md](README.md#how-to-fly) |
 | C | Next camera |
 | Z, X | Zoom |
-| T, G | Tilt the Belly camera up and down |
+| T, G | Tilt the camera of the aircraft up and down |
 | I, K, J, L, U, O | Move the Free camera |
 | M | Show or hide the map |
 | R | Restart on the launch pad |

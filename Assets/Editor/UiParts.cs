@@ -178,6 +178,17 @@ internal static class UiParts
     public static void Click(Button button, UnityAction action) { UnityEventTools.AddPersistentListener(button.onClick, action); }
     public static void Click(Button button, UnityAction<int> action, int value) { UnityEventTools.AddIntPersistentListener(button.onClick, action, value); }
 
+    // Puts the rows below each other. Rows that are switched off leave no gap.
+    public static RectTransform Rows(Transform parent, string name, float x, float y, float width, float height, float gap)
+    {
+        RectTransform area = Area(parent, name, TopLeft, x, y, width, height);
+        VerticalLayoutGroup list = area.gameObject.AddComponent<VerticalLayoutGroup>();
+        list.childControlWidth = list.childControlHeight = false;
+        list.childForceExpandWidth = list.childForceExpandHeight = false;
+        list.spacing = gap;
+        return area;
+    }
+
     // One settings row: caption on the left, then "< value >". Returns the value text.
     public static Text Selector(Transform parent, string caption, float x, float y, float width, UnityAction<int> change)
     {

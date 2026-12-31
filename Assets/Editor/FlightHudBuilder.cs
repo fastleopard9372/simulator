@@ -18,11 +18,13 @@ internal static class FlightHudBuilder
         GameObject root = UiParts.Canvas("FlightHud", 0);
         FlightHud hud = root.AddComponent<FlightHud>();
         Horizon(hud);
+        CameraTilt(hud);
         TouchControls(hud);
         hud.leftDisplay = Display(hud.transform, "Left stick display", UiParts.BottomLeft, false);
         hud.rightDisplay = Display(hud.transform, "Right stick display", UiParts.BottomRight, true);
         Compass(hud);
         Buttons(hud);
+        RemoteControl(hud);
         Training(hud);
         Coordinates(hud);
         Values(hud);
@@ -45,6 +47,24 @@ internal static class FlightHudBuilder
         UiParts.Picture(UiParts.Area(nose, "Left part", UiParts.Left, 0f, 0f, 30f, 3f), null, UiParts.Orange, false);
         UiParts.Picture(UiParts.Area(nose, "Right part", UiParts.Right, 0f, 0f, 30f, 3f), null, UiParts.Orange, false);
         UiParts.Picture(UiParts.Area(nose, "Centre", UiParts.Centre, 0f, 0f, 7f, 7f), "circle", UiParts.Orange, false);
+        area.gameObject.SetActive(false);
+    }
+
+    // Scale at the left edge with the tilt of the onboard camera: 0 is the horizon, -90 straight down.
+    private static void CameraTilt(FlightHud hud)
+    {
+        RectTransform area = UiParts.Area(hud.transform, "Camera tilt", UiParts.Left, 24f, 26f, 90f, 190f);
+        hud.tiltPanel = area.gameObject;
+        RectTransform zero = UiParts.Area(area, "Horizon", UiParts.Left, 0f, 46f, 90f, 2f);
+        int[] marks = { 30, 15, 0, -15, -30, -45, -60, -75, -90 };
+        foreach (int mark in marks) {
+            bool main = mark % 45 == 0;
+            UiParts.Picture(UiParts.Area(zero, "Mark " + mark, UiParts.Left, 0f, mark * hud.tiltScale, main ? 16f : 9f, 2f), null, new Color(1f, 1f, 1f, main ? 0.9f : 0.55f), false);
+        }
+        hud.tiltPointer = UiParts.Area(zero, "Pointer", UiParts.Left, 18f, 0f, 70f, 26f);
+        RectTransform arrow = UiParts.Area(hud.tiltPointer, "Arrow", UiParts.Left, 0f, 0f, 16f, 16f);
+        UiParts.Picture(arrow, "left", UiParts.Orange, false);
+        hud.tiltValue = UiParts.WithShadow(UiParts.Label(hud.tiltPointer, "Value", "0\u00b0", UiParts.Left, 18f, 0f, 52f, 26f, 21, TextAnchor.MiddleLeft, Color.white));
         area.gameObject.SetActive(false);
     }
 
@@ -121,14 +141,30 @@ internal static class FlightHudBuilder
     private static void Buttons(FlightHud hud)
     {
         UiParts.Click(UiParts.IconButton(hud.transform, "Pause button", "pause", UiParts.TopLeft, 20f, 16f, 54f, 54f, 30f), hud.Pause);
-        UiParts.Click(UiParts.IconButton(hud.transform, "Camera button", "camera", UiParts.TopLeft, 82f, 16f, 54f, 54f, 32f), hud.NextCamera);
-        UiParts.Click(UiParts.IconButton(hud.transform, "Restart button", "restart", UiParts.TopLeft, 144f, 16f, 54f, 54f, 32f), hud.Restart);
-        UiParts.Click(UiParts.IconButton(hud.transform, "Map button", "map", UiParts.TopRight, 308f, 16f, 54f, 54f, 32f), hud.ToggleMap);
+        Button camera = UiParts.IconButton(hud.transform, "Camera button", "camera", UiParts.TopLeft, 82f, 16f, 54f, 54f, 32f);
+        Button restart = UiParts.IconButton(hud.transform, "Restart button", "restart", UiParts.TopLeft, 144f, 16f, 54f, 54f, 32f);
+        Button map = UiParts.IconButton(hud.transform, "Map button", "map", UiParts.TopRight, 308f, 16f, 54f, 54f, 32f);
+        UiParts.Click(camera, hud.NextCamera); UiParts.Click(restart, hud.Restart); UiParts.Click(map, hud.ToggleMap);
+        hud.cameraButton = camera.gameObject; hud.restartButton = restart.gameObject; hud.mapButton = map.gameObject;
+    }
+
+    // Signal strength and the ARM switch. Shown only with the remote control, in the place of the camera and restart buttons.
+    private static void RemoteControl(FlightHud hud)
+    {
+        RectTransform panel = UiParts.Panel(hud.transform, "Remote control", UiParts.TopLeft, 82f, 16f, 248f, 54f);
+        hud.rcPanel = panel.gameObject;
+        UiParts.Label(panel, "Caption", "RC", UiParts.Left, 16f, 0f, 34f, 40f, 24, TextAnchor.MiddleLeft, Color.white);
+        for (int i = 0; i < 4; i++)
+            hud.rcBars[i] = UiParts.Picture(UiParts.Area(panel, "Signal " + (i + 1), UiParts.BottomLeft, 54f + i * 10f, 15f, 7f, 7f + i * 6f), null, hud.barOff, false);
+        UiParts.Picture(UiParts.Area(panel, "Line", UiParts.Left, 106f, 0f, 1f, 34f), null, UiParts.LineColor, false);
+        hud.rcState = UiParts.Label(panel, "State", "DISARMED", UiParts.Left, 118f, 0f, 124f, 40f, 23, TextAnchor.MiddleLeft, Color.white);
+        panel.gameObject.SetActive(false);
     }
 
     private static void Training(FlightHud hud)
     {
         RectTransform panel = UiParts.Panel(hud.transform, "Training", UiParts.TopLeft, 20f, 80f, 310f, 98f);
+        hud.trainingPanel = panel.gameObject;
         hud.exerciseTitle = UiParts.Label(panel, "Exercise", "FREE FLIGHT", UiParts.TopLeft, 16f, 8f, 210f, 26f, 20, TextAnchor.MiddleLeft, UiParts.Orange);
         hud.flightTime = UiParts.Label(panel, "Time", "0:00", UiParts.TopRight, 16f, 8f, 70f, 26f, 20, TextAnchor.MiddleRight, Color.white);
         hud.guidance = UiParts.Label(panel, "Task", "", UiParts.TopLeft, 16f, 35f, 280f, 46f, 18, TextAnchor.UpperLeft, Color.white);
@@ -139,6 +175,7 @@ internal static class FlightHudBuilder
     private static void Coordinates(FlightHud hud)
     {
         RectTransform panel = UiParts.Panel(hud.transform, "Coordinates", UiParts.TopRight, 20f, 16f, 280f, 54f);
+        hud.coordinates = panel.gameObject;
         UiParts.Label(panel, "Latitude caption", "LAT", UiParts.TopLeft, 16f, 4f, 50f, 24f, 17, TextAnchor.MiddleLeft, UiParts.Muted);
         UiParts.Label(panel, "Longitude caption", "LON", UiParts.TopLeft, 16f, 26f, 50f, 24f, 17, TextAnchor.MiddleLeft, UiParts.Muted);
         hud.latitude = UiParts.Label(panel, "Latitude", "0.000000 N", UiParts.TopRight, 16f, 4f, 170f, 24f, 21, TextAnchor.MiddleRight, Color.white);
@@ -146,6 +183,7 @@ internal static class FlightHudBuilder
 
         RectTransform area = UiParts.Area(hud.transform, "Minimap", UiParts.TopRight, 20f, 80f, 280f, 280f);
         area.gameObject.AddComponent<Canvas>();                       // redraws alone, which is cheaper
+        area.gameObject.AddComponent<GraphicRaycaster>();             // the map can be touched
         Minimap map = area.gameObject.AddComponent<Minimap>();
         hud.map = map;
         RectTransform shape = UiParts.Fill(area, "Map shape");
@@ -153,7 +191,7 @@ internal static class FlightHudBuilder
         shape.gameObject.AddComponent<Mask>().showMaskGraphic = false;
         map.picture = UiParts.Fill(shape, "Picture").gameObject.AddComponent<RawImage>();
         map.picture.raycastTarget = false;
-        map.picture.color = new Color(0.56f, 0.61f, 0.67f);             // darker, so the grid stands out
+        map.picture.color = new Color(0.80f, 0.84f, 0.90f);             // a little darker, so the grid stands out
         map.grid = UiParts.Fill(shape, "Grid").gameObject.AddComponent<UiLines>();
         map.grid.raycastTarget = false;
         map.latitudeLabels = new Text[6];
@@ -171,6 +209,7 @@ internal static class FlightHudBuilder
         UiParts.Picture(UiParts.Area(strip, "Launch pad sign", UiParts.Right, 72f, 0f, 18f, 18f), "helipad", UiParts.Orange, false);
         map.padDistance = UiParts.Label(strip, "Distance to pad", "0 m", UiParts.Right, 10f, 0f, 60f, 26f, 18, TextAnchor.MiddleRight, Color.white);
         UiParts.Picture(UiParts.Fill(area, "Frame"), "panel_line", new Color(1f, 1f, 1f, 0.35f), false);
+        UiParts.Click(UiParts.Button(area, "Next size", UiParts.Centre, 0f, 0f, 280f, 280f, Color.clear), hud.NextMapSize);
     }
 
     private static Text GridLabel(Transform parent, string name)
@@ -187,6 +226,7 @@ internal static class FlightHudBuilder
         hud.flightMode = Value(panel, "MODE", 0, null, 18);
         Button mode = UiParts.Button(panel, "Mode button", UiParts.Left, 4f, 0f, 134f, 64f, Color.clear);        // touching the mode changes it
         UiParts.Click(mode, hud.NextFlightMode);
+        hud.modeButton = mode;
         hud.speed = Value(panel, "SPEED", 1, "m/s", 30);
         hud.height = Value(panel, "HEIGHT", 2, "m", 30);
         hud.throttleValue = Value(panel, "THROTTLE", 3, null, 26);
@@ -218,6 +258,7 @@ internal static class FlightHudBuilder
         hud.stopText = UiParts.Label(stop, "Text", "", UiParts.Top, 0f, 102f, 470f, 28f, 20, TextAnchor.MiddleCenter, UiParts.Muted);
         Button button = UiParts.TextButton(stop, "RESTART", UiParts.Bottom, 0f, 20f, 260f, 58f, 28, true);
         UiParts.Click(button, hud.StopButton);
+        hud.stopButton = button.gameObject;
         hud.stopButtonText = button.GetComponentInChildren<Text>();
         stop.gameObject.SetActive(false);
     }
@@ -234,36 +275,33 @@ internal static class FlightHudBuilder
         UiParts.Click(UiParts.TextButton(window, "RESUME", UiParts.TopLeft, 34f, 84f, 250f, 60f, 27, true), menu.Resume);
         UiParts.Click(UiParts.TextButton(window, "RESTART", UiParts.TopLeft, 34f, 154f, 250f, 54f, 24, false), menu.Restart);
         UiParts.Click(UiParts.TextButton(window, "EXIT TO MENU", UiParts.TopLeft, 34f, 218f, 250f, 54f, 24, false), menu.ExitToMenu);
-        menu.keyboardHelp = UiParts.Label(window, "Keyboard help", "", UiParts.TopLeft, 34f, 296f, 256f, 200f, 18, TextAnchor.UpperLeft, UiParts.Muted);
+        menu.help = UiParts.Label(window, "Help", "", UiParts.TopLeft, 34f, 296f, 266f, 260f, 18, TextAnchor.UpperLeft, UiParts.Muted);
         menu.framesPerSecond = UiParts.Label(window, "Frames per second", "", UiParts.BottomLeft, 34f, 18f, 120f, 24f, 18, TextAnchor.MiddleLeft, UiParts.Muted);
         UiParts.Picture(UiParts.Area(window, "Line", UiParts.TopLeft, 314f, 30f, 1f, 560f), null, UiParts.LineColor, false);
 
         const float left = 344f, width = 562f;
-        menu.controller = UiParts.Selector(window, "Controller", left, 30f, width, menu.ChangeController);
-        menu.device = UiParts.Selector(window, "RC device", left, 82f, width - 126f, menu.ChangeDevice);
+        RectTransform rows = UiParts.Rows(window, "Rows", left, 26f, width, 570f, 6f);
+        menu.device = UiParts.Selector(rows, "Remote control", 0f, 0f, width, menu.ChangeDevice);
         menu.deviceRow = menu.device.transform.parent.gameObject;
-        Button connect = UiParts.TextButton(menu.deviceRow.transform, "CONNECT", UiParts.Right, -126f, 0f, 118f, 42f, 19, true);
-        UiParts.Click(connect, menu.Connect);
-        menu.device.fontSize = 17;
-        menu.timeOfDay = UiParts.Selector(window, "Time of day", left, 148f, width, menu.ChangeTimeOfDay);
-        menu.wind = UiParts.Selector(window, "Wind", left, 200f, width, menu.ChangeWind);
-        menu.settings = SettingsRows(window, left, 256f, width);
+        menu.weather = UiParts.Selector(rows, "Weather", 0f, 0f, width, menu.ChangeWeather);
+        menu.timeOfDay = UiParts.Selector(rows, "Time of day", 0f, 0f, width, menu.ChangeTimeOfDay);
+        menu.wind = UiParts.Selector(rows, "Wind", 0f, 0f, width, menu.ChangeWind);
+        menu.settings = SettingsRows(rows, 0f, 0f, width);
         area.gameObject.SetActive(false);
     }
 
     // The same settings are shown in the main menu and in the pause menu.
     public static SettingsPanel SettingsRows(Transform parent, float x, float y, float width)
     {
-        RectTransform area = UiParts.Area(parent, "Settings", UiParts.TopLeft, x, y, width, 348f);
+        RectTransform area = UiParts.Rows(parent, "Settings", x, y, width, 330f, 6f);
         SettingsPanel panel = area.gameObject.AddComponent<SettingsPanel>();
-        const float step = 50f;
         panel.graphics = UiParts.Selector(area, "Graphics", 0f, 0f, width, panel.ChangeGraphics);
-        panel.volume = UiParts.Selector(area, "Volume", 0f, step, width, panel.ChangeVolume);
-        panel.fieldOfView = UiParts.Selector(area, "Field of view", 0f, 2f * step, width, panel.ChangeFieldOfView);
-        panel.cameraDistance = UiParts.Selector(area, "Camera distance", 0f, 3f * step, width, panel.ChangeCameraDistance);
-        panel.cameraShake = UiParts.Selector(area, "Camera shake", 0f, 4f * step, width, panel.ChangeCameraShake);
-        panel.keyboard = UiParts.Selector(area, "Keyboard", 0f, 5f * step, width, panel.ChangeKeyboard);
-        panel.stickLayout = UiParts.Selector(area, "Touch sticks", 0f, 6f * step, width, panel.ChangeStickLayout);
+        panel.volume = UiParts.Selector(area, "Volume", 0f, 0f, width, panel.ChangeVolume);
+        panel.fieldOfView = UiParts.Selector(area, "Field of view", 0f, 0f, width, panel.ChangeFieldOfView);
+        panel.cameraDistance = UiParts.Selector(area, "Camera distance", 0f, 0f, width, panel.ChangeCameraDistance);
+        panel.cameraShake = UiParts.Selector(area, "Camera shake", 0f, 0f, width, panel.ChangeCameraShake);
+        panel.keyboard = UiParts.Selector(area, "Keyboard", 0f, 0f, width, panel.ChangeKeyboard);
+        panel.stickLayout = UiParts.Selector(area, "Stick mode", 0f, 0f, width, panel.ChangeStickLayout);
         return panel;
     }
 }

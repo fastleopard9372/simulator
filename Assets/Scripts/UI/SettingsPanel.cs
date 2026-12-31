@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using UAVSimulator.InputSystem;
 
 namespace UAVSimulator.UI
 {
@@ -8,7 +9,9 @@ namespace UAVSimulator.UI
     // The arrow buttons call the Change functions with -1 or 1.
     public sealed class SettingsPanel : MonoBehaviour
     {
-        public Text graphics, volume, fieldOfView, cameraDistance, cameraShake, keyboard, stickLayout;
+        public Text graphics, volume, fieldOfView, cameraDistance, cameraShake;
+        [Tooltip("Rows that are shown only for some controllers.")]
+        public Text keyboard, stickLayout;
         public event Action Changed;
 
         private void OnEnable() { Refresh(); }
@@ -37,6 +40,9 @@ namespace UAVSimulator.UI
             cameraShake.text = SimulatorSettings.Shake ? "On" : "Off";
             keyboard.text = SimulatorSettings.WasdIsLeftStick ? "Like a remote control" : "W A S D move";
             stickLayout.text = SimulatorSettings.StickLayout == 2 ? "Throttle left" : "Throttle right";
+            ControllerType type = ControllerSwitch.Wanted;
+            keyboard.transform.parent.gameObject.SetActive(type == ControllerType.Keyboard);
+            stickLayout.transform.parent.gameObject.SetActive(type != ControllerType.Keyboard);
         }
     }
 }

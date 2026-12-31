@@ -1,0 +1,139 @@
+fileFormatVersion: 2
+guid: 810fda9cabe9f1741a0adcfce776cb58
+timeCreated: 1798677410
+licenseType: Free
+ModelImporter:
+  serializedVersion: 19
+  fileIDToRecycleName:
+    100000: Bush
+    100002: BushLow
+    100004: Hedge
+    100006: TreePark
+    100008: TreePark2
+    100010: //RootNode
+    100012: TreeSlim
+    100014: TreeSmall
+    100016: TreeSpruce
+    100018: TreeSpruce2
+    100020: TreeStreet
+    100022: TreeStreet2
+    100024: Tufts
+    400000: Bush
+    400002: BushLow
+    400004: Hedge
+    400006: TreePark
+    400008: TreePark2
+    400010: //RootNode
+    400012: TreeSlim
+    400014: TreeSmall
+    400016: TreeSpruce
+    400018: TreeSpruce2
+    400020: TreeStreet
+    400022: TreeStreet2
+    400024: Tufts
+    2300000: Bush
+    2300002: BushLow
+    2300004: Hedge
+    2300006: TreePark
+    2300008: TreePark2
+    2300010: TreeSlim
+    2300012: TreeSmall
+    2300014: TreeSpruce
+    2300016: TreeSpruce2
+    2300018: TreeStreet
+    2300020: TreeStreet2
+    2300022: Tufts
+    3300000: Bush
+    3300002: BushLow
+    3300004: Hedge
+    3300006: TreePark
+    3300008: TreePark2
+    3300010: TreeSlim
+    3300012: TreeSmall
+    3300014: TreeSpruce
+    3300016: TreeSpruce2
+    3300018: TreeStreet
+    3300020: TreeStreet2
+    3300022: Tufts
+    4300000: Bush
+    4300002: BushLow
+    4300004: Hedge
+    4300006: TreePark
+    4300008: TreePark2
+    4300010: TreeSlim
+    4300012: TreeSmall
+    4300014: TreeSpruce
+    4300016: TreeSpruce2
+    4300018: TreeStreet
+    4300020: TreeStreet2
+    4300022: Tufts
+  materials:
+    importMaterials: 1
+    materialName: 1
+    materialSearch: 2
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    motionNodeName: 
+    rigImportErrors: 
+    rigImportWarnings: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    clipAnimations: []
+    isReadable: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    importBlendShapes: 0
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    optimizeMeshForGPU: 1
+    keepQuads: 0
+    weldVertices: 1
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 2
+  importAnimation: 0
+  copyAvatar: 0
+  humanDescription:
+    serializedVersion: 2
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    rootMotionBoneName: 
+    rootMotionBoneRotation: {x: 0, y: 0, z: 0, w: 1}
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  animationType: 0
+  humanoidOversampling: 1
+  additionalBone: 0
+  userData: World settings done
+  assetBundleName: 
+  assetBundleVariant: 

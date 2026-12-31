@@ -8,7 +8,7 @@ namespace UAVSimulator.InputSystem
     {
         public float roll, pitch, throttle, yaw;
         public float arm, mode, camera, auxiliary;      // the last two are the camera and the restart button
-        public float cameraTilt;                        // -1 up to 1 down, only from the keyboard
+        public float cameraTilt;                        // -1 up to 1 down
 
         public float Get(int channel)
         {

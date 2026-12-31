@@ -34,11 +34,7 @@ namespace UAVSimulator.UI
         public static void SetShake(bool value) { PlayerPrefs.SetInt("sim.vibration", value ? 1 : 0); PlayerPrefs.Save(); }
         public static void SetShowMap(bool value) { PlayerPrefs.SetInt("sim.map", value ? 1 : 0); PlayerPrefs.Save(); }
 
-        // ---- controller ----
-        public static ControllerType Controller {
-            get { return (ControllerType)PlayerPrefs.GetInt("sim.controller", (int)(Application.isMobilePlatform ? ControllerType.Touch : ControllerType.Keyboard)); }
-        }
-        public static void SetController(ControllerType value) { PlayerPrefs.SetInt("sim.controller", (int)value); PlayerPrefs.Save(); }
+        // ---- controller. Which one is used is written in the settings file simulator.env ----
 
         // Keyboard: W A S D are the left stick and the arrow keys the right one, like the hands on a remote control.
         // Switched off, it is the other way round and W A S D move the aircraft.

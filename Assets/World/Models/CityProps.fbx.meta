@@ -1,0 +1,214 @@
+fileFormatVersion: 2
+guid: 388ab0394af8fd14b87f5419e4f3519e
+timeCreated: 1798677410
+licenseType: Free
+ModelImporter:
+  serializedVersion: 19
+  fileIDToRecycleName:
+    100000: Bench
+    100002: Billboard
+    100004: Box
+    100006: Bus
+    100008: BusStop
+    100010: //RootNode
+    100012: EdgeLight
+    100014: Fence
+    100016: Fountain
+    100018: Goal
+    100020: Hatch
+    100022: Kiosk
+    100024: Lamp
+    100026: LightPlane
+    100028: Papi
+    100030: ParkLamp
+    100032: Pier
+    100034: Playground
+    100036: Pylon
+    100038: Rotor
+    100040: Sedan
+    100042: Signal
+    100044: Skip
+    100046: Sock
+    100048: Table
+    100050: Truck
+    100052: Turbine
+    100054: Van
+    400000: Bench
+    400002: Billboard
+    400004: Box
+    400006: Bus
+    400008: BusStop
+    400010: //RootNode
+    400012: EdgeLight
+    400014: Fence
+    400016: Fountain
+    400018: Goal
+    400020: Hatch
+    400022: Kiosk
+    400024: Lamp
+    400026: LightPlane
+    400028: Papi
+    400030: ParkLamp
+    400032: Pier
+    400034: Playground
+    400036: Pylon
+    400038: Rotor
+    400040: Sedan
+    400042: Signal
+    400044: Skip
+    400046: Sock
+    400048: Table
+    400050: Truck
+    400052: Turbine
+    400054: Van
+    2300000: Bench
+    2300002: Billboard
+    2300004: Box
+    2300006: Bus
+    2300008: BusStop
+    2300010: EdgeLight
+    2300012: Fence
+    2300014: Fountain
+    2300016: Goal
+    2300018: Hatch
+    2300020: Kiosk
+    2300022: Lamp
+    2300024: LightPlane
+    2300026: Papi
+    2300028: ParkLamp
+    2300030: Pier
+    2300032: Playground
+    2300034: Pylon
+    2300036: Rotor
+    2300038: Sedan
+    2300040: Signal
+    2300042: Skip
+    2300044: Sock
+    2300046: Table
+    2300048: Truck
+    2300050: Turbine
+    2300052: Van
+    3300000: Bench
+    3300002: Billboard
+    3300004: Box
+    3300006: Bus
+    3300008: BusStop
+    3300010: EdgeLight
+    3300012: Fence
+    3300014: Fountain
+    3300016: Goal
+    3300018: Hatch
+    3300020: Kiosk
+    3300022: Lamp
+    3300024: LightPlane
+    3300026: Papi
+    3300028: ParkLamp
+    3300030: Pier
+    3300032: Playground
+    3300034: Pylon
+    3300036: Rotor
+    3300038: Sedan
+    3300040: Signal
+    3300042: Skip
+    3300044: Sock
+    3300046: Table
+    3300048: Truck
+    3300050: Turbine
+    3300052: Van
+    4300000: Bench
+    4300002: Billboard
+    4300004: Box
+    4300006: Bus
+    4300008: BusStop
+    4300010: EdgeLight
+    4300012: Fence
+    4300014: Fountain
+    4300016: Goal
+    4300018: Hatch
+    4300020: Kiosk
+    4300022: Lamp
+    4300024: LightPlane
+    4300026: Papi
+    4300028: ParkLamp
+    4300030: Pier
+    4300032: Playground
+    4300034: Pylon
+    4300036: Rotor
+    4300038: Sedan
+    4300040: Signal
+    4300042: Skip
+    4300044: Sock
+    4300046: Table
+    4300048: Truck
+    4300050: Turbine
+    4300052: Van
+  materials:
+    importMaterials: 1
+    materialName: 1
+    materialSearch: 2
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    motionNodeName: 
+    rigImportErrors: 
+    rigImportWarnings: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    clipAnimations: []
+    isReadable: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    importBlendShapes: 0
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    optimizeMeshForGPU: 1
+    keepQuads: 0
+    weldVertices: 1
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 2
+  importAnimation: 0
+  copyAvatar: 0
+  humanDescription:
+    serializedVersion: 2
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    rootMotionBoneName: 
+    rootMotionBoneRotation: {x: 0, y: 0, z: 0, w: 1}
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  animationType: 0
+  humanoidOversampling: 1
+  additionalBone: 0
+  userData: World settings done
+  assetBundleName: 
+  assetBundleVariant: 
