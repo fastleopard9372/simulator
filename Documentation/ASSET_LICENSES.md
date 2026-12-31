@@ -19,7 +19,7 @@ Rajdhani SemiBold, copyright (c) 2014 Indian Type Foundry, SIL Open Font License
 
 ## World pictures
 
-The photographs in `Assets/World/Pictures` come from [ambientCG](https://ambientcg.com), downloaded on 2026-12-31. ambientCG publishes them under CC0 1.0, so no credit is required.
+The photographs in `Assets/World/Pictures` and `Assets/Resources/Sky` come from [ambientCG](https://ambientcg.com), downloaded on 2026-12-31. ambientCG publishes them under CC0 1.0, so no credit is required.
 
 | Picture in the project | ambientCG material |
 | --- | --- |

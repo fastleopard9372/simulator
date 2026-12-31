@@ -129,7 +129,7 @@ public static class WorldCreator
     private static WeatherLook Look(string name, Color top, Color horizon, Color horizonSun, Color sun, float sunHeight, Color light, Color lightBelow, float haze, float skyHaze, float cloudShadows, float wind)
     {
         WeatherLook look = new WeatherLook();
-        look.name = name; look.sky = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "Pictures/Sky" + name + ".jpg");
+        look.name = name; look.skyPicture = "Sky" + name;
         look.top = top; look.horizon = horizon; look.horizonSun = horizonSun; look.sun = sun; look.sunHeight = sunHeight; look.light = light; look.lightBelow = lightBelow;
         look.ground = new Color(0.30f, 0.32f, 0.25f); look.haze = haze; look.skyHaze = skyHaze; look.cloudShadows = cloudShadows; look.wind = wind;
         return look;

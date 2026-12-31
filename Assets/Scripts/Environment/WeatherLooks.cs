@@ -16,8 +16,8 @@ namespace UAVSimulator.EnvironmentSystem
     public sealed class WeatherLook
     {
         public string name;
-        [Tooltip("Round picture of the whole sky: the middle is straight up, the edge is the horizon, north is at the top.")]
-        public Texture2D sky;
+        [Tooltip("Name of a picture in Assets/Resources/Sky, without .jpg. It is round and shows the whole sky: the middle is straight up, the edge is the horizon, north is at the top. Only the one in use is in the memory.")]
+        public string skyPicture;
         public Color skyTint = Color.white;
         [Tooltip("Colour of the haze and of the sky just above the horizon, away from the sun and below the sun.")]
         public Color horizon = Color.white;

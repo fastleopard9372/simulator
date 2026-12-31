@@ -219,7 +219,7 @@ City and airport are two places in one large world of 20 x 20 km. The program bu
 
 Buildings and trees cost the most speed. The numbers can be changed in three places:
 
-- **Forests and fields:** in **Zones** of `Assets/World/World.asset`, *Trees* is the number of trees on a field of 80 x 80 m. The forest has 42. No baking is needed.
+- **Forests and fields:** in **Zones** of `Assets/World/World.asset`, *Trees* is the number of trees on a field of 80 x 80 m. The forest has 18. No baking is needed.
 - **Buildings:** paint more park, field or forest in the city map, or write `Park1` and `Park2` more often in the *Blocks* of a zone.
 - **Trees in the city:** select one or more prefabs in `Assets/World/Blocks` and choose **UAV Simulator > World > Thin Out Trees In Selected Blocks**. It takes out 30 of 100 trees and bushes, those that stand closest together. This cannot be undone, so save a copy first. Then choose **Bake Blocks**. For more trees, copy them by hand in the prefab.
 
@@ -245,7 +245,7 @@ The colours of the land stay the same, because they are a picture: `LandFar_colo
 
 `Assets/World/Weather.asset` has one entry for each weather, for sunset and for night: sky picture, light, haze, clouds, rain, wetness, snow and usual wind. Every value has an explanation when the mouse stands on its name. To test, press Play and change the weather in the pause menu.
 
-The sky pictures `Sky….jpg` show the whole sky from below: the middle is straight up, the edge is the horizon, north is at the top. The light comes from the south-east, so the sun in the picture must stand there.
+The sky pictures are in `Assets/Resources/Sky`. Only the one in use is in the memory, so the entry holds its name without `.jpg`. They show the whole sky from below: the middle is straight up, the edge is the horizon, north is at the top. The light comes from the south-east, so the sun in the picture must stand there.
 
 Falling rain, snow and the drops on the camera are the materials `Rain`, `Snow` and `LensDrops` in `Assets/Resources/Effects`.
 
@@ -263,6 +263,8 @@ Most pictures in `Assets/World/Pictures` hold many things side by side. Paint ov
 | `LandFar_color.jpg`, `LandNear_color.jpg` | The land from above, north at the top |
 | `LandDetail.png` | Fine structure of grass, earth, rock and clouds in the four colour channels |
 | `FarWalls.png` | Walls of buildings in the distance |
+
+The five largest pictures are used with 2048 x 2048 points, to save memory. For more detail select a picture, set *Max Size* to 4096 and press **Apply**; this needs 16 MB more for each.
 
 After a change of walls, streets or trees choose **Bake Blocks**, so the distant city and the map show it too.
 

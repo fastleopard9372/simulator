@@ -10,7 +10,7 @@ namespace UAVSimulator.UI
     public sealed class SettingsPanel : MonoBehaviour
     {
         public Text graphics, volume, fieldOfView, cameraDistance, cameraShake;
-        [Tooltip("Shown only with the remote control and the touchscreen.")]
+        [Tooltip("Hidden while STICK_MODE in the settings file says which one is used, and with the keyboard.")]
         public Text stickLayout;
         public event Action Changed;
 
@@ -38,7 +38,7 @@ namespace UAVSimulator.UI
             cameraDistance.text = SimulatorSettings.FollowDistance.ToString("F0") + " m";
             cameraShake.text = SimulatorSettings.Shake ? "On" : "Off";
             stickLayout.text = SimulatorSettings.StickLayout == 2 ? "Throttle left" : "Throttle right";
-            stickLayout.transform.parent.gameObject.SetActive(ControllerSwitch.Wanted != ControllerType.Keyboard);
+            stickLayout.transform.parent.gameObject.SetActive(CalibrationProfile.FixedLayout == 0 && ControllerSwitch.Wanted != ControllerType.Keyboard);
         }
     }
 }

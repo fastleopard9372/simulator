@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UAVSimulator.Aircraft;
@@ -77,6 +78,9 @@ namespace UAVSimulator.UI
         public Color danger = new Color(1f, 0.30f, 0.26f);
         public Color barOff = new Color(1f, 1f, 1f, 0.22f);
 
+        private const float ModeWidth = 140f;              // pixels that the flight mode needs in the row of values
+        private readonly List<RectTransform> modeParts = new List<RectTransform>();
+        private bool modeShown = true;
         private SimulatorSession session;
         private float nextText, noticeEnds;
         private bool completedShown, showSticks;
@@ -113,7 +117,24 @@ namespace UAVSimulator.UI
             coordinates.SetActive(SimulatorConfig.On("SHOW_MAP"));
             compass.gameObject.SetActive(SimulatorConfig.On("SHOW_COMPASS"));
             trainingPanel.SetActive(SimulatorConfig.On("SHOW_TRAINING"));
+            ShowMode(SimulatorConfig.On("SHOW_MODE"));
             nextText = 0f;
+        }
+
+        // The flight mode is the first value in the row. Without it the row is shorter and the other values move to the left.
+        private void ShowMode(bool on)
+        {
+            if (on == modeShown) return;
+            modeShown = on;
+            RectTransform row = (RectTransform)flightMode.transform.parent;
+            if (modeParts.Count == 0)
+                foreach (RectTransform part in row) if (part.anchorMax.x == 0f && part.anchoredPosition.x < ModeWidth + 10f) modeParts.Add(part);
+            float step = on ? ModeWidth : -ModeWidth;
+            foreach (RectTransform part in row) {
+                if (modeParts.Contains(part)) part.gameObject.SetActive(on);
+                else if (part.anchorMax.x == 0f) part.anchoredPosition += new Vector2(step, 0f);
+            }
+            row.sizeDelta += new Vector2(step, 0f);
         }
 
         public void Pause() { session.TogglePause(); }
@@ -208,7 +229,7 @@ namespace UAVSimulator.UI
             speed.text = aircraft.Airspeed.ToString("F1");
             height.text = aircraft.Height.ToString("F1");
             flightMode.text = aircraft.ModeName;
-            if (aircraft.Mode != shownMode) { shownMode = aircraft.Mode; ShowNotice(aircraft.ModeName); }
+            if (aircraft.Mode != shownMode) { shownMode = aircraft.Mode; if (modeShown) ShowNotice(aircraft.ModeName); }
             throttleValue.text = Mathf.RoundToInt(throttle * 100f) + "%";
             throttleBar.fillAmount = throttle;
             batteryValue.text = Mathf.CeilToInt(aircraft.Battery01 * 100f) + "%";

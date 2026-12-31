@@ -44,12 +44,14 @@ A remote control has two sticks. On the keyboard, W A S D are the left stick and
 | 2 | STABILIZED: levels itself, but drifts | STABILIZED: only levels the wings | FORWARD FLIGHT: speeds up and flies like an aeroplane |
 | 3 | MANUAL: no help, can fly upside down | MANUAL: no help | MANUAL: forward flight without help |
 
+The mode is not shown on the flight screen. `SHOW_MODE=ON` in the [settings file](#settings-file) shows it, and `FLIGHT_MODE` fixes one mode.
+
 ### Other controls
 
 | Action | Remote control | Keyboard | Touch |
 | --- | --- | --- | --- |
 | Start the motors | ARM switch | not needed | ARM button |
-| Flight mode | MODE switch | 1, 2, 3 | press the mode at the bottom |
+| Flight mode | MODE switch | 1, 2, 3 | press the mode at the bottom (needs `SHOW_MODE=ON`) |
 | Next camera | press CAMERA | C | camera button |
 | Turn the camera up, down, left, right (Onboard and FPV) | hold CAMERA and move the right stick | T, G, F, H | drag the picture with one finger |
 | Camera back to the front | press CAMERA once | V | tap the picture twice |
@@ -77,11 +79,13 @@ Press the map to change between the picture of the land and one plain colour. Pr
 | `RC_DEVICE`, `RC_PORT`, `RC_BAUD` | Name of the Bluetooth module on a phone; COM port and its speed on a computer. Empty name or port: the program searches by itself |
 | `CAMERA` | View at the start: `ONBOARD`, `FPV`, `FOLLOW`, `GROUND` |
 | `CAMERA_EFFECTS` | `ON`: the picture of a real camera. `OFF`: clean picture, a little faster |
+| `STICK_MODE` | `2` = throttle on the left stick, `1` = on the right stick. Empty = choose it in the settings page |
+| `FLIGHT_MODE` | `AUTO` = the pilot changes it, or always `1`, `2` or `3`. The VTOL Plane needs `AUTO` for its fast flight |
 | `WEATHER` | `CLEAR`, `CLOUDY`, `WINDY`, `RAIN`, `WET`, `SNOW` |
 | `WIND` | `AUTO`, or 0 to 12 metres per second |
 | `TIME` | `DAY`, `SUNSET`, `NIGHT` |
 | `TRAINING` | `TAKEOFF`, `HOVER` (not for aeroplanes), `LANDING`, `DISTANCE`, `FREE`, see [Exercises](#exercises) |
-| `SHOW_MAP`, `SHOW_STICKS`, `SHOW_COMPASS`, `SHOW_CAMERA`, `SHOW_TRAINING`, `SHOW_HINTS`, `SHOW_BUTTONS` | `ON` or `OFF`: parts of the flight screen |
+| `SHOW_MAP`, `SHOW_STICKS`, `SHOW_COMPASS`, `SHOW_MODE`, `SHOW_CAMERA`, `SHOW_TRAINING`, `SHOW_HINTS`, `SHOW_BUTTONS` | `ON` or `OFF`: parts of the flight screen |
 
 - **On a phone** the file is inside the app. To change it without a new build, put a file with the same name into `Android/data/com.uavsimulator.training/files`.
 - **`simulator.example.env`** is only a copy to look at. The simulator does not read it.
@@ -118,7 +122,7 @@ For your own board, see the [Bluetooth protocol](Documentation/BLUETOOTH_PROTOCO
 | Launch pad position | Type latitude and longitude. A wrong number is reported |
 | Weather | Weather, time of day and wind |
 | RC sign | Only with `CONTROLLER=RC`: signal bars. Press it to open Controller Setup |
-| Settings (gear) | Graphics, volume, field of view, camera distance, camera shake. With RC and touch also: throttle on the left or right stick |
+| Settings (gear) | Graphics, volume, field of view, camera distance, camera shake |
 | Memory | The last aircraft, location, position and settings are kept on the device |
 
 ### Aircraft and flight
@@ -167,7 +171,7 @@ Low graphics leaves out noise, colour fringes and motion blur.
 
 | Part | What it shows |
 | --- | --- |
-| Values | Flight mode, speed, height, throttle, battery |
+| Values | Speed, height, throttle, battery. `SHOW_MODE=ON` adds the flight mode |
 | Coordinates | Latitude and longitude of the aircraft |
 | Compass | Direction of the aircraft |
 | Map | Aircraft, launch pad and its distance, and a grid with latitude and longitude. Four sizes; land picture or one plain colour. It grows by itself with the height until you choose a size |
@@ -186,7 +190,7 @@ Resume, restart and exit to the menu. Weather, time of day and wind change durin
 
 | Function | What it does |
 | --- | --- |
-| World | 20 x 20 km: city, old town, suburbs, villages, airport, river, lakes, fields, forests, snowy mountains all around. It is loaded around the aircraft |
+| World | 20 x 20 km: city, old town, suburbs, villages, airport, river, lakes, fields, forests, snowy mountains all around. It is loaded around the aircraft. Both locations use this one world, so it is in the memory only once |
 | Six kinds of weather | Clear, cloudy, windy, rain, wet, snow |
 | Three times of day | Day, sunset, night with lights |
 | Ground | Rain wets the streets, snow slowly covers the land, drops appear on the camera |
@@ -217,7 +221,7 @@ Resume, restart and exit to the menu. Weather, time of day and wind change durin
 | Connects by itself | In the menu and during the flight, also again after a lost signal |
 | Check before take-off | ARM must be off and the throttle at rest |
 | Lost signal | The simulation stops. In the air it goes on after one second of steady signal |
-| Controller Setup | List of devices, live bars for all eight channels, and the settings of the sticks: ends and centre, input, reverse, stick mode, dead zone, sensitivity, smoothing |
+| Controller Setup | List of devices, live bars for all eight channels, and the settings of the sticks: ends and centre, input, reverse, dead zone, sensitivity, smoothing |
 
 ### Tools in Unity
 

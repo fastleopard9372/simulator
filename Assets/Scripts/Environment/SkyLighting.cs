@@ -42,7 +42,7 @@ namespace UAVSimulator.EnvironmentSystem
         {
             Color light = look.light * dim, sunColour = look.sun * dim;
             Vector3 toSun = ToSun(look);
-            Shader.SetGlobalTexture("_UavSkyPicture", look.sky);
+            Shader.SetGlobalTexture("_UavSkyPicture", Picture(look.skyPicture));
             Shader.SetGlobalColor("_UavSkyTint", look.skyTint * dim);
             Shader.SetGlobalColor("_UavSkyColor", look.top * dim);
             Shader.SetGlobalColor("_UavHorizonColor", look.horizon * dim);
@@ -57,6 +57,19 @@ namespace UAVSimulator.EnvironmentSystem
             float up = toSun.y;
             Shader.SetGlobalColor("_UavShadowColor", new Color(Shade(light.r, sunColour.r * up), Shade(light.g, sunColour.g * up), Shade(light.b, sunColour.b * up)));
             Shader.SetGlobalVector("_UavHaze", new Vector4(look.haze * 0.0001f, 0.0012f, look.skyHaze, 0f));
+        }
+
+        // Only one sky is in the memory. The one before goes away when the weather changes.
+        private static Texture2D picture;
+
+        private static Texture2D Picture(string name)
+        {
+            if (picture != null && picture.name == name) return picture;
+            Texture2D before = picture;
+            picture = Resources.Load<Texture2D>("Sky/" + name);
+            if (picture == null) Debug.LogWarning("Missing Assets/Resources/Sky/" + name + ".jpg");
+            if (before != null) Resources.UnloadAsset(before);
+            return picture;
         }
 
         private static float Shade(float sky, float sun) { return Mathf.Lerp(sky / Mathf.Max(0.001f, sky + sun), 1f, 0.06f); }

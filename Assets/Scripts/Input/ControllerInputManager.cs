@@ -1,4 +1,5 @@
 using UnityEngine;
+using UAVSimulator.Core;
 
 namespace UAVSimulator.InputSystem
 {
@@ -34,6 +35,9 @@ namespace UAVSimulator.InputSystem
         // Where the throttle stick rests, with a little room for a stick that does not return exactly.
         private float ThrottleRest { get { return throttleCentred ? 0.56f : 0.06f; } }
 
+        // FLIGHT_MODE in the settings file: 1, 2 or 3 = always this mode. 0 = the pilot chooses it with the controller.
+        public static int FixedMode { get { int mode = Mathf.RoundToInt(SimulatorConfig.Number("FLIGHT_MODE", 0f)); return mode >= 1 && mode <= 3 ? mode : 0; } }
+
         private void Awake()
         {
             provider = new KeyboardInputProvider();
@@ -43,6 +47,7 @@ namespace UAVSimulator.InputSystem
         private void Update()
         {
             SimulatorChannels value = provider.Read();
+            if (FixedMode > 0) value.mode = (FixedMode - 1) * 0.5f;
             // After a restart the motors wait until the throttle stick has been back in its resting place.
             if (value.throttle < ThrottleRest) throttleHeld = false;
             if (throttleHeld) value.throttle = throttleCentred ? 0.5f : 0f;

@@ -108,7 +108,7 @@ namespace UAVSimulator.EnvironmentSystem
         {
             if (day == time || overcast) return day;
             WeatherLook look = new WeatherLook();
-            look.name = day.name; look.sky = time.sky; look.skyTint = time.skyTint; look.horizon = time.horizon; look.horizonSun = time.horizonSun; look.top = time.top; look.ground = time.ground;
+            look.name = day.name; look.skyPicture = time.skyPicture; look.skyTint = time.skyTint; look.horizon = time.horizon; look.horizonSun = time.horizonSun; look.top = time.top; look.ground = time.ground;
             look.sun = time.sun; look.sunHeight = time.sunHeight; look.light = time.light; look.lightBelow = time.lightBelow;
             look.haze = Mathf.Max(day.haze, time.haze); look.skyHaze = time.skyHaze; look.cloudShadows = day.cloudShadows * 0.6f;
             look.rain = day.rain; look.wet = day.wet; look.snowfall = day.snowfall; look.snow = day.snow; look.wind = day.wind;
@@ -120,6 +120,7 @@ namespace UAVSimulator.EnvironmentSystem
             bool low = graphicsPreset == MobileGraphicsPreset.Low, high = graphicsPreset == MobileGraphicsPreset.High;
             // Only the aircraft uses the shadows of Unity, for its shade on itself; the world has its own, cheaper shadows.
             if (sun != null) sun.shadows = low ? LightShadows.None : LightShadows.Hard;
+            if (sun != null) sun.shadowCustomResolution = high ? 2048 : 1024;
             QualitySettings.shadowDistance = low ? 0f : high ? 40f : 20f;
             QualitySettings.lodBias = low ? 0.55f : high ? 1f : 0.8f;
             QualitySettings.antiAliasing = low ? 0 : 2;

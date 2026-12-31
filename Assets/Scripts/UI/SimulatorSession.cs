@@ -215,6 +215,7 @@ namespace UAVSimulator.UI
         {
             if (ControllerSwitch.Wanted != Controllers.Selected) Controllers.Select(ControllerSwitch.Wanted);
             if (Weather != null && StartConditions.ReadSettings()) StartConditions.ApplyTo(Weather, false);
+            Controllers.SetTouchLayout(SimulatorSettings.StickLayout);
             ApplyCameraSettings();
             if (startView != SimulatorConfig.Text("CAMERA")) ShowStartView();
             if (startTraining != SimulatorConfig.Text("TRAINING")) BeginTraining();

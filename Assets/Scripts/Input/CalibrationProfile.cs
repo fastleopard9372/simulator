@@ -1,4 +1,5 @@
 using UnityEngine;
+using UAVSimulator.Core;
 
 namespace UAVSimulator.InputSystem
 {
@@ -18,9 +19,14 @@ namespace UAVSimulator.InputSystem
         private bool initialized;
         private static int savedLayout;
 
+        // STICK_MODE in the settings file: 1 or 2. 0 = it is chosen in the settings page.
+        public static int FixedLayout { get { int mode = Mathf.RoundToInt(SimulatorConfig.Number("STICK_MODE", 0f)); return mode == 1 || mode == 2 ? mode : 0; } }
+
         // The stick layout alone. The flight screen asks for it in every frame, so it is read from the storage only once.
         public static int SavedLayout {
             get {
+                int wanted = FixedLayout;
+                if (wanted != 0) return wanted;
                 if (savedLayout == 0) savedLayout = PlayerPrefs.GetInt(Prefix + "layout", 2) == 1 ? 1 : 2;
                 return savedLayout;
             }

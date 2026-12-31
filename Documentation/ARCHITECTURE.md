@@ -52,7 +52,7 @@ City and airport are two scenes, but they show two places of one world. A scene 
 
 ## Weather
 
-`Assets/World/Weather.asset` holds one look for each weather. `EnvironmentWeather` moves slowly from one to the next (streets get wet in 9 seconds, white in 25), blows the wind and reports rain, wetness and snow to the shaders. `SkyLighting` sets sky picture, light and haze, `WeatherEffects` draws falling rain and snow and the drops on the camera of the aircraft. `StartConditions` takes the first weather from the settings file and remembers changes from the menus.
+`Assets/World/Weather.asset` holds one look for each weather. `EnvironmentWeather` moves slowly from one to the next (streets get wet in 9 seconds, white in 25), blows the wind and reports rain, wetness and snow to the shaders. `SkyLighting` sets sky picture, light and haze, and keeps only one sky picture in the memory, `WeatherEffects` draws falling rain and snow and the drops on the camera of the aircraft. `StartConditions` takes the first weather from the settings file and remembers changes from the menus.
 
 Weather also changes the flight: wind pushes the aircraft, batteries last shorter in snow, and dust under the propellers becomes spray or snow.
 

@@ -28,6 +28,9 @@ namespace UAVSimulator.UI
             inputManager.SetProvider(link.Provider);
             RefreshDevices();
             RefreshCalibrationText();
+            if (CalibrationProfile.FixedLayout == 0) return;
+            foreach (Button button in calibrationText.transform.parent.GetComponentsInChildren<Button>())
+                if (button.name == "STICK MODE") button.gameObject.SetActive(false);        // the settings file says it
         }
 
         private void Update()
@@ -102,7 +105,7 @@ namespace UAVSimulator.UI
             calibrationText.text = "Channel " + (i + 1) + ":  input " + (calibration.sourceChannel[i] + 1) +
                 ",  minimum " + calibration.minimum[i] + ",  centre " + calibration.center[i] +
                 ",  maximum " + calibration.maximum[i] + (calibration.reversed[i] ? ",  reversed" : ",  normal") +
-                "      Stick mode " + calibration.layout + "      Dead zone " + calibration.deadZone.ToString("F2") +
+                (CalibrationProfile.FixedLayout == 0 ? "      Stick mode " + calibration.layout : "") + "      Dead zone " + calibration.deadZone.ToString("F2") +
                 "      Sensitivity " + calibration.sensitivity.ToString("F1") +
                 "      Smoothing " + calibration.smoothing.ToString("F2");
         }

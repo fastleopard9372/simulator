@@ -21,6 +21,8 @@ public static class SimulatorProjectValidation
         "Assets/Resources/Effects/FlightEffects.prefab", "Assets/Resources/Effects/Rain.mat", "Assets/Resources/Effects/Snow.mat",
         "Assets/Resources/Effects/LensDrops.mat", "Assets/Resources/Effects/AircraftShadow.mat",
         "Assets/Resources/Effects/OnboardPicture.mat", "Assets/Resources/Effects/FpvPicture.mat",
+        "Assets/Resources/Sky/SkyClear.jpg", "Assets/Resources/Sky/SkyCloudy.jpg", "Assets/Resources/Sky/SkyWindy.jpg", "Assets/Resources/Sky/SkyRain.jpg",
+        "Assets/Resources/Sky/SkyWet.jpg", "Assets/Resources/Sky/SkySnow.jpg", "Assets/Resources/Sky/SkySunset.jpg", "Assets/Resources/Sky/SkyNight.jpg",
         "Assets/Resources/Audio/Rain.wav", "Assets/Resources/Audio/Rotors.wav", "Assets/Resources/Audio/Engine.wav",
         "Assets/Resources/Audio/Wind.wav", "Assets/Resources/Audio/Impact.wav", "Assets/Resources/Audio/Click.wav",
         "Assets/Resources/Audio/Warning.wav", "Assets/Resources/Audio/Ready.wav"
