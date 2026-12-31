@@ -110,12 +110,12 @@ namespace UAVSimulator.FlightPhysics
             return motorsOn;
         }
 
-        // Steady wind from the weather plus gusts, in m/s. It is weaker close to the ground.
+        // Steady wind from the weather plus gusts, in m/s. It is weaker close to the ground. Wind 0 has no gusts.
         private Vector3 WindSpeed()
         {
             float time = Time.time, steady = EnvironmentWeather.Wind.magnitude;
             Vector3 gust = new Vector3(Mathf.PerlinNoise(time * 0.35f, 0.3f) - 0.5f, (Mathf.PerlinNoise(time * 0.5f, 7.1f) - 0.5f) * 0.4f,
-                Mathf.PerlinNoise(3.7f, time * 0.31f) - 0.5f) * (1f + steady * 2.5f);
+                Mathf.PerlinNoise(3.7f, time * 0.31f) - 0.5f) * (1f + steady * 2.5f) * Mathf.Clamp01(steady * 5f);
             return (EnvironmentWeather.Wind * EnvironmentWeather.MetresPerSecond + gust) * profile.windStrength * 2.5f * Mathf.Clamp01(0.2f + GroundDistance / 8f);
         }
 

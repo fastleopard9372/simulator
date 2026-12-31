@@ -82,7 +82,7 @@ Press the map to change between the picture of the land and one plain colour. Pr
 | `STICK_MODE` | `2` = throttle on the left stick, `1` = on the right stick. Empty = choose it in the settings page |
 | `FLIGHT_MODE` | `AUTO` = the pilot changes it, or always `1`, `2` or `3`. The VTOL Plane needs `AUTO` for its fast flight |
 | `WEATHER` | `CLEAR`, `CLOUDY`, `WINDY`, `RAIN`, `WET`, `SNOW` |
-| `WIND` | `AUTO`, or 0 to 12 metres per second |
+| `WIND` | 0 (no wind) to 12 metres per second, or `AUTO` for the usual wind of the weather |
 | `TIME` | `DAY`, `SUNSET`, `NIGHT` |
 | `TRAINING` | `TAKEOFF`, `HOVER` (not for aeroplanes), `LANDING`, `DISTANCE`, `FREE`, see [Exercises](#exercises) |
 | `SHOW_MAP`, `SHOW_STICKS`, `SHOW_COMPASS`, `SHOW_MODE`, `SHOW_CAMERA`, `SHOW_TRAINING`, `SHOW_HINTS`, `SHOW_BUTTONS` | `ON` or `OFF`: parts of the flight screen |

@@ -41,11 +41,11 @@ namespace UAVSimulator.EnvironmentSystem
             if (atOnce) scene.Settle();
         }
 
-        // After a change in a menu. A new weather brings its usual wind.
-        public static void Remember(EnvironmentWeather scene, bool windChosen)
+        // After a change in a menu. A new weather brings its usual wind; everything else keeps the wind of the scene.
+        public static void Remember(EnvironmentWeather scene, bool keepWind)
         {
             Weather = scene.weather; Time = scene.phase;
-            if (windChosen) Wind = scene.WindMetres; else Wind = -1f;
+            if (keepWind) Wind = scene.WindMetres; else Wind = -1f;
         }
     }
 }

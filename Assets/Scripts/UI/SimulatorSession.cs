@@ -313,7 +313,7 @@ namespace UAVSimulator.UI
         // ---- pause menu ----
 
         public void ChangeWeather(int step) { Weather.ChangeWeather(step); StartConditions.Remember(Weather, false); }
-        public void ChangeTimeOfDay(int step) { Weather.ChangePhase(step); StartConditions.Remember(Weather, false); }
+        public void ChangeTimeOfDay(int step) { Weather.ChangePhase(step); StartConditions.Remember(Weather, true); }
         public void ChangeWind(int step) { Weather.SetWind(Weather.WindMetres + step); StartConditions.Remember(Weather, true); }
 
         public void ChooseDevice(int step)
