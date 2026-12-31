@@ -309,3 +309,28 @@ Unity 5.6.5f1, isolated copies on a Windows computer.
 | Examples in `CAMERA_AND_FLIGHT_CONTROL.md` | Passed | Each of the 29 code pieces was found once in the scripts. With all changes together the project still compiles. How each change feels in flight was not tested. |
 | Fresh copy of this project | Passed | Import, **Validate Project** and eighteen tests, 0 errors. |
 | Unity 5.6.7f1, APK, phone, real remote control | Not tested | Not available on this PC. |
+
+## Less memory, fewer trees and buildings, flight mode hidden (2026-12-31)
+
+Unity 5.6.5f1, isolated copies on a Windows PC (i9-12900F, GTX 1660), graphics level Medium, measured in the editor. **The phone was not measured.**
+
+| Measured | Before | Now |
+| --- | ---: | ---: |
+| Pictures in the memory during a flight | 289 MB | 147 MB |
+| Models in the memory, city | 88 MB | 68 MB |
+| Models in the memory, airport | 75 MB | 62 MB |
+| Triangles in one picture, launch pad in the city | 327,000 | 268,000 |
+| Points in one picture, launch pad in the city | 461,000 | 384,000 |
+| Drawing one picture at 1280 x 720, average of six places | 1.12 ms | 1.13 ms |
+| Drawing one picture at 3840 x 2160, average of six places | 2.49 ms | 2.26 ms |
+| Start of a flight in the city | 85 ms | 87 ms |
+| Start of a flight at the airport | 130 ms | 130 ms |
+
+At 1280 x 720 this PC is not faster than before: its time goes into the number of objects, which did not change.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Look of the world | Passed | City, park, airport and launch pad compared before and after. No visible loss of sharpness. |
+| `SHOW_MODE`, `FLIGHT_MODE`, `STICK_MODE` | Passed | Eleven checks. The row of values closes up without the mode and returns to its old size with it. |
+| Fresh copy of this project | Passed | Import, **Validate Project** and twenty-one tests, 0 errors. |
+| Unity 5.6.7f1, APK, phone, real remote control | Not tested | Not available on this PC. |

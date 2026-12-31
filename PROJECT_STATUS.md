@@ -225,3 +225,14 @@ See the newest task at the end of this file.
 - **Tested** in isolated copies with Unity 5.6.5f1, at the end in a fresh copy of this project; details are in `Documentation/TEST_RESULTS.md`.
 - **Not tested:** Unity 5.6.7f1, an APK, the phone, a real remote control.
 - **Earlier version:** git commit `fdc258f` holds every changed file as it was before this task.
+
+## Latest task: less memory, fewer trees and buildings, flight mode hidden (2026-12-31)
+
+- **Memory:** pictures need 147 MB instead of 289 MB, models 68 MB instead of 88 MB (Medium graphics, Unity editor on a PC). Only the sky in use is loaded, the five largest pictures have 2048 x 2048 points, and the shadow map of the aircraft is smaller.
+- **Fewer trees and buildings:** 453,911 trees in the woods instead of 1,054,865, 24,886 trees and hedges in the city instead of 42,586, and 3,468 buildings instead of 4,003. More blocks are small parks.
+- **One world for both locations:** kept. It is in the memory only once, and the second location starts as fast as the first.
+- **Flight mode:** no longer on the flight screen; `SHOW_MODE=ON` shows it again. `FLIGHT_MODE` can fix one mode. `STICK_MODE` chooses the stick of the throttle, and its row in the settings page and its button in Controller Setup are hidden. With an empty `STICK_MODE` they come back.
+- **Moved:** the sky pictures are now in `Assets/Resources/Sky`.
+- **Tested** in isolated copies with Unity 5.6.5f1, at the end in a fresh copy of this project; details are in `Documentation/TEST_RESULTS.md`.
+- **Not tested:** Unity 5.6.7f1, an APK, the phone (memory, loading and frame rate), a real remote control.
+- **Earlier version:** git commit `0db4959` holds every changed file as it was before this task.
