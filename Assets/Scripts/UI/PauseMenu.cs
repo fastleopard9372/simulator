@@ -49,7 +49,7 @@ namespace UAVSimulator.UI
                 "ARM   motors on\nMODE   flight mode\nCAMERA   next view\nHold CAMERA and move the right stick   tilt\nRESTART   back to the pad";
             if (type == ControllerType.Touch) return "TOUCHSCREEN\n" +
                 (throttleLeft ? "Left stick   up, down, turn\nRight stick   move\n" : "Left stick   forward, back, turn\nRight stick   up, down, sideways\n") +
-                "ARM   motors on\nTouch MODE   flight mode\nTouch the map   map size";
+                "ARM   motors on\nTouch MODE   flight mode\nTouch the map   background\nTouch its top strip   map size";
             return "KEYBOARD\nW / S   up, down\nA / D   turn\nARROWS   move\n" +
                 "1  2  3   flight mode\nC   camera      Z / X   zoom\nT / G   tilt the camera\nM   map            R   restart\nESC   pause";
         }

@@ -39,6 +39,7 @@ Everything here is a normal Unity, Blender or picture file. Nothing needs the in
 | Training goals and texts | `Assets/Scripts/Training/TrainingDirector.cs` |
 | Keys | `Assets/Scripts/Input/KeyboardInputProvider.cs` |
 | Program of the handheld controller (Arduino, PIC, STM32) | `Firmware`, wiring in [Documentation/HARDWARE_SETUP.md](Documentation/HARDWARE_SETUP.md) |
+| Pictures in the README | `Documentation/Pictures`: replace a file and keep its name |
 | First-start settings (volume, graphics, position) | `Assets/Scripts/UI/SimulatorSettings.cs` |
 
 To change a prefab in Unity 5.6: drag it from the Project window into a scene, change it, press **Apply** at the top of the Inspector, then delete it from the scene.

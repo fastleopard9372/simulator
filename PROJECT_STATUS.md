@@ -184,3 +184,12 @@ See the newest task at the end of this file.
 - **Not tested:** Unity 5.6.7f1, an APK, the phone. Frame rate and loading time on the phone are not known.
 - **Earlier version:** git commit `c60fee3` holds every changed file as it was before this task and the task before. Both are in commit `7bc5c96`.
 - **Open:** the 69 MB of unused files are still in the project, but no longer in the app. Two small faults in the sound: see the task before.
+
+## Latest task: new README (2026-12-31)
+
+- **README:** shorter and in a new order: pictures, quick start, how to fly, settings file, remote control, features, Android build, problems, folders, documents. It now has one table with the same controls for remote control, keyboard and touch.
+- **All functions:** the README lists every function of the menu, flight, cameras, flight screen, weather, sound, exercises, remote control and Unity tools. The list was made from the scripts.
+- **Pictures:** four screenshots of the simulator in `Documentation/Pictures`. They are not part of the app.
+- **Checked:** every link in the README leads to an existing file or section. No scene or setting was changed.
+- **Pause menu with `TOUCH`:** the help text now says that touching the map changes its background and touching its top strip changes its size. Tested in an isolated copy with Unity 5.6.5f1.
+- **Open:** the onboard camera tilts up and down, but does not turn left and right. Touch cannot tilt it.
