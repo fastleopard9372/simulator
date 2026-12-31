@@ -72,7 +72,7 @@ The profile values are limits a pilot understands, such as fastest speed, strong
 
 `AircraftEffects` reads the flight and drives dust, touchdown puffs, crash smoke and vibration. It never changes the flight. The particle systems are in `Resources/Effects/FlightEffects.prefab`. `AircraftMovingPart` shows the propeller blades at low speed and a blurred disc at high speed, moves the control surfaces, keeps the gimbal level and flashes the lights.
 
-`PrototypeCameraRig` starts with the view that the settings file names, usually **Onboard**: the picture of the aircraft's own camera, held level by its gimbal. It keeps the horizon steady in the Follow view so that every lean is visible, and shakes with vibration and impacts.
+`PrototypeCameraRig` starts with the view that the settings file names, usually **Onboard**: the picture of the aircraft's own camera, held level by its gimbal. The input only says how far the camera is turned in a frame (`lookRight`, `lookDown`, `lookAhead` in `SimulatorChannels`); the camera rig keeps the direction and the limits for each view, and tells the gimbal of the model through `CameraLook`. It keeps the horizon steady in the Follow view so that every lean is visible, and shakes with vibration and impacts.
 
 `SurroundingReflections` photographs the surroundings into a reflection probe so that the aircraft mirrors ground and buildings. In Unity 5.6.5 a probe that is started by code gives only one good picture and black ones afterwards. The class therefore makes a new probe for every picture and removes the old one half a second later. Low mirrors only the sky, Medium takes one picture and a new one when the light changes, High also takes one every 10 m.
 

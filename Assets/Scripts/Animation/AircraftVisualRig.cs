@@ -25,6 +25,8 @@ namespace UAVSimulator.AnimationSystem
         public SimulatorChannels Channels {
             get { return inputManager == null ? new SimulatorChannels() : inputManager.Channels; }
         }
+        // Where the camera under the aircraft looks, in degrees to the right and down.
+        public Vector2 CameraLook { get { return inputManager == null ? Vector2.zero : inputManager.CameraLook; } }
         public float Motor { get { return Flying ? aircraft.Motor01 : idleMotor; } }
         public float Battery { get { return Flying ? aircraft.Battery01 : 1f; } }
         // The camera that looks at the aircraft, for the lights and the propeller discs.

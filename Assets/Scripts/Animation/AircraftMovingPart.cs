@@ -26,7 +26,7 @@ namespace UAVSimulator.AnimationSystem
         public float blinkPhase;
         private Quaternion restRotation;
         private Vector3 place;
-        private float spinAngle, spin, deflection;
+        private float spinAngle, spin, deflection, turn;
         private Renderer visual;
         private MaterialPropertyBlock block;
         private Color lightColor = Color.white;
@@ -106,8 +106,10 @@ namespace UAVSimulator.AnimationSystem
         {
             Vector3 lean = rig.transform.eulerAngles;
             float pitch = Mathf.Clamp(Mathf.DeltaAngle(0f, lean.x), -35f, 35f), bank = Mathf.Clamp(Mathf.DeltaAngle(0f, lean.z), -35f, 35f);
-            deflection = Mathf.MoveTowards(deflection, rig.Channels.cameraTilt * maxAngle * direction, Time.deltaTime * 60f);
-            transform.localRotation = Quaternion.AngleAxis(-bank, Vector3.forward) * restRotation * Quaternion.AngleAxis(deflection - pitch, axis);
+            deflection = Mathf.MoveTowards(deflection, rig.CameraLook.y * direction, Time.deltaTime * 120f);
+            turn = Mathf.MoveTowardsAngle(turn, rig.CameraLook.x, Time.deltaTime * 180f);
+            transform.localRotation = Quaternion.AngleAxis(-bank, Vector3.forward) * Quaternion.AngleAxis(-pitch, axis) *
+                Quaternion.AngleAxis(turn, Vector3.up) * restRotation * Quaternion.AngleAxis(deflection, axis);
         }
 
         private float Position()

@@ -10,9 +10,8 @@ namespace UAVSimulator.InputSystem
         private const float PushSeconds = 0.35f;        // from the middle to the end
         private const float ReturnSeconds = 0.15f;      // back to the middle
         private const float ThrottlePerSecond = 0.5f;   // speed of the engine lever
-        private const float TiltPerSecond = 0.7f;       // speed of the camera wheel
 
-        private float roll, pitch, yaw, throttle, mode, cameraTilt;
+        private float roll, pitch, yaw, throttle, mode;
         private bool centred;
 
         public SimulatorChannels Read()
@@ -26,7 +25,6 @@ namespace UAVSimulator.InputSystem
             yaw = Move(yaw, left.x);
             if (centred) throttle = Move(throttle * 2f - 1f, left.y) * 0.5f + 0.5f;
             else throttle = Mathf.Clamp01(throttle + left.y * Time.deltaTime * ThrottlePerSecond);
-            cameraTilt = Mathf.Clamp(cameraTilt + Keys(KeyCode.T, KeyCode.G) * Time.deltaTime * TiltPerSecond, -1f, 1f);
             if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha1)) mode = 0f;
             if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha2)) mode = 0.6f;
             if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha3)) mode = 1f;
@@ -35,13 +33,16 @@ namespace UAVSimulator.InputSystem
             value.roll = roll; value.pitch = pitch; value.yaw = yaw; value.throttle = throttle;
             value.arm = 1f;
             value.mode = mode;
-            value.cameraTilt = cameraTilt;
+            float look = Time.deltaTime * ControllerInputManager.LookSpeed;
+            value.lookRight = Keys(KeyCode.F, KeyCode.H) * look;
+            value.lookDown = Keys(KeyCode.T, KeyCode.G) * look;
+            value.lookAhead = UnityEngine.Input.GetKeyDown(KeyCode.V);
             value.auxiliary = UnityEngine.Input.GetKey(KeyCode.R) ? 1f : 0f;
             return value;
         }
 
         public void SetThrottleCentred(bool value) { centred = value; }
-        public void Restart() { mode = cameraTilt = 0f; throttle = centred ? 0.5f : 0f; }
+        public void Restart() { mode = 0f; throttle = centred ? 0.5f : 0f; }
         public void NextMode() { mode = mode < 0.4f ? 0.6f : mode < 0.8f ? 1f : 0f; }
 
         private static float Move(float stick, float target)

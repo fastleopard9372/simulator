@@ -125,7 +125,9 @@ The menu works out the takeoff speed from these numbers.
 
 Each aircraft prefab has two empty objects, **FPV view** and **Belly view**. Move or turn them.
 
-The FPV camera is fixed to the nose. The camera of the view **Onboard** hangs in a gimbal at **Belly view**: its picture stays level, and T and G (on the remote control: hold CAMERA and move the right stick) tilt it. The angle of **Belly view** is its normal position.
+The camera of the view **Onboard** hangs in a gimbal at **Belly view**: its picture stays level. The FPV camera sits in the nose and leans with the aircraft. The angle of each object is the usual direction of its camera. The Survey Plane has its **Belly view** just in front of the nose wheel, so the wheel is not in the picture.
+
+The pilot can turn both cameras. How far is written at the top of `Assets/Scripts/Camera/PrototypeCameraRig.cs` (*TiltUp*, *TiltDown*, *FpvTurn*), how fast in `Assets/Scripts/Input/ControllerInputManager.cs` (*LookSpeed*), and for a finger in `Assets/Scripts/Input/LookArea.cs` (*DegreesPerScreen*).
 
 ### Dust, smoke and sounds
 
@@ -340,6 +342,7 @@ All paths start at `Assets/Scripts`.
 | `Environment/SurroundingReflections.cs` | Ground and buildings mirrored in the aircraft |
 | `UI/StickDisplay.cs` | The two sticks at the bottom of the screen |
 | `Camera/PrototypeCameraRig.cs` | The five cameras |
+| `Input/LookArea.cs` | Free part of the touch screen: a finger turns the camera |
 | `Input/ControllerSwitch.cs` | Keyboard, touch or remote control, as the settings file says |
 | `Input/RcLink.cs` | Searches the remote control and keeps the connection |
 | `Bluetooth/BluetoothSppClient.cs`, `Bluetooth/SerialPortClient.cs` | Receive on a phone (Bluetooth) and on a computer (COM port) |
@@ -362,7 +365,8 @@ They work with `CONTROLLER=KEYBOARD`.
 | 1, 2, 3 | Flight mode, see [README.md](README.md#how-to-fly) |
 | C | Next camera |
 | Z, X | Zoom |
-| T, G | Tilt the camera of the aircraft up and down |
+| T, G, F, H | Turn the camera of the aircraft up, down, left, right (Onboard and FPV) |
+| V | Camera back to the front |
 | I, K, J, L, U, O | Move the Free camera |
 | M | Show or hide the map |
 | R | Restart on the launch pad |

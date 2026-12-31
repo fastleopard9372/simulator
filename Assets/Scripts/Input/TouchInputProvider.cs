@@ -6,6 +6,7 @@ namespace UAVSimulator.InputSystem
     {
         private readonly VirtualStick left;
         private readonly VirtualStick right;
+        private readonly LookArea look;
         private readonly CalibrationProfile calibration;
         private bool centred;
         private float mode;
@@ -16,6 +17,7 @@ namespace UAVSimulator.InputSystem
         {
             this.left = left;
             this.right = right;
+            look = LookArea.Behind(left.transform.parent);
             this.calibration = calibration;
             SetLayout(calibration.layout);
         }
@@ -48,6 +50,7 @@ namespace UAVSimulator.InputSystem
             c.throttle = Mathf.Clamp01((calibration.layout == 1 ? right.Value.y : left.Value.y) * 0.5f + 0.5f);
             c.arm = armed ? 1f : 0f;
             c.mode = mode;
+            look.Take(ref c);
             return c;
         }
     }

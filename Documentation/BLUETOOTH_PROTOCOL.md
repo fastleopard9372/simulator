@@ -36,6 +36,6 @@ UAV1,1,500,500,0,500,0,0,0,0*6B\n
 | CH7 | CAMERA button | released | | pressed |
 | CH8 | RESTART button | released | | pressed |
 
-Mode 2 is every value above 400 and mode 3 every value above 800. CH5 and CH8 switch at 500, CH7 at 700. CH7 released within 0.3 s shows the next camera; held longer, the pitch stick tilts the camera instead of the aircraft.
+Mode 2 is every value above 400 and mode 3 every value above 800. CH5 and CH8 switch at 500, CH7 at 700. CH7 released within 0.3 s shows the next camera, or turns a camera that looks to a side back to the front; held longer, the pitch and roll sticks turn the camera instead of the aircraft.
 
 Input mapping, minimum, centre and maximum of each channel, reversing, dead zone, sensitivity, smoothing and Mode 1/2 touchscreen layout are configurable in Controller Setup (scene `ControllerLab`) and saved with PlayerPrefs. Only the four sticks are smoothed; buttons and switches act at once. Hardware channel order can vary; map each logical channel to its source channel. Mode 1/2 changes the two virtual stick vertical-axis assignments; hardware mapping remains explicit.

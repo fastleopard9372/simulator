@@ -87,6 +87,7 @@ namespace UAVSimulator.UI
         {
             session = owner;
             pauseMenu.session = owner;
+            tiltValue.horizontalOverflow = HorizontalWrapMode.Overflow;       // room for three digits
             map.Set(owner.World, owner.Geo, owner.Aircraft.StartPosition);
             pauseMenu.gameObject.SetActive(false);
             stopPanel.SetActive(false);
@@ -143,7 +144,7 @@ namespace UAVSimulator.UI
             float heading = craft.eulerAngles.y;
             if (compass.gameObject.activeSelf) compass.Show(heading);
             if (map.gameObject.activeSelf) map.Show(craft.position, heading, session.Aircraft.Height);
-            ShowCameraSigns(craft);
+            ShowCameraSigns();
             if (touchControls.activeSelf) {
                 leftKnob.anchoredPosition = leftStick.Value * 58f;
                 rightKnob.anchoredPosition = rightStick.Value * 58f;
@@ -166,8 +167,8 @@ namespace UAVSimulator.UI
             rightDisplay.Show(c.roll, ThrottleIsLeft ? c.pitch : throttle);
         }
 
-        // Horizon line in the FPV picture, and the scale with the tilt of the onboard camera.
-        private void ShowCameraSigns(Transform craft)
+        // Horizon line in the FPV picture, and the scale with the direction of the camera of the aircraft.
+        private void ShowCameraSigns()
         {
             PrototypeCameraRig rig = session.CameraRig;
             if (rig.View != shownView) {
@@ -176,14 +177,18 @@ namespace UAVSimulator.UI
                 session.PlayClick();
             }
             Switch(horizon, rig.View == CameraView.Fpv);
-            Switch(tiltPanel, rig.View == CameraView.Onboard);
-            if (rig.View == CameraView.Onboard) {
+            int turn = Mathf.RoundToInt(rig.Turn);
+            // In the FPV picture the scale is shown only while the camera does not look straight ahead.
+            Switch(tiltPanel, rig.View == CameraView.Onboard || rig.View == CameraView.Fpv && (turn != 0 || Mathf.Abs(rig.Tilt) > 0.5f));
+            if (tiltPanel.activeSelf) {
                 tiltPointer.anchoredPosition = new Vector2(tiltPointer.anchoredPosition.x, -rig.Tilt * tiltScale);
                 string text = Mathf.RoundToInt(-rig.Tilt) + "\u00b0";
+                if (turn != 0) text += "\n" + (turn < 0 ? "L " : "R ") + Mathf.Abs(turn) + "\u00b0";
                 if (tiltValue.text != text) tiltValue.text = text;
             }
             if (rig.View != CameraView.Fpv) return;
-            float pitch = Mathf.DeltaAngle(0f, craft.eulerAngles.x), roll = Mathf.DeltaAngle(0f, craft.eulerAngles.z);
+            Vector3 eye = rig.transform.eulerAngles;
+            float pitch = Mathf.DeltaAngle(0f, eye.x), roll = Mathf.DeltaAngle(0f, eye.z);
             float halfHeight = ((RectTransform)transform).rect.height * 0.5f;
             float distance = Mathf.Tan(Mathf.Clamp(pitch, -60f, 60f) * Mathf.Deg2Rad) /
                 Mathf.Tan(rig.ViewAngle * 0.5f * Mathf.Deg2Rad) * halfHeight;

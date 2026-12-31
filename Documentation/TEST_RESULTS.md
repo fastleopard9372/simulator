@@ -268,3 +268,18 @@ All rows: Unity 5.6.5f1 in isolated copies on a Windows PC (i9-12900F, GTX 1660)
 | **Thin Out Trees In Selected Blocks** | Passed | 27 trees became 19. Everything else stayed. |
 | Fresh copy of this project | Passed | Import, **Validate Project**, C# syntax (106 files) and twelve tests, 0 errors. |
 | Unity 5.6.7f1, APK, phone (frame rate and loading), real touch screen, real remote control | Not tested | Not available on this PC. |
+
+## Turning the camera, Onboard view for every aircraft (2026-12-31)
+
+Unity 5.6.5f1, isolated copies on a Windows computer.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Onboard camera to the sides | Passed | 45, 90, 175 and -90 degrees reached within 0.1 degrees. Level within 0.01 degrees while the drone leans 28 degrees. |
+| FPV camera | Passed | Turns 50 degrees, stops near 90 degrees. The angle scale is shown only while it is turned. |
+| Remote control | Passed, with a simulated remote control | Hold CAMERA and move the right stick: the camera turns, the drone moves 0.1 m at most. A short press brings it back to the front. |
+| Touch | Passed, with simulated fingers | Moving a finger turns the camera, two taps bring it back. Sticks, map and buttons still get their own touches. |
+| Restart | Passed | The camera looks to the front again. |
+| Start view | Passed | Camera Drone, Survey Plane and VTOL Plane start with Onboard. Pictures inspected: no wheel in front of the camera. |
+| Fresh copy of this project | Passed | Import, **Validate Project**, C# syntax (107 files) and fifteen tests, 0 errors. |
+| Keys pressed by hand, Unity 5.6.7f1, APK, phone, real touch screen, real remote control | Not tested | Not available on this PC, or needs a person at the keyboard. |

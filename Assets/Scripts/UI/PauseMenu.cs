@@ -46,12 +46,12 @@ namespace UAVSimulator.UI
             bool throttleLeft = SimulatorSettings.StickLayout == 2;
             if (type == ControllerType.Rc) return "REMOTE CONTROL\n" +
                 (throttleLeft ? "Left stick   up, down, turn\nRight stick   move\n" : "Left stick   forward, back, turn\nRight stick   up, down, sideways\n") +
-                "ARM   motors on\nMODE   flight mode\nCAMERA   next view\nHold CAMERA and move the right stick   tilt\nRESTART   back to the pad";
+                "ARM   motors on\nMODE   flight mode\nCAMERA   next view\nHold CAMERA and move the right stick   turn the camera\nRESTART   back to the pad";
             if (type == ControllerType.Touch) return "TOUCHSCREEN\n" +
                 (throttleLeft ? "Left stick   up, down, turn\nRight stick   move\n" : "Left stick   forward, back, turn\nRight stick   up, down, sideways\n") +
-                "ARM   motors on\nTouch MODE   flight mode\nTouch the map   background\nTouch its top strip   map size";
+                "ARM   motors on\nTouch MODE   flight mode\nTouch the map   background\nTouch its top strip   map size\nDrag the picture   turn the camera\nTap twice   camera to the front";
             return "KEYBOARD\nW / S   up, down\nA / D   turn\nARROWS   move\n" +
-                "1  2  3   flight mode\nC   camera      Z / X   zoom\nT / G   tilt the camera\nM   map            R   restart\nESC   pause";
+                "1  2  3   flight mode\nC   camera      Z / X   zoom\nT  G  F  H   turn the camera\nV   camera to the front\nM   map            R   restart\nESC   pause";
         }
 
         public void Resume() { session.Resume(); }

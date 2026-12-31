@@ -11,6 +11,7 @@ namespace UAVSimulator.CameraSystem
     {
         private const float FastSpeed = 25f;            // m/s at which the speed effects are complete
         private const float TiltUp = 25f, TiltDown = 90f;       // degrees, as on usual camera drones
+        private const float FpvTurn = 90f;              // degrees to each side. The onboard camera turns all the way round
         private static readonly string[] Names = { "Onboard", "FPV", "Follow", "Ground", "Free" };
 
         public Transform target;
@@ -30,14 +31,19 @@ namespace UAVSimulator.CameraSystem
         public CameraView View { get; private set; }
         public string ModeName { get { return Names[(int)View]; } }
         public float ViewAngle { get { return cameraComponent.fieldOfView; } }
-        // Degrees below the horizon at which the onboard camera looks. 90 = straight down.
+        // Degrees below the horizon at which the onboard camera looks. 90 = straight down. FPV: below the nose.
         public float Tilt { get; private set; }
+        // Degrees to the right of the nose, -180 to 180.
+        public float Turn { get { return Mathf.DeltaAngle(0f, turnNow); } }
+        // False while the pilot has turned the camera to a side.
+        public bool LooksAhead { get { return !IsCarried || Mathf.Abs(Mathf.DeltaAngle(0f, look[(int)View].x)) < 0.5f; } }
         public bool IsCarried { get { return View == CameraView.Fpv || View == CameraView.Onboard; } }
 
         private Camera cameraComponent;
         private Rigidbody body;
         private Vector3 course = Vector3.forward;            // smoothed direction in which the aircraft points
-        private float jolt, bank, tiltNow;
+        private readonly Vector2[] look = new Vector2[Names.Length];       // for each view: degrees to the right and down from its usual direction
+        private float jolt, bank, tiltNow, turnNow;
 
         private void Awake()
         {
@@ -49,7 +55,12 @@ namespace UAVSimulator.CameraSystem
 
         private void Update()
         {
-            if (inputManager != null && inputManager.CameraPressed) NextMode();
+            if (inputManager != null) {
+                // The button of the remote control first turns the camera back to the front.
+                if (inputManager.CameraPressed) { if (LooksAhead || Keyboard) NextMode(); else LookAhead(); }
+                if (IsCarried && Time.timeScale > 0f) Look(inputManager.Channels);
+                inputManager.CameraLook = look[(int)CameraView.Onboard];
+            }
             if (!Keyboard) return;
             if (UnityEngine.Input.GetKey(KeyCode.Z)) Zoom(-Time.unscaledDeltaTime * 30f);
             if (UnityEngine.Input.GetKey(KeyCode.X)) Zoom(Time.unscaledDeltaTime * 30f);
@@ -59,6 +70,25 @@ namespace UAVSimulator.CameraSystem
         public void NextMode() { Show((CameraView)(((int)View + 1) % (Keyboard ? Names.Length : Names.Length - 1))); }
         public void Zoom(float amount) { fieldOfView = Mathf.Clamp(fieldOfView + amount, 35f, 95f); }
 
+        // The camera of this view looks again in its usual direction.
+        public void LookAhead() { look[(int)View] = Vector2.zero; }
+
+        private void Look(SimulatorChannels channels)
+        {
+            if (channels.lookAhead) { LookAhead(); return; }
+            Vector2 wish = look[(int)View] + new Vector2(channels.lookRight, channels.lookDown);
+            wish.x = View == CameraView.Fpv ? Mathf.Clamp(wish.x, -FpvTurn, FpvTurn) : Mathf.DeltaAngle(0f, wish.x);
+            wish.y = Mathf.Clamp(wish.y, -TiltUp - RestTilt, TiltDown - RestTilt);
+            look[(int)View] = wish;
+        }
+
+        // For a new flight.
+        public void Restart()
+        {
+            for (int i = 0; i < look.Length; i++) look[i] = Vector2.zero;
+            Snap();
+        }
+
         // Shakes the picture after an impact. strength 1 is a crash.
         public void Jolt(float strength) { jolt = Mathf.Max(jolt, Mathf.Clamp01(strength)); }
 
@@ -66,7 +96,7 @@ namespace UAVSimulator.CameraSystem
         public void Snap()
         {
             if (target == null) return;
-            tiltNow = WantedTilt();
+            Aim(1f);
             Place(1f, 1f);
             cameraComponent.fieldOfView = WantedView();
         }
@@ -80,6 +110,7 @@ namespace UAVSimulator.CameraSystem
         {
             if (target == null) return;
             if (body == null) body = target.GetComponent<Rigidbody>();
+            Aim(Step(7f));
             Place(Step(8f), Step(4f));
             cameraComponent.fieldOfView = Mathf.Lerp(cameraComponent.fieldOfView, WantedView(), Step(4f));
             Shake();
@@ -111,7 +142,7 @@ namespace UAVSimulator.CameraSystem
             // On the ground the cameras of the aircraft are only a few centimetres above it. Higher up a larger distance keeps far things steady.
             cameraComponent.nearClipPlane = IsCarried ? Mathf.Clamp(groundDistance * 0.4f, 0.04f, 0.3f) : 0.3f;
             // These two cameras are carried by the aircraft, so they must not lag behind it.
-            if (View == CameraView.Fpv) { Attach(pilotView, new Vector3(0f, 0.2f, 0.8f), Quaternion.identity); return; }
+            if (View == CameraView.Fpv) { Attach(pilotView, new Vector3(0f, 0.2f, 0.8f), Quaternion.identity); transform.rotation *= Aimed; return; }
             if (View == CameraView.Onboard) { Attach(bellyView, new Vector3(0f, -0.15f, 0.5f), Quaternion.Euler(5f, 0f, 0f)); Gimbal(); return; }
             Vector3 lookAt = target.position + Vector3.up * 0.3f;
             if (View == CameraView.Follow) lookAt = Follow(moveStep, turnStep);
@@ -152,22 +183,31 @@ namespace UAVSimulator.CameraSystem
             transform.rotation = point != null ? point.rotation : target.rotation * rotation;
         }
 
-        // The usual tilt comes from the point in the aircraft prefab; the pilot moves it between a little above the horizon and straight down.
-        private float WantedTilt()
-        {
-            float rest = bellyView == null ? 5f : Mathf.DeltaAngle(0f, (Quaternion.Inverse(target.rotation) * bellyView.rotation).eulerAngles.x);
-            float wish = inputManager != null ? inputManager.Channels.cameraTilt : 0f;
-            return rest + wish * (wish > 0f ? TiltDown - rest : TiltUp + rest);
+        // The usual tilt of the onboard camera comes from the point in the aircraft prefab. The pilot moves the camera from there.
+        private float RestTilt {
+            get {
+                if (View != CameraView.Onboard) return 0f;
+                return bellyView == null ? 5f : Mathf.DeltaAngle(0f, (Quaternion.Inverse(target.rotation) * bellyView.rotation).eulerAngles.x);
+            }
         }
+
+        // The camera follows the wish of the pilot softly, like one with small motors.
+        private void Aim(float step)
+        {
+            Vector2 wish = look[(int)View];
+            tiltNow = Mathf.Lerp(tiltNow, RestTilt + wish.y, step);
+            turnNow = Mathf.LerpAngle(turnNow, wish.x, step);
+            Tilt = tiltNow;
+        }
+
+        private Quaternion Aimed { get { return Quaternion.AngleAxis(turnNow, Vector3.up) * Quaternion.AngleAxis(tiltNow, Vector3.right); } }
 
         // The onboard camera hangs in a gimbal, as on a real camera drone: its picture stays level while the aircraft leans.
         private void Gimbal()
         {
-            tiltNow = Mathf.Lerp(tiltNow, WantedTilt(), Step(7f));
-            Tilt = tiltNow;
             Vector3 lean = target.eulerAngles;
             transform.rotation = target.rotation * Quaternion.AngleAxis(-Levelled(lean.z), Vector3.forward) *
-                Quaternion.AngleAxis(-Levelled(lean.x), Vector3.right) * Quaternion.AngleAxis(tiltNow, Vector3.right);
+                Quaternion.AngleAxis(-Levelled(lean.x), Vector3.right) * Aimed;
         }
 
         // How much of a lean the gimbal takes away: all of it up to 50 degrees, then less and less, and nothing upside down.

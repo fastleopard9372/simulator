@@ -5,8 +5,8 @@ namespace UAVSimulator.InputSystem
     // Gives the stick positions of the chosen controller to the aircraft, the camera and the screen.
     public sealed class ControllerInputManager : MonoBehaviour
     {
-        private const float LongPress = 0.3f;           // seconds; then the CAMERA button is used for tilting
-        private const float TiltPerSecond = 0.8f;
+        private const float LongPress = 0.3f;           // seconds; then the CAMERA button is used for turning the camera
+        public const float LookSpeed = 60f;             // degrees per second with the stick at its end
         private const float SteadySignal = 1f;          // seconds until a flight goes on by itself
 
         public SimulatorChannels Channels { get; private set; }
@@ -19,9 +19,11 @@ namespace UAVSimulator.InputSystem
         public bool CameraPressed { get; private set; }
         // Set by the aircraft.
         public bool InFlight { get; set; }
+        // Set by the camera: where the camera under the aircraft looks, in degrees to the right and down from its usual direction.
+        public Vector2 CameraLook { get; set; }
         private IInputProvider provider;
-        private bool throttleHeld, throttleCentred, lostInFlight, tilted;
-        private float cameraHeld, cameraTilt, steadySeconds;
+        private bool throttleHeld, throttleCentred, lostInFlight, turned;
+        private float cameraHeld, steadySeconds;
 
         // Set by the aircraft: true while the middle of the throttle stick means "keep the height".
         public bool ThrottleCentred {
@@ -50,21 +52,21 @@ namespace UAVSimulator.InputSystem
             if (BluetoothProvider != null) WatchSignal();
         }
 
-        // A short press changes the view. While the button is held, the right stick tilts the camera instead of moving the aircraft.
+        // A short press changes the view. While the button is held, the right stick turns the camera instead of moving the aircraft.
         private void UseCameraButton(ref SimulatorChannels value)
         {
             CameraPressed = false;
             if (value.camera > 0.7f) {
                 cameraHeld += Time.unscaledDeltaTime;
-                if (cameraHeld < LongPress) { value.cameraTilt = cameraTilt; return; }
-                tilted = true;
-                cameraTilt = Mathf.Clamp(cameraTilt - value.pitch * Time.unscaledDeltaTime * TiltPerSecond, -1f, 1f);
+                if (cameraHeld < LongPress) return;
+                turned = true;
+                value.lookRight = value.roll * Time.deltaTime * LookSpeed;
+                value.lookDown = -value.pitch * Time.deltaTime * LookSpeed;
                 value.pitch = value.roll = 0f;
             } else {
-                CameraPressed = cameraHeld > 0f && !tilted;
-                cameraHeld = 0f; tilted = false;
+                CameraPressed = cameraHeld > 0f && !turned;
+                cameraHeld = 0f; turned = false;
             }
-            value.cameraTilt = cameraTilt;
         }
 
         // ---- signal of the remote control ----
@@ -109,8 +111,8 @@ namespace UAVSimulator.InputSystem
             BluetoothProvider = nextProvider as BluetoothInputProvider;
             ProviderName = BluetoothProvider != null ? "RC" :
                 nextProvider is TouchInputProvider ? "Touch" : "Keyboard";
-            cameraHeld = cameraTilt = 0f;
-            CameraPressed = tilted = false;
+            cameraHeld = 0f;
+            CameraPressed = turned = false;
             SignalLost = AwaitingSafeResume = BluetoothProvider != null;        // the check of the switches comes first
             lostInFlight = InFlight;
             Channels = new SimulatorChannels();
@@ -120,7 +122,6 @@ namespace UAVSimulator.InputSystem
         {
             provider.Restart();
             throttleHeld = true;
-            cameraTilt = 0f;
             lostInFlight = InFlight = false;
         }
 

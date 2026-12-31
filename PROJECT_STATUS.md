@@ -193,3 +193,13 @@ See the newest task at the end of this file.
 - **Checked:** every link in the README leads to an existing file or section. No scene or setting was changed.
 - **Pause menu with `TOUCH`:** the help text now says that touching the map changes its background and touching its top strip changes its size. Tested in an isolated copy with Unity 5.6.5f1.
 - **Open:** the onboard camera tilts up and down, but does not turn left and right. Touch cannot tilt it.
+
+## Latest task: turning the camera, Onboard view for every aircraft (2026-12-31)
+
+- **Turning the camera:** up, down, left and right, in the views Onboard and FPV. Remote control: hold CAMERA and move the right stick; a short press brings a turned camera back to the front. Keyboard: T, G, F, H, and V for the front. Touch: drag the picture, tap twice for the front.
+- **Angle:** the scale at the left edge shows `L` or `R` with the degrees while the camera is turned. The camera of the aircraft model turns too.
+- **Start view:** all three aircraft now start with Onboard, as on a real drone or unmanned aeroplane. The Survey Plane started with FPV before. Its **Belly view** was moved in front of the nose wheel.
+- **Firmware:** not changed. The three controller programs already send everything that is needed.
+- **Tested** in isolated copies with Unity 5.6.5f1; details are in `Documentation/TEST_RESULTS.md`.
+- **Not tested:** keys pressed by hand, Unity 5.6.7f1, an APK, the phone, a real touch screen, a real remote control.
+- **Earlier version:** git commit `3ac9e96` holds every changed file as it was before this task.

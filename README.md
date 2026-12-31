@@ -51,7 +51,8 @@ A remote control has two sticks. On the keyboard, W A S D are the left stick and
 | Start the motors | ARM switch | not needed | ARM button |
 | Flight mode | MODE switch | 1, 2, 3 | press the mode at the bottom |
 | Next camera | press CAMERA | C | camera button |
-| Tilt the Onboard camera up and down | hold CAMERA and move the right stick | T, G | not there yet |
+| Turn the camera up, down, left, right (Onboard and FPV) | hold CAMERA and move the right stick | T, G, F, H | drag the picture with one finger |
+| Camera back to the front | press CAMERA once | V | tap the picture twice |
 | Zoom | **Field of view** in the pause menu | Z, X | **Field of view** in the pause menu |
 | Show or hide the map | map button on the screen | M | map button |
 | Restart on the launch pad | RESTART | R | restart button |
@@ -138,8 +139,8 @@ For your own board, see the [Bluetooth protocol](Documentation/BLUETOOTH_PROTOCO
 
 | View | What you see |
 | --- | --- |
-| Onboard | Camera under the aircraft, held level. Tilts from 25° up to straight down |
-| FPV | From the nose, with an artificial horizon. The Survey Plane starts with this view instead of Onboard |
+| Onboard | Every flight starts with this view, as on a real drone or unmanned aeroplane. Camera under the aircraft, held level. Turns all the way round, and from 25° up to straight down |
+| FPV | "First Person View": from the nose, as if you sit in the aircraft. The picture leans with it. Artificial horizon. Turns 90° to each side |
 | Follow | From behind. The distance can be set from 3 to 20 m |
 | Ground | From beside the launch pad. Zooms in when the aircraft is far away |
 | Free | Only with the keyboard: move it with I, K, J, L, U, O; faster with left Shift |
@@ -153,7 +154,7 @@ For your own board, see the [Bluetooth protocol](Documentation/BLUETOOTH_PROTOCO
 | Compass | Direction of the aircraft |
 | Map | Aircraft, launch pad and its distance, and a grid with latitude and longitude. Four sizes; land picture or one plain colour. It grows by itself with the height until you choose a size |
 | Sticks | Position of both sticks |
-| Camera scale | Tilt of the Onboard camera in degrees |
+| Camera scale | Where the camera looks, in degrees: up or down, and `L` or `R` when it is turned to a side |
 | RC sign | Signal bars, and ARMED, DISARMED or NO SIGNAL |
 | Help line | How to take off |
 | Exercise | Hidden. `SHOW_TRAINING=ON` shows it with time and progress |
@@ -214,11 +215,6 @@ They are in the menu **UAV Simulator**. The most useful ones:
 | World > Thin Out Trees In Selected Blocks | Fewer trees, for more speed |
 
 [HOW_TO_EDIT.md](HOW_TO_EDIT.md) explains the tools for changing things.
-
-### Not there yet
-
-- The camera does not turn left and right by itself. Turn the aircraft instead.
-- Touch cannot tilt the camera.
 
 ## Build the Android app
 

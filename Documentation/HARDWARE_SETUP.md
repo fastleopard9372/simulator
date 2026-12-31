@@ -138,7 +138,7 @@ If several devices are connected, name yours in the settings file:
 | Throttle | Drone and VTOL in hover: the middle keeps the height. Aeroplane: engine power |
 | ARM | On: the motors may run. Off in the air: a drone that keeps its height does not fall |
 | MODE | Middle = mode 1, side 2 = mode 2, side 3 = mode 3 |
-| CAMERA | Short press: next camera. Hold it and move the right stick up and down: tilt the camera |
+| CAMERA | Short press: next camera. Hold it and move the right stick: turn the camera up, down, left and right. When the camera is turned to a side, a short press first brings it back to the front |
 | RESTART | Back to the launch pad |
 
 **Before take-off** the simulator checks the switches, as a real aircraft does: ARM must be off and the throttle at rest. Rest means the middle or lower for drones, fully down for aeroplanes. The message **CHECK THE SWITCHES** says what to change.

@@ -256,13 +256,15 @@ public static class AircraftModelSetup
     private static void AddCameraPoints(Transform craft, GameObject visual)
     {
         Vector3 nose = new Vector3(0f, 0.22f, 0f), belly = new Vector3(0f, -0.2f, 0f);
+        float propeller = 0f;
         foreach (Renderer part in visual.GetComponentsInChildren<Renderer>()) {
             if (part.name == "Body") nose.z = Mathf.Max(nose.z, part.bounds.max.z + 0.1f);
-            if (part.name == "Propeller Nose") nose.z = Mathf.Max(nose.z, part.bounds.max.z + 0.3f);      // clear of the spinner
+            if (part.name == "Propeller Nose") { nose.z = Mathf.Max(nose.z, part.bounds.max.z + 0.3f); propeller = part.bounds.min.z; }      // clear of the spinner
             if (part.name == "Camera") belly = new Vector3(0f, part.bounds.min.y - 0.03f, part.bounds.center.z);
         }
+        if (propeller > 0f) belly = new Vector3(0f, -0.26f, propeller - 0.09f);      // between the nose wheel and the propeller, so no wheel is in the picture
         AddPoint(craft, "FPV view", nose, 0f);
-        AddPoint(craft, "Belly view", belly, 35f);
+        AddPoint(craft, "Belly view", belly, 5f);
     }
 
     private static void AddPoint(Transform craft, string name, Vector3 position, float down)

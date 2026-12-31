@@ -169,8 +169,7 @@ namespace UAVSimulator.UI
             startView = SimulatorConfig.Text("CAMERA");
             CameraView wanted = SimulatorConfig.Choice("CAMERA", UsualView);
             if (wanted == CameraView.Free && !Controls.UsesKeyboard) wanted = CameraView.Onboard;
-            // The nose wheel stands in front of the lower camera, so a runway aeroplane starts with the camera in its nose.
-            CameraRig.Show(wanted == CameraView.Onboard && Aircraft.NeedsRunway ? CameraView.Fpv : wanted);
+            CameraRig.Show(wanted);
         }
 
         // TRAINING in the settings file.
@@ -251,7 +250,7 @@ namespace UAVSimulator.UI
             Controls.Restart();
             BeginTraining();
             CameraRig.groundDistance = 0f;
-            CameraRig.Snap();
+            CameraRig.Restart();
             batteryWarning = 0.25f;
             if (effects != null) effects.Clear();
             if (Paused) TogglePause(); else sound.PlayUi();
