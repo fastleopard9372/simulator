@@ -260,9 +260,9 @@ namespace UAVSimulator.UI
                 cards[i].gameObject.SetActive(offered[i]);
                 if (offered[i]) { count++; if (i < aircraftIndex) before++; }
             }
-            // A row that is wider than its panel can be dragged. The next card then looks in at the edge.
+            // The cards share the whole width of the panel. A row that is wider than its panel can be dragged. The next card then looks in at the edge.
             float gap = aircraftCards.GetComponent<HorizontalLayoutGroup>().spacing;
-            float wide = count > sideBySide ? narrowCard : (rowWidth + gap) / sideBySide - gap;
+            float wide = count > sideBySide ? narrowCard : (rowWidth + gap) / count - gap;
             aircraftCards.sizeDelta = new Vector2(count * (wide + gap) - gap, aircraftCards.sizeDelta.y);
             LayoutRebuilder.ForceRebuildLayoutImmediate(aircraftCards);
             ScrollRect window = aircraftCards.GetComponentInParent<ScrollRect>();

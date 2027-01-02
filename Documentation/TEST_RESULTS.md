@@ -355,6 +355,7 @@ Building the world again after a change takes 0.10 to 0.13 seconds on this PC.
 | Wind 0 | Passed | No push of the air on the drone and the plane, the drone moves 0.01 m in 6 seconds. It stays 0 after another time of day. |
 | `CAMERA_VIEWS`, `CAMERA` | Passed | Lists of five, two and one view, changed during a flight; a view that is no longer allowed is left at once. |
 | `AIRCRAFT` | Passed | One, two and all aircraft; a wrong name is reported in the menu. |
+| Width of the aircraft cards | Passed | One, two and three cards fill the panel; pictures inspected. Four menu tests, 0 errors, in an isolated copy. |
 | `TREES`, `BUILDINGS` | Passed | Pictures inspected. Near models, pictures of trees and collision boxes leave out the same trees. |
 | Fresh copy of this project | Passed | Import, **Validate Project** and twenty-four tests, 0 errors. The test of the settings file did not start the first time, when four copies of Unity started together, and passed when it was started again. |
 | Unity 5.6.7f1, APK, phone, real remote control | Not tested | Not available on this PC. |
