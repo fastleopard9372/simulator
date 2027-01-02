@@ -5,7 +5,8 @@ namespace UAVSimulator.WorldSystem
     // Trees for the distance: two upright pictures that cross each other and one picture from above.
     public static class TreeShapes
     {
-        public static void AddCard(MeshParts to, WorldTree kind, Vector3 foot, float turn, float size, Color tint)
+        // chance: see Chance below.
+        public static void AddCard(MeshParts to, WorldTree kind, Vector3 foot, float turn, float size, Color tint, float chance = 0f)
         {
             float half = kind.width * size * 0.5f, high = kind.height * size;
             Color low = Shade(tint, 0.70f, 0f), top = Shade(tint, 1.02f, 0.5f), middle = Shade(tint, 0.95f, 0.35f);
@@ -27,6 +28,7 @@ namespace UAVSimulator.WorldSystem
             Add(to, foot, lift + east + north, (east + north) / half + Vector3.up * 2f, middle, new Vector2(kind.top.xMax, kind.top.yMax));
             Add(to, foot, lift + east - north, (east - north) / half + Vector3.up * 2f, middle, new Vector2(kind.top.xMax, kind.top.yMin));
             to.Quad(0, above, above + 1, above + 2, above + 3);
+            for (int i = above - 8; i < to.Count; i++) { Vector4 t = to.tree[i]; t.w = Mark(true, chance); to.tree[i] = t; }
         }
 
         // Very simple crown for a group of trees far away: six corners at the bottom and a short ridge, eight triangles.
@@ -67,6 +69,12 @@ namespace UAVSimulator.WorldSystem
             solid.turn = turn;
             return solid;
         }
+
+        // A number from 0 to 1 for each tree of a city block. With TREES=60 only the trees below 0.6 are shown.
+        public static float Chance(Vector3 foot) { return Mathf.Repeat(Mathf.Sin(foot.x * 39.3461f + foot.z * 11.1353f) * 24634.6345f, 1f) * 0.999f; }
+        // The last number of MeshParts.tree: 0 to 0.5 is a real tree, 1 to 1.5 a picture of a tree. What is added is half of the chance.
+        public static float Mark(bool picture, float chance) { return (picture ? 1f : 0f) + chance * 0.5f; }
+        public static bool Shown(float mark, float share) { return (mark >= 1f ? mark - 1f : mark) * 2f < share; }
 
         // Small differences between trees of the same kind.
         public static Color Tint(Vector3 place)

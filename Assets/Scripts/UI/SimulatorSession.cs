@@ -159,17 +159,17 @@ namespace UAVSimulator.UI
             CameraRig.groundPosition = Aircraft.transform.TransformPoint(new Vector3(9f, 1.6f, -9f));
             CameraRig.groundDistance = 0f;
             ApplyCameraSettings();
+            CameraRig.Allow(SimulatorConfig.Listed("CAMERA_VIEWS", PrototypeCameraRig.ViewNames));
             ShowStartView();
             if (World != null) { World.viewer = view.transform; World.aircraft = Aircraft.transform; }
         }
 
-        // CAMERA in the settings file.
+        // CAMERA in the settings file. When CAMERA_VIEWS leaves this view out, the next one in the list is used.
         private void ShowStartView()
         {
             startView = SimulatorConfig.Text("CAMERA");
             CameraView wanted = SimulatorConfig.Choice("CAMERA", UsualView);
-            if (wanted == CameraView.Free && !Controls.UsesKeyboard) wanted = CameraView.Onboard;
-            CameraRig.Show(wanted);
+            CameraRig.Show(CameraRig.Has(wanted) ? wanted : CameraRig.After(wanted));
         }
 
         // TRAINING in the settings file.
@@ -183,6 +183,7 @@ namespace UAVSimulator.UI
         public static void CheckSettings()
         {
             SimulatorConfig.Choice("CAMERA", UsualView);
+            SimulatorConfig.Listed("CAMERA_VIEWS", PrototypeCameraRig.ViewNames);
             SimulatorConfig.Choice("TRAINING", UsualExercise);
         }
 
@@ -217,7 +218,9 @@ namespace UAVSimulator.UI
             if (Weather != null && StartConditions.ReadSettings()) StartConditions.ApplyTo(Weather, false);
             Controllers.SetTouchLayout(SimulatorSettings.StickLayout);
             ApplyCameraSettings();
-            if (startView != SimulatorConfig.Text("CAMERA")) ShowStartView();
+            CameraRig.Allow(SimulatorConfig.Listed("CAMERA_VIEWS", PrototypeCameraRig.ViewNames));
+            if (startView != SimulatorConfig.Text("CAMERA") || !CameraRig.Has(CameraRig.View)) ShowStartView();
+            if (World != null) World.Refresh();
             if (startTraining != SimulatorConfig.Text("TRAINING")) BeginTraining();
             hud.ShowInterface();
         }

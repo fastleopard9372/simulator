@@ -56,7 +56,7 @@ The stick positions are in `Input/SimulatorChannels.cs`:
 | --- | --- |
 | Everything in `Aircraft/FlightProfile.cs` | The files in `Assets/Resources/Profiles` |
 | `fieldOfView`, `followDistance`, `shake` in `PrototypeCameraRig.cs` | The settings menu of the simulator. To fix them in code, see [Fixed lens](#fixed-lens-and-distance) |
-| First camera view | `CAMERA=` in `Assets/StreamingAssets/simulator.env` |
+| First camera view, and the views of the camera button | `CAMERA=` and `CAMERA_VIEWS=` in `Assets/StreamingAssets/simulator.env` |
 | Place of the cameras | **FPV view** and **Belly view** in the aircraft prefab |
 
 ## Camera

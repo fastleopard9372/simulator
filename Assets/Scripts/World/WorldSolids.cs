@@ -23,6 +23,7 @@ namespace UAVSimulator.WorldSystem
         private readonly Stack<BoxCollider> freeBoxes = new Stack<BoxCollider>();
         private readonly List<WoodTree> trees = new List<WoodTree>();
         private readonly Dictionary<int, List<int>> places = new Dictionary<int, List<int>>();      // blocks in every square of 80 m
+        private readonly Dictionary<WorldBlock, WorldSolid[]> boxesOf = new Dictionary<WorldBlock, WorldSolid[]>();      // without the trees that are not shown
         private Vector3 last = new Vector3(0f, -9999f, 0f);
         private int mark;
 
@@ -90,9 +91,24 @@ namespace UAVSimulator.WorldSystem
             grounds[item] = surface;
         }
 
+        private WorldSolid[] SolidsOf(WorldBlock block)
+        {
+            if (map.trees >= 1f || block.cards == null) return block.solids;
+            WorldSolid[] left;
+            if (boxesOf.TryGetValue(block, out left)) return left;
+            Vector3[] points = block.cards.vertices; List<Vector4> tree = new List<Vector4>(); block.cards.GetUVs(1, tree);
+            List<WorldSolid> list = new List<WorldSolid>(block.solids);
+            for (int i = 0; i < points.Length; i++) {
+                if (TreeShapes.Shown(tree[i].w, map.trees)) continue;
+                float x = points[i].x - tree[i].y, z = points[i].z - tree[i].z, low = points[i].y - tree[i].x;      // foot of the tree
+                list.RemoveAll(delegate(WorldSolid s) { return Mathf.Abs(s.centre.x - x) < 0.02f && Mathf.Abs(s.centre.z - z) < 0.02f && s.centre.y > low + 0.2f; });
+            }
+            return boxesOf[block] = list.ToArray();
+        }
+
         private void AddBoxes(WorldItem item, int number, Vector3 aircraft)
         {
-            WorldSolid[] solids = item.block.solids;
+            WorldSolid[] solids = SolidsOf(item.block);
             Quaternion turn = item.Rotation;
             Vector3 there = Quaternion.Inverse(turn) * (aircraft - item.place);
             for (int i = 0; i < solids.Length; i++) {

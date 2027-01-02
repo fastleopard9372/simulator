@@ -179,10 +179,11 @@ public static class WorldBaker
             Part part = item;
             Color tint = TreeShapes.Tint(part.Foot);
             part.tint = new Color(part.tint.r * tint.r, part.tint.g * tint.g, part.tint.b * tint.b);
-            AddTree(part, trees, 0f);
+            float chance = part.Name == "Hedge" ? 0f : TreeShapes.Chance(part.Foot);       // a hedge with holes looks wrong
+            AddTree(part, trees, TreeShapes.Mark(false, chance));
             WorldTree kind = world.Tree(part.Name);
-            if (kind == null) { if (part.Name == "Hedge") part.mesh = SimpleHedge(part.mesh); AddTree(part, cards, 1f); }
-            else TreeShapes.AddCard(cards, kind, part.Foot, part.Turn, part.Scale.y, part.tint);
+            if (kind == null) { if (part.Name == "Hedge") part.mesh = SimpleHedge(part.mesh); AddTree(part, cards, TreeShapes.Mark(true, chance)); }
+            else TreeShapes.AddCard(cards, kind, part.Foot, part.Turn, part.Scale.y, part.tint, chance);
         }
         block.trees = Store(block, block.trees, "trees", trees, false);
         block.cards = Store(block, block.cards, "cards", cards, true);
@@ -227,13 +228,13 @@ public static class WorldBaker
         EditorUtility.SetDirty(world);
     }
 
-    private static void AddTree(Part part, MeshParts to, float distant)
+    private static void AddTree(Part part, MeshParts to, float mark)
     {
         int first = to.Count;
         for (int i = 0; i < part.mesh.subMeshCount; i++) Copy(part, i, to, 0);
         for (int i = first; i < to.Count; i++) {
             Vector3 way = to.points[i] - part.Foot;
-            to.tree.Add(new Vector4(way.y, way.x, way.z, distant));
+            to.tree.Add(new Vector4(way.y, way.x, way.z, mark));
         }
     }
 

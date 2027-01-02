@@ -66,12 +66,13 @@ half UavLitRoom(half lamp, float3 world) {
 }
 // Trees: real models near the camera, pictures farther away, and nothing beyond the range.
 float _UavTreeNear, _UavTreeRange;
-// high: height above the foot, way to the trunk (x, z), 1 = picture. Returns 0 for a tree that is not shown.
+float _UavTreesLess;        // share of the trees that TREES in the settings file takes away
+// high: height above the foot, way to the trunk (x, z), mark (0 to 0.5 real tree, 1 to 1.5 picture, see TreeShapes.Mark). Returns 0 for a tree that is not shown.
 float UavTree(inout float3 world, float4 high, float own, out float way) {
     float3 foot = world - mul((float3x3)unity_ObjectToWorld, float3(high.y, high.x, high.z));
     way = distance(foot, _WorldSpaceCameraPos);
     float range = _UavTreeRange > 0 ? _UavTreeRange : 100000, near = own > 0 ? own : _UavTreeNear > 0 ? _UavTreeNear : 90000;
     world.y = lerp(world.y, foot.y, saturate((way / range - 0.80) * 5));
-    return high.w > 0.5 ? step(near, way) * step(way, range) : step(way, near);
+    return high.w > 0.5 ? step(near, way) * step(way, range) : step(way, near) * (high.w * 2 < 1 - _UavTreesLess ? 1 : 0);
 }
 #endif

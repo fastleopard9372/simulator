@@ -109,5 +109,32 @@ namespace UAVSimulator.Core
             Problem = FileName + ": " + key + "=" + value + " is not possible. " + usual.ToString().ToUpperInvariant() + " is used.";
             return usual;
         }
+
+        // A list with commas, for example CAMERA_VIEWS=ONBOARD, GROUND. Returns for each name whether it is in the list.
+        // The beginning of a name is enough. An empty list, ALL, or a list without any known name means all of them.
+        public static bool[] Listed(string key, string[] names)
+        {
+            bool[] wanted = new bool[names.Length];
+            bool any = false, all = false;
+            foreach (string part in Text(key).Split(',', ';')) {
+                string word = Letters(part);
+                if (word.Length == 0) continue;
+                if (word == "ALL") { all = true; continue; }
+                bool known = false;
+                for (int i = 0; i < names.Length; i++)
+                    if (Letters(names[i]).StartsWith(word, StringComparison.Ordinal)) { wanted[i] = known = any = true; }
+                if (!known) Problem = FileName + ": " + key + " has no " + part.Trim() + ".";
+            }
+            if (all || !any) for (int i = 0; i < wanted.Length; i++) wanted[i] = true;
+            return wanted;
+        }
+
+        // "Camera Drone", CAMERA_DRONE and cameradrone are the same.
+        private static string Letters(string text)
+        {
+            System.Text.StringBuilder letters = new System.Text.StringBuilder();
+            foreach (char c in text) if (char.IsLetterOrDigit(c)) letters.Append(char.ToUpperInvariant(c));
+            return letters.ToString();
+        }
     }
 }

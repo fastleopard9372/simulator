@@ -61,7 +61,7 @@ namespace UAVSimulator.WorldSystem
         public void TreesOn(int i, int j, List<WoodTree> list)
         {
             if (i < 0 || j < 0 || i >= WorldData.Fields || j >= WorldData.Fields || map.Covered(i, j)) return;
-            float wanted = map.Zone(i, j).trees;
+            float wanted = map.Zone(i, j).trees * map.trees;
             if (wanted <= 0f) return;
             random[0] = i * 73856093 ^ j * 19349663;
             Next(); Next();

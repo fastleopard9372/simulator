@@ -177,6 +177,8 @@ For its own shape and paint, also do this:
 
 `Assets/StreamingAssets/simulator.env` opens in every text editor. Every setting is explained in the file, and [README.md](README.md#settings-file) has a list. While the program runs, a saved change works at once.
 
+In a list with commas the beginning of a name is enough, so `AIRCRAFT=VTOL` works too. The names of the aircraft are the titles in the list **Aircraft** of **Menu logic** in `SimulatorHub.unity`; a new aircraft can be used at once. A wrong name is shown in the main menu.
+
 `CONTROLLER=RC` is the finished product. `KEYBOARD` and `TOUCH` are only for testing. The screens hide everything that belongs to another controller. Which parts these are is written in three scripts: `UI/SimulatorHub.cs` (function `ShowController`), `UI/FlightHud.cs` (`ShowInterface`) and `UI/PauseMenu.cs` (`Refresh`).
 
 ## The world
@@ -217,7 +219,9 @@ City and airport are two places in one large world of 20 x 20 km. The program bu
 
 ### Fewer or more buildings and trees
 
-Buildings and trees cost the most speed. The numbers can be changed in three places:
+**The easy way:** write `TREES=50` or `BUILDINGS=50` in `simulator.env`. 100 is everything, 50 is half, 0 is none. A running program builds the world again at once. Parks take the place of the missing buildings; the two launch places keep theirs. From high above, a faint picture of missing trees can stay on the ground, because it is part of the ground picture.
+
+The full number (100) can be changed in three places:
 
 - **Forests and fields:** in **Zones** of `Assets/World/World.asset`, *Trees* is the number of trees on a field of 80 x 80 m. The forest has 18. No baking is needed.
 - **Buildings:** paint more park, field or forest in the city map, or write `Park1` and `Park2` more often in the *Blocks* of a zone.
@@ -368,6 +372,7 @@ All paths start at `Assets/Scripts`.
 | `Environment/EnvironmentWeather.cs`, `Environment/StartConditions.cs` | Weather, time of day and wind, and their first values |
 | `Environment/WeatherEffects.cs` | Falling rain and snow, drops on the camera |
 | `World/WorldStreamer.cs` | Shows the world around the aircraft; distances for each graphics level |
+| `World/WorldMap.cs` | Which block stands where. `BUILDINGS` turns blocks into parks here |
 | `World/WorldCity.cs`, `WorldLand.cs`, `WorldWoods.cs`, `WorldRoads.cs` | City, land, trees and country roads |
 | `World/WorldSolids.cs` | What the aircraft can hit |
 | `Audio/SimulatorAudio.cs` | Plays the sound files, with pitch and volume following the motors |

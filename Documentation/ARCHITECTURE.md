@@ -45,6 +45,7 @@ City and airport are two scenes, but they show two places of one world. A scene 
 | `WorldPicture` | The picture under the map on the screen |
 
 - **Built once.** `WorldStreamer` keeps the finished world in the memory when a scene is closed. The menu and every flight take the same world and only move it to their own place, so a flight starts faster. In the editor, outside Play, nothing is kept.
+- **Fewer trees and buildings.** `TREES` and `BUILDINGS` in the settings file are read by `WorldStreamer` and kept in `WorldMap`. Every tree of a block has a fixed number from 0 to 1 in its points (`TreeShapes.Mark`, written by `WorldBaker`), so models, pictures, shadows and collision boxes leave out the same trees. Blocks are turned into parks in the same way. After a change `Refresh` builds the world again.
 - **Nothing ends suddenly.** Models change to simpler ones with distance, and the simple form of the whole world stays visible up to 16 km. Haze belongs to the weather and does not hide the edge of the loaded part.
 - **Work is spread over frames.** During a flight only a few parts are made in each frame. At the start and after a restart, `Prepare` makes everything near the aircraft at once.
 - **Baking.** City blocks are prefabs that can be edited by hand. `WorldBaker` turns each one into a few meshes, collision boxes and a small picture from above in `Assets/World/Baked`. The app contains only the baked files, so a block with dozens of objects costs only a few draw calls.

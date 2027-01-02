@@ -36,6 +36,8 @@ namespace UAVSimulator.CameraSystem
 
         public CameraView View { get; private set; }
         public string ModeName { get { return Names[(int)View]; } }
+        // Which views the pilot can choose, in the order of CameraView. CAMERA_VIEWS in the settings file.
+        private bool[] allowed = { true, true, true, true, true };
         // The picture of a real camera, for the views Onboard and FPV.
         public CameraPicture Picture { get; private set; }
         public float ZoomFactor { get { return UsualAngle / fieldOfView; } }
@@ -89,7 +91,30 @@ namespace UAVSimulator.CameraSystem
         }
 
         public void Show(CameraView view) { View = view; Picture.Choose(view, realPicture); Snap(); }
-        public void NextMode() { Show((CameraView)(((int)View + 1) % (Keyboard ? Names.Length : Names.Length - 1))); }
+
+        // ---- which views there are ----
+
+        public static string[] ViewNames { get { return Names; } }
+        public void Allow(bool[] views) { allowed = views; }
+        public bool Has(CameraView view) { return allowed[(int)view] && (view != CameraView.Free || Keyboard); }
+        public int ViewCount { get { int count = 0; for (int i = 0; i < Names.Length; i++) if (Has((CameraView)i)) count++; return count; } }
+
+        // The next view that the pilot can choose, after this one. The same one again when there is no other.
+        public CameraView After(CameraView view)
+        {
+            for (int i = 1; i <= Names.Length; i++) {
+                CameraView next = (CameraView)(((int)view + i) % Names.Length);
+                if (Has(next)) return next;
+            }
+            return CameraView.Onboard;
+        }
+
+        public void NextMode()
+        {
+            CameraView next = After(View);
+            if (next != View) Show(next);
+        }
+
         public void Zoom(float amount) { fieldOfView = Mathf.Clamp(fieldOfView + amount, 35f, 95f); }
 
         // The camera of this view looks again in its usual direction.

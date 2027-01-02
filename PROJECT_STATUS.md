@@ -236,3 +236,14 @@ See the newest task at the end of this file.
 - **Tested** in isolated copies with Unity 5.6.5f1, at the end in a fresh copy of this project; details are in `Documentation/TEST_RESULTS.md`.
 - **Not tested:** Unity 5.6.7f1, an APK, the phone (memory, loading and frame rate), a real remote control.
 - **Earlier version:** git commit `0db4959` holds every changed file as it was before this task.
+
+## Latest task: no wind at the start; cameras, aircraft, trees and buildings in the settings file (2027-01-02)
+
+- **Wind:** `WIND=0` is the first value. Wind 0 now also has no gusts, and another time of day no longer brings the usual wind back. Choosing another weather in a menu still brings the wind of that weather.
+- **`CAMERA_VIEWS`:** the views that the camera button goes through. `CAMERA` is the first one. With only one view the camera button is hidden.
+- **`AIRCRAFT`:** the aircraft that the menu shows.
+- **`TREES`, `BUILDINGS`:** 0 to 100 percent. Parks take the place of missing buildings. A running program builds the world again after a change. Hedges stay whole and go away only at 0.
+- **Baked again:** the blocks in `Assets/World/Baked`, because every tree now has a fixed number that decides when it is left out.
+- **Tested** in isolated copies with Unity 5.6.5f1, at the end in a fresh copy of this project; details are in `Documentation/TEST_RESULTS.md`.
+- **Not tested:** Unity 5.6.7f1, an APK, the phone, a real remote control.
+- **Earlier version:** git commit `fa19c9d` holds every changed file as it was before this task; the wind change is already in `d601541`.

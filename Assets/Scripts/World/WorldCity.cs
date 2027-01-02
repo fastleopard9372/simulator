@@ -16,6 +16,7 @@ namespace UAVSimulator.WorldSystem
         {
             public Material[] sheets;
             public Mesh far, crowns;
+            public bool ownCrowns;              // made by this program, because some trees are left out
             public Vector3[] cardPoints, cardNormals;
             public Color32[] cardColours;
             public Vector2[] cardPicture;
@@ -63,6 +64,7 @@ namespace UAVSimulator.WorldSystem
         }
 
         private readonly WorldData data;
+        private readonly float share;           // of the trees, 0 to 1
         private readonly Transform parent;
         private readonly Dictionary<WorldBlock, Kind> kinds = new Dictionary<WorldBlock, Kind>();
         private readonly List<Group> groups = new List<Group>();
@@ -79,7 +81,7 @@ namespace UAVSimulator.WorldSystem
 
         public WorldCity(WorldMap map, Transform root)
         {
-            data = map.data; parent = root;
+            data = map.data; parent = root; share = map.trees;
             cardsOnly = new Material[] { data.foliage };
             cardsAndShadow = new Material[] { data.foliage, data.leafShadow };
             buildingShadow = new Material[] { data.shadow };
@@ -128,14 +130,72 @@ namespace UAVSimulator.WorldSystem
                 kind.far = block.far; kind.triangles = block.far.GetTriangles(0);
                 kind.lowTriangles = block.far.subMeshCount > 1 ? block.far.GetTriangles(1) : new int[0];
             }
+            if (share <= 0f) { kinds[block] = kind; return kind; }
             kind.crowns = block.crowns;
             if (block.cards != null) {
                 kind.cardPoints = block.cards.vertices; kind.cardNormals = block.cards.normals; kind.cardColours = block.cards.colors32;
                 kind.cardPicture = block.cards.uv; kind.cardTriangles = block.cards.triangles;
                 List<Vector4> tree = new List<Vector4>(); block.cards.GetUVs(1, tree); kind.cardTree = tree.ToArray();
+                if (share < 1f) LeaveOut(kind);
             }
             kinds[block] = kind;
             return kind;
+        }
+
+        // Takes trees away: their pictures, and the simple crowns that have no tree any more.
+        private void LeaveOut(Kind kind)
+        {
+            List<int> triangles = new List<int>();
+            for (int i = 0; i < kind.cardTriangles.Length; i += 3)
+                if (TreeShapes.Shown(kind.cardTree[kind.cardTriangles[i]].w, share)) for (int k = 0; k < 3; k++) triangles.Add(kind.cardTriangles[i + k]);
+            // Only the points that are still used.
+            int[] place = new int[kind.cardPoints.Length]; int count = 0;
+            for (int i = 0; i < place.Length; i++) place[i] = TreeShapes.Shown(kind.cardTree[i].w, share) ? count++ : -1;
+            kind.cardTriangles = triangles.ConvertAll<int>(delegate(int i) { return place[i]; }).ToArray();
+            kind.cardPoints = Left(kind.cardPoints, place, count); kind.cardNormals = Left(kind.cardNormals, place, count); kind.cardColours = Left(kind.cardColours, place, count);
+            kind.cardPicture = Left(kind.cardPicture, place, count); kind.cardTree = Left(kind.cardTree, place, count);
+            if (kind.crowns == null) return;
+
+            // A crown has eight points: six around the lower edge and two at the top.
+            const int size = 8;
+            Vector3[] points = kind.crowns.vertices; int[] old = kind.crowns.triangles;
+            bool[] stays = new bool[points.Length / size];
+            for (int c = 0; c < stays.Length; c++) {
+                Vector3 along = (points[c * size] - points[c * size + 3]) * 0.5f, across = (points[c * size + 2] + points[c * size + 1] - points[c * size + 4] - points[c * size + 5]) * 0.5f / 1.732f;
+                Vector3 middle = (points[c * size] + points[c * size + 3]) * 0.5f;
+                for (int i = 0; i < count && !stays[c]; i++) {
+                    Vector4 t = kind.cardTree[i]; Vector3 way = kind.cardPoints[i] - new Vector3(t.y, 0f, t.z) - middle;
+                    stays[c] = Mathf.Abs(Vector3.Dot(way, along)) <= along.sqrMagnitude && Mathf.Abs(Vector3.Dot(way, across)) <= across.sqrMagnitude;
+                }
+            }
+            place = new int[points.Length]; count = 0;
+            for (int i = 0; i < place.Length; i++) place[i] = stays[i / size] ? count++ : -1;
+            Mesh all = kind.crowns;
+            kind.crowns = null;
+            if (count == 0) return;
+            triangles.Clear();
+            for (int i = 0; i < old.Length; i++) if (place[old[i]] >= 0) triangles.Add(place[old[i]]);
+            kind.crowns = new Mesh();
+            kind.crowns.name = all.name;
+            kind.crowns.vertices = Left(points, place, count); kind.crowns.normals = Left(all.normals, place, count);
+            kind.crowns.colors32 = Left(all.colors32, place, count); kind.crowns.uv = Left(all.uv, place, count);
+            kind.crowns.triangles = triangles.ToArray();
+            kind.ownCrowns = true;
+        }
+
+        private static T[] Left<T>(T[] all, int[] place, int count)
+        {
+            T[] left = new T[count];
+            for (int i = 0; i < all.Length; i++) if (place[i] >= 0) left[place[i]] = all[i];
+            return left;
+        }
+
+        // Frees what does not belong to the objects in the scene.
+        public void Release()
+        {
+            foreach (Kind kind in kinds.Values) if (kind.ownCrowns) WorldStreamer.Remove(kind.crowns);
+            foreach (FarPart far in farParts) { WorldStreamer.Remove(far.mesh); WorldStreamer.Remove(far.crowns); }
+            foreach (Group group in groups) WorldStreamer.Remove(group.cards);
         }
 
         private static Vector3 Turned(Vector3 way, int turn)
@@ -273,7 +333,7 @@ namespace UAVSimulator.WorldSystem
                 WorldBlock block = shown.item.block; View v = shown.view;
                 v.holder.localPosition = shown.item.place; v.holder.localRotation = shown.item.Rotation;
                 Use(v.body, block.near); v.body.sharedMaterials = shown.kind.sheets;
-                Use(v.trees, block.trees); Use(v.shadow, block.shadow); Use(v.glow, block.glow);
+                Use(v.trees, share > 0f ? block.trees : null); Use(v.shadow, block.shadow); Use(v.glow, block.glow);
                 v.holder.gameObject.SetActive(true);
             } else if (way > widest) { Release(shown); return; }
             View view = shown.view;

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UAVSimulator.Core;
 using UAVSimulator.EnvironmentSystem;
 
 namespace UAVSimulator.WorldSystem
@@ -49,16 +50,34 @@ namespace UAVSimulator.WorldSystem
 
         private void Awake() { Build(); }
 
+        // TREES and BUILDINGS in the settings file, 0 to 100. The editor preview always shows everything.
+        private static float Share(string key) { return Application.isPlaying ? Mathf.Clamp01(SimulatorConfig.Number(key, 100f) * 0.01f) : 1f; }
+        private static bool IsWanted(WorldMap map) { return map.trees == Share("TREES") && map.buildings == Share("BUILDINGS"); }
+
+        // After a change of the settings file: builds the world again when it has to look different.
+        public void Refresh()
+        {
+            if (root == null || !Application.isPlaying || IsWanted(Map)) return;
+            root.gameObject.SetActive(false);
+            Forget();
+            root = null;
+            Build();
+            Vector3 camera = viewer == null ? Camera.main == null ? transform.position : Camera.main.transform.position : viewer.position;
+            Show(camera - root.position, (aircraft == null ? camera : aircraft.position) - root.position, true);
+            Resources.UnloadUnusedAssets();
+        }
+
         public void Build()
         {
             if (root != null || data == null) return;
             Shader.SetGlobalTexture("_UavDetail", data.detail);
             Shader.SetGlobalVector("_UavWorldOrigin", new Vector4(origin.x, 0f, origin.y, 0f));
-            if (Application.isPlaying && kept != null && kept.root != null && kept.data == data) { TakeKept(); return; }
+            if (Application.isPlaying && kept != null && kept.root != null && kept.data == data && IsWanted(kept.map)) { TakeKept(); return; }
+            if (Application.isPlaying && kept != null) Forget();                // made from other files or settings
             root = new GameObject("World").transform;
             if (Application.isPlaying) DontDestroyOnLoad(root.gameObject); else root.SetParent(transform, false);
             root.position = new Vector3(-origin.x, 0f, -origin.y);
-            Map = new WorldMap(data);
+            Map = new WorldMap(data, Share("TREES"), Share("BUILDINGS"));
             land = new WorldLand(Map, root);
             roads = new WorldRoads(Map, root);
             city = new WorldCity(Map, root);
@@ -67,7 +86,6 @@ namespace UAVSimulator.WorldSystem
             if (data.landmarks != null) Instantiate(data.landmarks, root, false);
             SetLevel(weather == null ? 1 : (int)weather.graphicsPreset);
             if (!Application.isPlaying) return;
-            if (kept != null) Forget();                     // made from other files
             kept = new Kept();
             kept.data = data; kept.owner = this; kept.root = root; kept.map = Map;
             kept.land = land; kept.city = city; kept.roads = roads; kept.woods = woods; kept.solids = solids;
@@ -87,12 +105,14 @@ namespace UAVSimulator.WorldSystem
         {
             if (kept.root != null) Remove(kept.root.gameObject);
             kept.woods.Release();
+            kept.city.Release();
             kept = null;
         }
 
         private void SetLevel(int wanted)
         {
             level = wanted;
+            Shader.SetGlobalFloat("_UavTreesLess", 1f - Map.trees);
             city.near = Near[level]; city.trees = Trees[level]; city.cards = Cards[level]; city.shadows = Shadows[level]; city.leafShadows = LeafShadows[level]; city.lamps = Lamps[level];
             city.lowHouses = LowHouses[level]; city.crowns = Crowns[level];
             land.near = FineLand[level]; land.middle = MiddleLand[level];

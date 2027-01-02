@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -22,15 +23,17 @@ namespace UAVSimulator.WorldSystem
         private const float StreetLift = 0.094f;                // streets lie a little higher than the land around them
         public readonly WorldData data;
         public readonly List<WorldItem> items = new List<WorldItem>();
+        // How much of the world is shown, from 0 to 1. TREES and BUILDINGS in the settings file.
+        public readonly float trees, buildings;
         private readonly byte[] zones = new byte[Fields * Fields];
         private readonly WorldItem[] blocks = new WorldItem[Fields * Fields];
         private readonly float[,] heights;
         private readonly int points;
         private readonly float step, high;
 
-        public WorldMap(WorldData world)
+        public WorldMap(WorldData world, float treeShare = 1f, float buildingShare = 1f)
         {
-            data = world;
+            data = world; trees = treeShare; buildings = buildingShare;
             points = world.land.heightmapResolution;
             step = WorldData.Size / (points - 1);
             heights = world.land.GetHeights(0, 0, points, points);          // from 0 to 1
@@ -137,8 +140,19 @@ namespace UAVSimulator.WorldSystem
                         // Two equal blocks are never side by side, when there is a choice.
                         for (int again = 1; again < zone.blocks.Length && (Same(i - 1, j, block) || Same(i, j - 1, block)); again++) block = zone.blocks[(k + again) % zone.blocks.Length];
                     }
+                    if (block != null && !zone.river && Chance(i, j, 3) >= buildings) block = Park(block, i, j);
                     if (block != null) blocks[j * Fields + i] = Add(block, Middle(i), Middle(j), turn);
                 }
+        }
+
+        // With fewer buildings a part of the city blocks becomes parks. A farm goes away and leaves its field.
+        private WorldBlock Park(WorldBlock block, int i, int j)
+        {
+            if (!HasStreet(block)) return null;
+            foreach (WorldZone zone in data.zones)
+                if (zone.name == "Park" && zone.blocks.Length > 0)
+                    return Array.IndexOf(zone.blocks, block) >= 0 ? block : zone.blocks[(int)(Chance(i, j, 4) * zone.blocks.Length)];
+            return block;
         }
 
         private bool Same(int i, int j, WorldBlock block) { WorldItem item = Block(i, j); return item != null && item.block == block; }

@@ -29,6 +29,7 @@ namespace UAVSimulator.UI
         private GeoReference geo;
         private WorldStreamer world;
         private WorldPicture near, whole;
+        private WorldMap painted;                           // the world as it was when the pictures were painted
         private Vector3 pad;
         private float nextText;
         private int size;
@@ -102,6 +103,7 @@ namespace UAVSimulator.UI
         // Paints a new picture only when the aircraft comes near the edge of the old one.
         private void ShowPicture(Vector3 position, float across)
         {
+            if (painted != world.Map) { Release(); painted = world.Map; }
             WorldPicture shown;
             if (across >= WholeWorld) {
                 if (whole == null) whole = new WorldPicture(world, SimulatorSettings.Graphics == 0 ? 1024 : 2048);

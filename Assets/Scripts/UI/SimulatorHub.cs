@@ -89,6 +89,9 @@ namespace UAVSimulator.UI
         public Image loadingBar;
 
         private AircraftCard[] cards;
+        private bool[] offered;                     // for each aircraft: AIRCRAFT in the settings file shows it
+        private float rowWidth;                     // of the cards as they are in the scene
+        private int sideBySide;                     // so many cards fit into the panel
         private int aircraftIndex, locationIndex;
         private float nextState;
         private const string CoordinateHelp = "South and west are negative.";
@@ -128,6 +131,9 @@ namespace UAVSimulator.UI
         private void ReadSettingsFile(bool atOnce)
         {
             SimulatorSession.CheckSettings();
+            ReadAircraft();
+            if (cards != null) { ShowCards(); ShowAircraft(); }
+            if (world != null) world.Refresh();
             if (ControllerSwitch.Wanted == ControllerType.Rc) RcLink.Open(); else RcLink.Close();
             if (weather == null) return;
             if (StartConditions.ReadSettings() || atOnce) StartConditions.ApplyTo(weather, atOnce);
@@ -219,27 +225,51 @@ namespace UAVSimulator.UI
 
         // ---- display ----
 
+        // AIRCRAFT in the settings file decides which aircraft can be chosen.
+        private void ReadAircraft()
+        {
+            string[] titles = new string[aircraft.Length];
+            for (int i = 0; i < titles.Length; i++) titles[i] = aircraft[i].title;
+            offered = SimulatorConfig.Listed("AIRCRAFT", titles);
+        }
+
         private void FillCards()
         {
             int ready = aircraftCards.childCount;
+            rowWidth = aircraftCards.sizeDelta.x;
+            sideBySide = Mathf.Min(ready, aircraft.Length);
             for (int i = ready; i < aircraft.Length; i++) Instantiate(aircraftCards.GetChild(0).gameObject, aircraftCards, false);
             for (int i = aircraft.Length; i < ready; i++) aircraftCards.GetChild(i).gameObject.SetActive(false);
-            // A row that is wider than its panel can be dragged. The next card then looks in at the edge.
-            float gap = aircraftCards.GetComponent<HorizontalLayoutGroup>().spacing;
-            if (aircraft.Length > ready) aircraftCards.sizeDelta = new Vector2(aircraft.Length * (narrowCard + gap) - gap, aircraftCards.sizeDelta.y);
-            LayoutRebuilder.ForceRebuildLayoutImmediate(aircraftCards);
-            ScrollRect window = aircraftCards.GetComponentInParent<ScrollRect>();
-            window.horizontalNormalizedPosition = aircraftIndex / Mathf.Max(1f, aircraft.Length - 1f);
-            window.enabled = aircraft.Length > ready;
             // A finger always moves a little when it taps. Only 2 millimetres or more count as dragging.
             EventSystem.current.pixelDragThreshold = Mathf.Max(5, Mathf.RoundToInt(Screen.dpi * 0.08f));
             cards = new AircraftCard[aircraft.Length];
             for (int i = 0; i < cards.Length; i++) {
                 int index = i;
                 cards[i] = aircraftCards.GetChild(i).GetComponent<AircraftCard>();
-                cards[i].Show(aircraft[i].title, Resources.Load<Texture>("Aircraft/Pictures/" + aircraft[i].prefabName));
                 cards[i].button.onClick.AddListener(delegate { SelectAircraft(index); });
             }
+            ShowCards();
+        }
+
+        // Only the offered aircraft. When the chosen one is not among them, the first one is taken.
+        private void ShowCards()
+        {
+            if (!offered[aircraftIndex]) aircraftIndex = Array.IndexOf(offered, true);
+            int count = 0, before = 0;
+            for (int i = 0; i < cards.Length; i++) {
+                cards[i].gameObject.SetActive(offered[i]);
+                if (offered[i]) { count++; if (i < aircraftIndex) before++; }
+            }
+            // A row that is wider than its panel can be dragged. The next card then looks in at the edge.
+            float gap = aircraftCards.GetComponent<HorizontalLayoutGroup>().spacing;
+            float wide = count > sideBySide ? narrowCard : (rowWidth + gap) / sideBySide - gap;
+            aircraftCards.sizeDelta = new Vector2(count * (wide + gap) - gap, aircraftCards.sizeDelta.y);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(aircraftCards);
+            ScrollRect window = aircraftCards.GetComponentInParent<ScrollRect>();
+            window.horizontalNormalizedPosition = before / Mathf.Max(1f, count - 1f);
+            window.enabled = count > sideBySide;
+            for (int i = 0; i < cards.Length; i++)
+                if (offered[i]) cards[i].Show(aircraft[i].title, Resources.Load<Texture>("Aircraft/Pictures/" + aircraft[i].prefabName));
         }
 
         private void ShowAircraft()

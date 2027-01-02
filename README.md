@@ -77,7 +77,10 @@ Press the map to change between the picture of the land and one plain colour. Pr
 | Other settings | Values |
 | --- | --- |
 | `RC_DEVICE`, `RC_PORT`, `RC_BAUD` | Name of the Bluetooth module on a phone; COM port and its speed on a computer. Empty name or port: the program searches by itself |
-| `CAMERA` | View at the start: `ONBOARD`, `FPV`, `FOLLOW`, `GROUND` |
+| `AIRCRAFT` | Aircraft in the menu, with commas: `CAMERA DRONE`, `SURVEY PLANE`, `VTOL PLANE`, or `ALL` |
+| `TREES`, `BUILDINGS` | How many there are, in percent: `100` = all, `50` = half, `0` = none. Less is faster. Parks take the place of missing buildings |
+| `CAMERA_VIEWS` | Views that the camera button goes through, with commas: `ONBOARD`, `FPV`, `FOLLOW`, `GROUND`, `FREE` (only with the keyboard) |
+| `CAMERA` | First view of a flight, one of the views above |
 | `CAMERA_EFFECTS` | `ON`: the picture of a real camera. `OFF`: clean picture, a little faster |
 | `STICK_MODE` | `2` = throttle on the left stick, `1` = on the right stick. Empty = choose it in the settings page |
 | `FLIGHT_MODE` | `AUTO` = the pilot changes it, or always `1`, `2` or `3`. The VTOL Plane needs `AUTO` for its fast flight |
@@ -117,7 +120,7 @@ For your own board, see the [Bluetooth protocol](Documentation/BLUETOOTH_PROTOCO
 
 | Function | What it does |
 | --- | --- |
-| Aircraft | Three picture cards. Shows the aircraft with weight, flight time and kind of take-off. Drag the aircraft to turn it |
+| Aircraft | Three picture cards; `AIRCRAFT` in the settings file can show fewer. Shows the aircraft with weight, flight time and kind of take-off. Drag the aircraft to turn it |
 | Location | Modern City or Civilian Airport. Both are in the same world, so you can fly from one to the other |
 | Launch pad position | Type latitude and longitude. A wrong number is reported |
 | Weather | Weather, time of day and wind |
@@ -144,7 +147,7 @@ For your own board, see the [Bluetooth protocol](Documentation/BLUETOOTH_PROTOCO
 
 | View | What you see |
 | --- | --- |
-| Onboard | Every flight starts with this view, as on a real drone or unmanned aeroplane. Camera under the aircraft, held level. Turns all the way round, and from 25° up to straight down |
+| Onboard | Every flight starts with this view, as on a real drone or unmanned aeroplane; `CAMERA` in the settings file can choose another one. Camera under the aircraft, held level. Turns all the way round, and from 25° up to straight down |
 | FPV | "First Person View": from the nose, as if you sit in the aircraft. The picture leans with it. Artificial horizon. Turns 90° to each side |
 | Follow | From behind. The distance can be set from 3 to 20 m |
 | Ground | From beside the launch pad. Zooms in when the aircraft is far away |

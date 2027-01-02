@@ -109,7 +109,7 @@ namespace UAVSimulator.UI
             bool rc = type == ControllerType.Rc, buttons = SimulatorConfig.On("SHOW_BUTTONS");
             showSticks = type != ControllerType.Touch && SimulatorConfig.On("SHOW_STICKS");
             rcPanel.SetActive(rc);
-            cameraButton.SetActive(!rc && buttons);
+            cameraButton.SetActive(!rc && buttons && session.CameraRig.ViewCount > 1);
             restartButton.SetActive(!rc && buttons);
             modeButton.interactable = !rc;
             mapButton.SetActive(buttons && SimulatorConfig.On("SHOW_MAP"));

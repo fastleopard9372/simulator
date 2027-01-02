@@ -334,3 +334,27 @@ At 1280 x 720 this PC is not faster than before: its time goes into the number o
 | `SHOW_MODE`, `FLIGHT_MODE`, `STICK_MODE` | Passed | Eleven checks. The row of values closes up without the mode and returns to its old size with it. |
 | Fresh copy of this project | Passed | Import, **Validate Project** and twenty-one tests, 0 errors. |
 | Unity 5.6.7f1, APK, phone, real remote control | Not tested | Not available on this PC. |
+
+## No wind at the start; cameras, aircraft, trees and buildings in the settings file (2027-01-02)
+
+Unity 5.6.5f1, isolated copies on a Windows PC, graphics level Medium, measured in the editor at one place in the city. **The phone was not measured.**
+
+| `TREES`, `BUILDINGS` | Trees in the woods | Trees and hedges in the city | Models in the memory | Triangles around the aircraft |
+| --- | ---: | ---: | ---: | ---: |
+| 100, 100 | 453,911 | 24,802 | 65 MB | 521,000 |
+| 50, 100 | 226,998 | 19,183 | 62 MB | 489,000 |
+| 100, 50 | 453,911 | 19,655 | 59 MB | 480,000 |
+| 50, 50 | 226,998 | 14,442 | 56 MB | 447,000 |
+| 10, 10 | 45,394 | 3,420 | 45 MB | 362,000 |
+| 0, 0 | 0 | 0 | 41 MB | 334,000 |
+
+Building the world again after a change takes 0.10 to 0.13 seconds on this PC.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Wind 0 | Passed | No push of the air on the drone and the plane, the drone moves 0.01 m in 6 seconds. It stays 0 after another time of day. |
+| `CAMERA_VIEWS`, `CAMERA` | Passed | Lists of five, two and one view, changed during a flight; a view that is no longer allowed is left at once. |
+| `AIRCRAFT` | Passed | One, two and all aircraft; a wrong name is reported in the menu. |
+| `TREES`, `BUILDINGS` | Passed | Pictures inspected. Near models, pictures of trees and collision boxes leave out the same trees. |
+| Fresh copy of this project | Passed | Import, **Validate Project** and twenty-four tests, 0 errors. The test of the settings file did not start the first time, when four copies of Unity started together, and passed when it was started again. |
+| Unity 5.6.7f1, APK, phone, real remote control | Not tested | Not available on this PC. |

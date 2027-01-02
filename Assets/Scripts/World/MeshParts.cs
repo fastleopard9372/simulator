@@ -10,7 +10,7 @@ namespace UAVSimulator.WorldSystem
         public readonly List<Vector3> normals = new List<Vector3>();
         public readonly List<Color32> colours = new List<Color32>();
         public readonly List<Vector2> picture = new List<Vector2>();
-        public readonly List<Vector4> tree = new List<Vector4>();       // height above the foot, way to the trunk (x, z), 1 = picture of a tree
+        public readonly List<Vector4> tree = new List<Vector4>();       // height above the foot, way to the trunk (x, z), TreeShapes.Mark
         private readonly List<List<int>> triangles = new List<List<int>>();
 
         public int Count { get { return points.Count; } }
